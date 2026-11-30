@@ -1,18 +1,23 @@
-# ADR 0002 — Supabase vs Postgres
+# ADR 0002 — Banco: Supabase padrão, Postgres local no AVX
 
 - **Status:** aceito
-- **Data:** 2026-11-30 (revisado 2026-11-30)
+- **Data:** 2026-11-30 (revisado após ler os repos)
 
-## Contexto
-Dúvida: usar Supabase ou Postgres para os bancos. O Claude acessa e roda SQL nos dois via MCP.
+## Contexto (realidade lida nos repos)
+- **RXSync:** Postgres próprio no Dokploy (Hostinger-SP), **sem porta pública**, 103 tabelas, 106 migrações aplicadas pelo workflow 00, auth própria (`painel_sessoes` etc.), 33 workflows na credencial "Postgres RXSync", segredos no banco (`config_segredos`). Declarado na Política de Privacidade/LGPD (Hostinger-SP).
+- **Boora:** servidor ainda não existe (é a Fase 3 dele), mas a **DEC-003** especifica Postgres no Dokploy.
+- A conta Supabase conectada tem **zero projetos**.
 
 ## Decisão
-- **SaaS cloud (RXSync, Boora e futuros): Supabase é o padrão.** Auth, realtime, studio e MCP nativo. Vale padronizar.
-- **AVX é local-first:** cada cliente de automação roda **unicamente Postgres local** no Raspberry. Nada de banco cloud no cliente — quebraria o princípio local-first.
+- **Supabase é o padrão de banco dos SaaS cloud** (RXSync, Boora e futuros). Isto **substitui a DEC-003 do Boora**.
+- **AVX é local-first:** só **Postgres local** no Raspberry do cliente. Nada de cloud no cliente.
+- **Na migração pro Supabase, os dados são "zerados", mantendo só o cliente ativo real (Dra. Regina).** Operação **destrutiva e definitiva** → **backup confirmado primeiro → lista do que preservar aprovada pelo Jean → só então zera.** Nunca sem backup.
+- O **Boora é o piloto** (servidor não existe ainda → começa direto no Supabase).
 
-Resumo: **Supabase padrão na nuvem; Postgres puro e local no Raspberry do AVX.**
+## Atenção — não é só trocar o banco
+Zerar os dados tira o risco da migração de dados, mas **não** tira o re-plumbing do RXSync: o schema, as ~33 automações do n8n, a auth própria e o sistema de migração (workflow 00). Se o motivo real for dar acesso SQL ao Claude (o Postgres não tem porta pública), há alternativas além de migrar. Tudo isso entra num **plano/ADR de migração dedicado** antes de executar.
 
 ## Consequências
-- + Padrão único e claro pros SaaS cloud; menos decisão caso a caso.
-- + AVX continua 100% local e independente de internet pro banco.
-- − Dois mundos coexistem (Supabase cloud vs Postgres local); a nomenclatura de MCP (`supabase-rxsync` vs `postgres-avx-cliente`) tem que deixar explícito qual é qual.
+- + Padrão único de banco na nuvem; o Boora começa limpo.
+- + AVX 100% local e independente de internet.
+- − Migração do RXSync é trabalho real de re-plumbing, não só de dados; precisa de plano próprio com LGPD (Dra. Regina e pacientes), região e rollback.
