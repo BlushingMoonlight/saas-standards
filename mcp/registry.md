@@ -11,7 +11,8 @@ Nome = `{serviço}-{escopo}`. Sem nome genérico. Esta tabela é a referência o
 | n8n-rxsync | Automações RXSync | a conectar |
 | n8n-boora | Automações Boora | a conectar |
 | dokploy-prod | Infra/containers | a conectar |
-| postgres-rxsync | Banco RXSync (Dokploy) | a definir |
-| supabase-rxsync | Banco RXSync (se migrar) | a avaliar |
+| supabase-rxsync | Banco RXSync (padrão cloud) | a conectar |
+| supabase-boora | Banco Boora (padrão cloud) | a conectar |
+| postgres-avx-cliente | Banco local no Raspberry (por cliente AVX) | futuro (Fase 3) |
 
-Decisão de banco (`postgres-*` vs `supabase-*`): ver `adr/0002-supabase-vs-postgres.md`.
+**Banco:** Supabase é o padrão dos SaaS cloud; Postgres só local no AVX. Ver `adr/0002-supabase-vs-postgres.md`.
