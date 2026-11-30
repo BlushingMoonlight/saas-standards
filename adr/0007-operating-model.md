@@ -4,21 +4,22 @@
 - **Data:** 2026-11-30
 
 ## Contexto
-Jean programa tudo com Claude Code (sem PC, no iPad/Android) e quer tocar vários SaaS ao mesmo tempo, cada um independente.
+Jean programa tudo com Claude Code (sem PC, iPad/Android) e quer tocar vários SaaS ao mesmo tempo.
 
 ## Decisão
-- **Um Claude Code por SaaS**, podendo rodar em paralelo. Cada repo é independente e clonável; cada um tem um `CLAUDE.md` que **inclui** o bloco de padrões do `saas-standards` (ver `templates/CLAUDE.md`).
-- **Chat (Claude aqui) = orquestrador/estrategista.** Organiza, decide o transversal, registra nos ADRs e no `BACKLOG.md`. Não escreve código de produção.
-- **saas-standards = alinhamento.** Mantém as sessões paralelas coerentes.
-- **Transversal é serializado:** mudança que toca o `saas-standards` ou vários SaaS passa primeiro pelo orquestrador, uma de cada vez. Trabalho dentro de um único SaaS roda em paralelo à vontade.
+- **Um Claude Code por SaaS**, em paralelo. Cada repo independente e clonável; cada um **inclui o bloco de padrões** no seu `CLAUDE.md` (ver `templates/CLAUDE.md`).
+- **O orquestrador = a sessão aberta no `saas-standards`.** Organiza, decide o transversal, registra nos ADRs e no `BACKLOG`, e **não mexe em repo de SaaS**.
+- `saas-standards` = alinhamento das sessões paralelas.
+- **Transversal é serializado:** mudança que toca o `saas-standards` ou vários SaaS passa pelo orquestrador, uma de cada vez. Trabalho dentro de um SaaS roda em paralelo.
 - **Programar é sempre no Claude Code.**
 
 ## Notas de realidade
-- O **estado transversal** (roadmap, pendências) vive no `BACKLOG.md` deste repo — **não na conversa**.
-- A `main` **não é protegida** (plano gratuito do GitHub): "nunca push na main" é convenção reforçada pelo `CLAUDE.md`, não trava técnica. Pra Fase 5 (autônomo), precisa virar trava técnica.
-- Recursos **compartilhados** que nenhuma sessão por-SaaS enxerga sozinha: a **VPS única** (n8n, Postgres, Chatwoot, Evolution na mesma máquina) e o **formulário do site da AVX**, que passa pelo workflow 41 do RXSync. Mexer neles é transversal.
+- Estado transversal vive no `BACKLOG.md`, não na conversa.
+- A `main` **não é protegida** (plano grátis): "nunca push na main" é convenção reforçada pelo `CLAUDE.md`, não trava técnica. Pra fase de autônomos, virar trava.
+- Recursos **compartilhados**: a VPS única (n8n, Postgres, Chatwoot, Evolution) e o formulário da AVX (workflow 41 do RXSync). Mexer neles é transversal.
+- **O próprio `saas-standards` é só documentação:** o orquestrador commita direto na `main`, com aprovação do Jean na conversa. O `workflow.md` (PR + revisor) vale pros repos de **SaaS**, não pra este.
 
 ## Consequências
 - + Paralelismo real sem perder o padrão.
-- + Caminho natural pros agentes autônomos (ADR 0006) no futuro.
-- − Exige que todo repo tenha o bloco de padrões no `CLAUDE.md` e que o transversal passe pelo `BACKLOG.md`.
+- + Caminho pros agentes autônomos no futuro.
+- − Exige o bloco nos `CLAUDE.md` e o transversal pelo `BACKLOG`.

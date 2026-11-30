@@ -4,20 +4,29 @@
 - **Data:** 2026-11-30 (revisado após ler os repos)
 
 ## Contexto (realidade lida nos repos)
-- **RXSync:** Postgres próprio no Dokploy (Hostinger-SP), **sem porta pública**, 103 tabelas, 106 migrações aplicadas pelo workflow 00, auth própria (`painel_sessoes` etc.), 33 workflows na credencial "Postgres RXSync", segredos no banco (`config_segredos`). Declarado na Política de Privacidade/LGPD (Hostinger-SP).
-- **Boora:** servidor ainda não existe (é a Fase 3 dele), mas a **DEC-003** especifica Postgres no Dokploy.
-- A conta Supabase conectada tem **zero projetos**.
+- **RXSync:** Postgres próprio no Dokploy (Hostinger-SP), sem porta pública, 103 tabelas, 106 migrações pelo workflow 00, auth própria, 33 workflows na credencial "Postgres RXSync", segredos no banco. Hospedagem declarada na Política de Privacidade (versionada e aceita no painel, hoje v24).
+- **Boora:** servidor ainda não existe (Fase 3 dele); a DEC-003 especifica Postgres no Dokploy.
+- Supabase conectado: **zero projetos**.
+- O RXSync já tem um "Plano de zerar" próprio (`docs/planos/2026-11-18-zerar.md`, #283).
 
-## Decisão
-- **Supabase é o padrão de banco dos SaaS cloud** (RXSync, Boora e futuros). Isto **substitui a DEC-003 do Boora**.
-- **AVX é local-first:** só **Postgres local** no Raspberry do cliente. Nada de cloud no cliente.
-- **Na migração pro Supabase, os dados são "zerados", mantendo só o cliente ativo real (Dra. Regina).** Operação **destrutiva e definitiva** → **backup confirmado primeiro → lista do que preservar aprovada pelo Jean → só então zera.** Nunca sem backup.
-- O **Boora é o piloto** (servidor não existe ainda → começa direto no Supabase).
+## Decisão (do Jean)
+- **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **DEC-003 do Boora**.
+- **AVX local-first:** só Postgres local no Raspberry.
+- Na migração, os dados são **"zerados" mantendo só o cliente ativo real (Dra. Regina)**. Destrutivo e definitivo → **backup confirmado → lista do que preservar aprovada pelo Jean → só então zera.**
+- **Boora é o piloto** (servidor novo, começa direto no Supabase).
+
+## Preservação e pendências
+- "Zerar mantendo só a Dra. Regina" afeta o **Enterprise do Dr. André** (DEC-153: congelado, não encerrado — tabelas `demo_*`, workflow 42, API 26-28). O destino desses dados **entra explícito na lista de preservação**, e isto marca a DEC-153 como tocada por este ADR.
+- Conferir relação com o **"Plano de zerar" (#283)**: o plano de migração diz se este ADR o estende, confirma ou substitui.
 
 ## Atenção — não é só trocar o banco
-Zerar os dados tira o risco da migração de dados, mas **não** tira o re-plumbing do RXSync: o schema, as ~33 automações do n8n, a auth própria e o sistema de migração (workflow 00). Se o motivo real for dar acesso SQL ao Claude (o Postgres não tem porta pública), há alternativas além de migrar. Tudo isso entra num **plano/ADR de migração dedicado** antes de executar.
+- **Re-plumbing do RXSync:** schema, ~33 automações, auth própria, workflow 00; LGPD (Dra. Regina e pacientes), região, rollback. Entra num **plano/ADR de migração dedicado** antes de executar.
+- **Backup de migração = dump guardado fora da VPS, com retenção definida** (o backup rotativo da Hostinger expira depois que o Postgres sair da VPS).
+- A Política de Privacidade é versionada e aceita no painel (v24): mudar hospedagem implica **versão nova e reaceite**.
+- Postgres hoje **sem porta pública**; o Supabase é exposto por natureza → o plano trata **RLS e chaves**.
+- **A favor:** Supabase é Postgres, então o workflow 00 e a credencial do n8n seguem válidos, só trocando a conexão.
 
 ## Consequências
 - + Padrão único de banco na nuvem; o Boora começa limpo.
-- + AVX 100% local e independente de internet.
-- − Migração do RXSync é trabalho real de re-plumbing, não só de dados; precisa de plano próprio com LGPD (Dra. Regina e pacientes), região e rollback.
+- + AVX 100% local.
+- − Migração do RXSync é re-plumbing real, com LGPD e rollback; tem plano próprio.

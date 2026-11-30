@@ -1,12 +1,11 @@
-# Figma-first (regra inquebrável)
+# Figma — como executar a etapa de design (ADR 0004)
 
-Nenhuma linha de código de interface antes do layout ser aprovado no Figma.
+Isto detalha a **etapa 3** do fluxo do ADR 0004 (fluxograma → pesquisa → **Figma** → código). Não é regra nova; é o "como".
 
-## Fluxo
-1. A IA define os componentes-base seguindo um design system consistente.
-2. Gera direções visuais distintas (ex: clássico, imersivo, catálogo), em light e dark mode, usando termos técnicos de UI (bottom sheet, modal...).
-3. Você escolhe a direção.
-4. Para cada nova tela ou mudança, a IA mostra um comparativo **antes/depois** no próprio arquivo do Figma.
-5. Só depois da sua aprovação a IA traduz o layout aprovado em código.
-
-Por quê: economiza token, evita build inútil e não polui a janela de contexto.
+- O layout nasce no Figma, depois da pesquisa de design, com base no **fluxograma já aprovado**.
+- A IA propõe direções visuais distintas (ex.: clássico, imersivo, catálogo), em light e dark.
+- Para cada mudança, mostra um **antes/depois** no próprio arquivo do Figma.
+- O Jean aprova; só então vira código.
+- **Os `tokens.css` mandam nos valores** (cor, tamanho, espaço). O Figma decide o layout, não os valores.
+- **Exceção (ADR 0004):** conserto pequeno sem mudança de layout pode ir direto, sem a etapa Figma.
+- O que já foi aprovado em HTML (protótipos do Boora) **não se refaz**.

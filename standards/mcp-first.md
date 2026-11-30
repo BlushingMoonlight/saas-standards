@@ -1,8 +1,11 @@
-# MCP-first
+# MCP-first (com modos de acesso)
 
-MCP é a camada oficial de integração. Priorizar controlar tudo direto pelo Claude via MCP: Dokploy, n8n, Postgres/Supabase, Resend, GitHub, Figma.
+MCP é a camada oficial de integração (Dokploy, n8n, Supabase, Resend, GitHub, Figma). O porquê e os modos estão no **ADR 0005**; aqui, o resumo operável.
 
-- O que der pra controlar por MCP, controla por MCP.
-- Reduzir ao máximo Actions do n8n e gambiarras de webhook.
-- **Exceção legítima do n8n:** trabalho assíncrono — filas, webhooks de entrada, delays, horário comercial, tarefas agendadas. Isso continua no n8n (ver ADR 0003).
-- Código continua no GitHub. MCP é pra controle e operação, não substitui versionamento.
+- **Produção é leitura por padrão.** Escrita em produção passa pelo pipeline git (ADR 0003), nunca por MCP ao vivo.
+- **Sessão que lê dado de cliente não recebe ferramenta de escrita em produção** (barreira contra injeção de instrução vinda do conteúdo).
+- **"Leitura" é convenção, não trava técnica:** os conectores da conta aparecem em qualquer sessão (o Supabase expõe `execute_sql`, `apply_migration`...). Vale a disciplina + o registro honesto (`mcp/registry.md`).
+- **Exceção declarada:** o **Resend** é leitura/escrita em produção (envio de e-mail não passa por PR).
+- **Caminho de emergência** (no lugar de SSH): terminal web da Hostinger com 2FA.
+- O código continua no git; MCP não substitui versionamento.
+- **"Rascunho" do n8n:** como só há instância de produção, rascunho = workflow **inativo** na produção. Cuidado: **disparar teste pode enviar WhatsApp/e-mail de verdade.**

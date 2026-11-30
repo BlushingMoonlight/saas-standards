@@ -6,8 +6,8 @@ Este repositório é a **cabeça da operação**. Quem opera a plataforma inteir
 
 ## Índice
 - `MANUAL.md` — como a operação inteira funciona
-- `BACKLOG.md` — estado transversal (roadmap, pendências, decisões abertas)
-- `standards/` — `fluxograma.md`, `workflow.md`, `repo-structure.md`, `naming.md`, `figma-first.md`, `mcp-first.md`, `decommission.md`, `factory-reset.md`
+- `BACKLOG.md` — estado transversal (roadmap, pendências, decisões)
+- `standards/` — `fluxograma.md`, `workflow.md`, `repo-structure.md`, `naming.md`, `figma-first.md`, `mcp-first.md`, `decommission.md`
 - `adr/` — decisões de arquitetura (0001 a 0007)
 - `mcp/registry.md` — registro dos MCPs (com o nome real na sessão)
 - `skills/` — backlog de skills do Claude Code
@@ -20,4 +20,4 @@ Este repositório é a **cabeça da operação**. Quem opera a plataforma inteir
 4. **Menos complexidade, nunca menos capacidade.**
 
 ## Idioma
-Documentação em português. Código: o legado e os sistemas atuais ficam em **português** (como já são, e o `verificar.mjs` exige); inglês só pra coisa nova e neutra. Ver `standards/repo-structure.md`.
+Documentação em português. Código: legado e sistemas atuais ficam em **português** (o `verificar.mjs` exige); inglês só pra coisa nova e neutra. Ver `standards/repo-structure.md`.

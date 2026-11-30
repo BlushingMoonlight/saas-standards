@@ -5,8 +5,5 @@
 ## Stack
 (ex: ...)
 
-## Rodando local
-(passos mínimos pra clonar e subir)
-
 ## Padrões
-Este projeto segue os padrões do repositório `saas-standards`.
+Este projeto segue os padrões do `saas-standards` (ver o bloco no topo do `CLAUDE.md`).
