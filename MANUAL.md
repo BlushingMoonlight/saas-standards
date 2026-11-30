@@ -3,7 +3,7 @@
 ## O que é isto
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este repositório guarda tudo que é comum. Cada SaaS fica no seu próprio repositório, independente e clonável.
 
-## Repositórios (10 no total)
+## Repositórios (6 no total)
 - `saas-standards` (este) — padrões globais. Privado.
 - `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts.
 
@@ -12,8 +12,8 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
 | Boora | `boora`, `boora-sistema` | servidor na Fase 3 |
 | AVX | `avxautomacao` | só o site por enquanto |
-| Central (pessoal/Pepper) | `central`, `central-sistema`, `central-backup` | **a deletar** (ver `standards/decommission.md`) |
-| — | `rxsync-enterprise-evoluir` | **a remover** (projeto do Dr. André; ADR 0002, plano na #267) |
+
+Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto do Dr. André, DEC-221 do RXSync).
 
 ## Quem decide o quê
 - **Transversal** (vários SaaS/plataforma): vira ADR em `adr/`. ADR vence DEC (ADR 0001).
@@ -24,16 +24,15 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 **Orquestrador** (este chat): decide e coordena. **Claude Code por SaaS:** executa o código. **Subagentes:** paralelizam e revisam. Paralelo só sem conflito; transversal serializado.
 
 ## Fluxo de desenvolvimento
-**Fluxograma → pesquisa de design → Figma → código** (`standards/fluxograma.md`). Tudo por PR, Merge só do Jean após revisor (`standards/workflow.md`). Integração por MCP, leitura em produção (`standards/mcp-first.md`). Docs em markdown padronizado (`standards/markdown.md`).
+**Fluxograma → pesquisa de design → Figma → código** (`standards/fluxograma.md`). Tudo por PR, Merge só do Jean após revisor e com a CI verde (`standards/workflow.md`). Integração por MCP, leitura em produção (`standards/mcp-first.md`). Docs em markdown padronizado (`standards/markdown.md`).
 
 ## Produtos
-- **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **Dra. Regina**. O **projeto do Dr. André** (demonstração sob medida) será **removido** (ADR 0002, plano na #267); o **plano Enterprise e a API ficam**.
+- **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **Dra. Regina**. O projeto do Dr. André saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
 - **Boora** — app de academia com IA personal trainer ("Dani"). Servidor na Fase 3.
 - **AVX Automação** — automação residencial, **local-first** (Raspberry por cliente). Produto na Fase 3.
 
-## Duas "Centrais" (não confundir)
-- **Central** (projeto pessoal/Pepper): a ser deletada.
-- **Central RXSync**: painel admin **dentro** do RXSync — **fica**.
+## "Central" (não confundir)
+A Central pessoal/Pepper foi apagada. A **Central RXSync** é o painel admin **dentro** do RXSync e **fica**.
 
 ## Estado e roadmap
 O estado transversal vive no **`BACKLOG.md`** deste repo — não na conversa.

@@ -5,21 +5,24 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 ## Roadmap
 - **Fase 0 — Fundação:** `saas-standards` criado. ✅
 - **Fase 0.5 — Reconciliar com a realidade + revisões Fable aplicadas.** ✅
-- **Fase 1 — Limpeza:**
-  1. Desativar a Central pelo checklist (`standards/decommission.md`). Não precisa MCP.
-  2. **Remover o projeto do Dr. André** (a demonstração sob medida) executando a **Issue #267** do `rxsync-sistema` (plano pronto: inventário + 3 pares de PR). **Sai:** repo `rxsync-enterprise-evoluir`, workflow 42, `demo_*`, `demo/drandrepontes/`. **O plano Enterprise e a API 26-28 FICAM.** Histórico (SQL aplicado, DECs) não se edita. Substitui a DEC-153.
+- **Fase 1 — Limpeza.** ✅ (30/11/2026)
+  - **Central apagada:** projeto removido no Dokploy, token "Central n8n" apagado, repos `central`, `central-sistema` e `central-backup` apagados.
+  - **Projeto do Dr. André removido** (Issue #267 do RXSync, DEC-221), em 3 pares de PR: site e Política v25 (rxsync#140 + #286), workflow 42 (#287, e apagado no n8n), tabelas e funções `demo_*` (#288, `sql/107`, publicado verde). Repo `rxsync-enterprise-evoluir` apagado. O plano Enterprise e a API ficam.
+  - **Conferido no banco `rxsync`:** 103 tabelas, nenhuma `demo_*`; nenhuma chave de API nem clínica do Dr. André.
+  - **Pendente:** conferir que o workflow 03 rodou em 01/12 às 3h13 sem aviso de falha.
 - **Fase 2 — Conectar via MCP (leitura) + padronizar** RXSync/Boora (incluir o bloco **v3** nos `CLAUDE.md`). Validar o MCP do Dokploy/n8n no iPad antes.
-- **Fase 3 — Produtos:** Boora (servidor, **piloto do Supabase**) e AVX (produto; ADR do acesso remoto à frota).
+- **Fase 3 — Produtos:** Boora (servidor, **piloto do Supabase**) e AVX (produto; ADR do acesso remoto à frota). Opção: adiantar o piloto do Boora logo depois da Fase 1, em paralelo com a Fase 2.
 - **Fase 4 — Migração do RXSync pro Supabase** (depois do piloto do Boora): plano de re-plumbing. **Zerar = banco novo nasce só com o necessário (Dra. Regina), sem arrastar lixo do antigo.**
 - **Fase 5 — Agente WhatsApp** (nome novo). Obs.: o RXSync já tem prospecção (50-54) sobre Evolution não oficial — risco de banimento.
 - **Fase 6 — Agentes autônomos** (precisa de proteção técnica da `main` + modos de MCP antes).
 
 ## Fatos de infra
 - **Backup:** coberto pelo backup de VPS inteira da Hostinger, restauração testada — **enquanto o dado mora na VPS.** O que for pro Supabase sai da VPS; o plano de migração define o backup do Supabase (dump fora, com prazo).
+- **Banco do RXSync no Adminer:** servidor `rxsync-postgres-uuzzsh`, banco **`rxsync`** (o `postgres` é o padrão vazio; o mesmo servidor tem `chatwoot`, `evolution` e `n8n`).
 
 ## Reconciliação pendente (marcar no repo do SaaS)
 - **Boora:** marcar **DEC-003 substituída por ADR-0002** (Supabase); atualizar a linha "Infraestrutura" do `CLAUDE.md` e o `docs/fase3/plano.md`. A **DEC-005** não muda.
-- **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002. A **DEC-153** é substituída (projeto do Dr. André removido). Ao executar a #267, atualizar também o índice **#89** e o "Onde paramos" do `CLAUDE.md`, que ainda dizem "esperando o Dr. André".
+- **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002 (quando a migração tiver plano). A DEC-153 já foi substituída pela DEC-221. ✅
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
 | Repo | Versão do bloco |
@@ -28,12 +31,14 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 | boora-sistema | a incluir (v3) |
 | demais | a incluir (v3) |
 
+## Ideias registradas (sem prazo)
+- RXSync: auditar cenários de teste com data fixa (o `29_termos_estado_pendente` "venceu" em 20/11 e quebrou a CI).
+
 ## Decisões já tomadas (não reabrir)
 - Idioma: legado em PT fica, inglês só pro novo.
 - Supabase padrão; banco novo nasce limpo (zerar = só o necessário).
-- **Projeto do Dr. André (demo): removido. Plano Enterprise e API: ficam.**
+- Projeto do Dr. André (demo): removido. Plano Enterprise e API: ficam.
 - Backup por VPS (ver Fatos de infra).
 
 ## Precisa do Jean na hora certa
 - Aprovar o plano de migração do RXSync (re-plumbing) na Fase 4.
-- Antes de remover o projeto do Dr. André (#267): decidir o que guardar do `rxsync-enterprise-evoluir` (o `docs/escopo.md` é a fonte da numeração do Projeto 1), se guarda escopos/respostas do questionário, e a nova versão da Política de Privacidade.
