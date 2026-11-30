@@ -7,7 +7,7 @@ Este repositório é a **cabeça da operação**. Quem opera a plataforma inteir
 ## Índice
 - `MANUAL.md` — como a operação inteira funciona
 - `BACKLOG.md` — estado transversal (roadmap, pendências, decisões)
-- `standards/` — `fluxograma.md`, `workflow.md`, `repo-structure.md`, `naming.md`, `figma-first.md`, `mcp-first.md`, `decommission.md`
+- `standards/` — `fluxograma.md`, `workflow.md`, `markdown.md`, `repo-structure.md`, `naming.md`, `figma-first.md`, `mcp-first.md`, `decommission.md`
 - `adr/` — decisões de arquitetura (0001 a 0007)
 - `mcp/registry.md` — registro dos MCPs (com o nome real na sessão)
 - `skills/` — backlog de skills do Claude Code
