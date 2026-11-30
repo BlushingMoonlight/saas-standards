@@ -11,3 +11,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0004 — Figma-first
 - 0005 — MCP-first
 - 0006 — Agentes autônomos, incrementais
+- 0007 — Modelo de operação (Claude Code por SaaS)
