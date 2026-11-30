@@ -20,6 +20,9 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 - **Local** (um SaaS): fica como `DEC-NNN` no `docs/decisoes.md` do repo.
 - Revisor de cada SaaS subordinado a este repositório.
 
+## Onde trabalhar (ADR 0008)
+**Orquestrador** (este chat): decide e coordena. **Claude Code por SaaS:** executa o código. **Subagentes:** paralelizam e revisam. Paralelo só sem conflito; transversal serializado.
+
 ## Fluxo de desenvolvimento
 **Fluxograma → pesquisa de design → Figma → código** (`standards/fluxograma.md`). Tudo por PR, Merge só do Jean após revisor (`standards/workflow.md`). Integração por MCP, leitura em produção (`standards/mcp-first.md`). Docs em markdown padronizado (`standards/markdown.md`).
 

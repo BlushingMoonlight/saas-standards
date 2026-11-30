@@ -12,3 +12,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0005 — MCP-first (com modos de acesso)
 - 0006 — Agentes autônomos, incrementais
 - 0007 — Modelo de operação (Claude Code por SaaS)
+- 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
