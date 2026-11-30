@@ -13,7 +13,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | Boora | `boora`, `boora-sistema` | servidor na Fase 3 |
 | AVX | `avxautomacao` | só o site por enquanto |
 | Central (pessoal/Pepper) | `central`, `central-sistema`, `central-backup` | **a deletar** (ver `standards/decommission.md`) |
-| — | `rxsync-enterprise-evoluir` | a arquivar/excluir (DEC-153) |
+| — | `rxsync-enterprise-evoluir` | **a remover** (projeto do Dr. André; ADR 0002, plano na #267) |
 
 ## Quem decide o quê
 - **Transversal** (vários SaaS/plataforma): vira ADR em `adr/`. ADR vence DEC (ADR 0001).
@@ -21,10 +21,10 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 - Revisor de cada SaaS subordinado a este repositório.
 
 ## Fluxo de desenvolvimento
-**Fluxograma → pesquisa de design → Figma → código** (ver `standards/fluxograma.md`). Tudo por PR, Merge só do Jean após revisor (ver `standards/workflow.md`). Integração por MCP, leitura em produção (ver `standards/mcp-first.md`).
+**Fluxograma → pesquisa de design → Figma → código** (`standards/fluxograma.md`). Tudo por PR, Merge só do Jean após revisor (`standards/workflow.md`). Integração por MCP, leitura em produção (`standards/mcp-first.md`). Docs em markdown padronizado (`standards/markdown.md`).
 
 ## Produtos
-- **RXSync** — SaaS **multi-clínica** (clínicas/consultórios). Cliente ativo real: **Dra. Regina**. Cliente Enterprise (AG Melhor Versão / Dr. André) **congelado** (DEC-153).
+- **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **Dra. Regina**. O **projeto do Dr. André** (demonstração sob medida) será **removido** (ADR 0002, plano na #267); o **plano Enterprise e a API ficam**.
 - **Boora** — app de academia com IA personal trainer ("Dani"). Servidor na Fase 3.
 - **AVX Automação** — automação residencial, **local-first** (Raspberry por cliente). Produto na Fase 3.
 
@@ -33,4 +33,4 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 - **Central RXSync**: painel admin **dentro** do RXSync — **fica**.
 
 ## Estado e roadmap
-O estado transversal (roadmap, pendências, decisões abertas) vive no **`BACKLOG.md`** deste repo — não na conversa.
+O estado transversal vive no **`BACKLOG.md`** deste repo — não na conversa.
