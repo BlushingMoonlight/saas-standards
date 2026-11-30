@@ -1,18 +1,14 @@
 # Registro de MCPs
 
-Nome = `{serviço}-{escopo}`. Sem nome genérico. Esta tabela é a referência oficial; atualizar sempre que um MCP for conectado ou renomeado.
+Nome interno = `{serviço}-{escopo}`. Mas o **nome real na sessão** pode diferir (um conector Supabase cobre a conta inteira, o do GitHub aparece com outro rótulo). Atualizar sempre que algo for conectado.
 
-| MCP | Escopo | Status |
-|---|---|---|
-| github-main | GitHub da operação | conectado |
-| figma-global | Design de todos os SaaS | conectado |
-| resend-duarte | E-mails duartecavalheiro.com | conectado |
-| resend-rxsync | E-mails RXSync | a definir |
-| n8n-rxsync | Automações RXSync | a conectar |
-| n8n-boora | Automações Boora | a conectar |
-| dokploy-prod | Infra/containers | a conectar |
-| supabase-rxsync | Banco RXSync (padrão cloud) | a conectar |
-| supabase-boora | Banco Boora (padrão cloud) | a conectar |
-| postgres-avx-cliente | Banco local no Raspberry (por cliente AVX) | futuro (Fase 3) |
+| Nome interno | Nome na sessão | Escopo | Modo | Ambiente | Status |
+|---|---|---|---|---|---|
+| github-main | (rótulo do GitHub) | repos da operação | escrita via PR | — | conectado |
+| figma-global | Figma | design | leitura/escrita | design | conectado |
+| resend | Resend | e-mails (cobre a conta) | leitura/escrita | prod | conectado |
+| supabase | Supabase | bancos (cobre a conta) | leitura (padrão) | prod | conectado, 0 projetos |
+| n8n-rxsync | a definir | automações RXSync | leitura/rascunho | prod | a conectar |
+| dokploy-prod | a definir | infra/containers | — | prod | a validar no iPad |
 
-**Banco:** Supabase é o padrão dos SaaS cloud; Postgres só local no AVX. Ver `adr/0002-supabase-vs-postgres.md`.
+Regras: produção é **leitura por padrão** (ADR 0005). Só entra aqui o que **existe de verdade** — nada de `supabase-rxsync`, `n8n-boora` ou `postgres-avx-cliente` antes de a infra existir. Decisão de banco: ADR 0002.

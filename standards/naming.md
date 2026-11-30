@@ -1,24 +1,19 @@
 # Nomenclatura
 
+## Idioma
+Legado em português fica (ver `repo-structure.md`). Inglês só pro novo e neutro.
+
 ## Repositórios
-- `{saas}` — site e app.
-- `{saas}-sistema` — banco, n8n, scripts.
-- Tudo minúsculo, em inglês, com hífen.
+- `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts. Minúsculo, com hífen.
 
 ## MCPs
-Nome = `{serviço}-{escopo}`. Sem nome genérico. A IA precisa saber qual é qual sem confusão.
-- `n8n-rxsync`, `n8n-boora`
-- `postgres-rxsync` ou `supabase-rxsync` (ver ADR 0002)
-- `dokploy-prod`
-- `resend-duarte`, `resend-rxsync`
-- `github-main`
-- `figma-global`
-
-Registro completo e oficial em `mcp/registry.md`.
+Nome interno `{serviço}-{escopo}`, mas o registro guarda o **nome real na sessão** (ver `mcp/registry.md`). Ex.: `n8n-rxsync`, `dokploy-prod`, `figma-global`.
 
 ## Branches
-- `main` — produção.
-- `feat/...`, `fix/...`, `chore/...` — trabalho em progresso.
+- `main` (produção), `feat/...`, `fix/...`, `chore/...`.
+
+## Workflows do n8n (padrão dos repos)
+`NN - Área - Nome`, arquivo com o mesmo nome; nós em português começando pelo que fazem ("Ler cadastro").
 
 ## Skills do Claude Code
-- `{verbo}-{alvo}` em inglês: `audit-code`, `standardize-repo`, `simulate-user`.
+`{verbo}-{alvo}` em inglês: `audit-code`, `standardize-repo`, `simulate-user`.

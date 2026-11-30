@@ -1,24 +1,24 @@
 # Estrutura padrão de um repositório `{saas}-sistema`
 
-Esqueleto obrigatório, derivado do que já existe no RXSync e no Boora:
+Esqueleto (derivado do RXSync e do Boora):
 
 ```
 {saas}-sistema/
 ├── .github/           # workflows e templates
 ├── .gitignore         # obrigatório em TODOS
-├── CLAUDE.md          # aponta pros padrões do saas-standards
-├── README.md          # o mínimo pra clonar e entender sozinho
-├── docs/              # documentação do produto
-├── n8n/               # workflows exportados
-├── scripts/           # automações e utilitários
-└── sql/               # schema e migrações
+├── CLAUDE.md          # bloco saas-standards + conteúdo local
+├── README.md
+├── docs/              # documentação (inclui o fluxograma/mapa)
+├── n8n/               # um arquivo por workflow
+├── scripts/           # verificar.mjs, publicação, etc.
+└── sql/               # migrações numeradas
 ```
 
-## Regras
-- Nomes de pastas, arquivos, branches e código em **inglês**. Documentação em **português**.
-- `.gitignore` em todos (o Boora e o antigo Central estavam sem).
-- Pastas extras específicas do produto são permitidas, mas documentadas no README do próprio repo.
-- Cada repo precisa ser clonável e entendível sozinho, sem depender deste central.
+## Idioma
+- **Legado e sistemas atuais ficam em português.** RXSync e Boora são todos em PT e o `verificar.mjs` **exige** (workflows `NN - Área - Nome`, nós, tabelas, scripts). **Nada existente se renomeia** — renomear quebraria scripts e Actions.
+- Inglês só pra coisa **nova e neutra** onde é convenção (estrutura do próprio `saas-standards`, prefixos de branch `feat/`, `fix/`). Em dúvida, seguir o estilo do repo onde você está.
 
-## Pendências de padronização (Fase 2)
-Pastas atuais em português a renomear para inglês quando a padronização rodar: `instalacao/` → `setup/`, `conhecimento/` → `knowledge/`.
+## Regras
+- `.gitignore` em todos (o Boora e o antigo Central estavam sem).
+- Pastas extras específicas do produto são permitidas, documentadas no README do repo.
+- Cada repo precisa ser clonável e entendível sozinho.
