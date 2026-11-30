@@ -5,14 +5,17 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 ## Roadmap
 - **Fase 0 — Fundação:** `saas-standards` criado. ✅
 - **Fase 0.5 — Reconciliar com a realidade + revisões Fable aplicadas.** ✅
-- **Fase 1 — Limpeza.** ✅ (30/11/2026)
+- **Fase 1 — Limpeza.** ✅ funcional (30/11/2026); falta o acabamento abaixo.
   - **Central apagada:** projeto removido no Dokploy, token "Central n8n" apagado, repos `central`, `central-sistema` e `central-backup` apagados.
   - **Projeto do Dr. André removido** (Issue #267 do RXSync, DEC-221), em 3 pares de PR: site e Política v25 (rxsync#140 + #286), workflow 42 (#287, e apagado no n8n), tabelas e funções `demo_*` (#288, `sql/107`, publicado verde). Repo `rxsync-enterprise-evoluir` apagado. O plano Enterprise e a API ficam.
-  - **Conferido no banco `rxsync`:** 103 tabelas, nenhuma `demo_*`; nenhuma chave de API nem clínica do Dr. André.
-  - **Pendente:** conferir que o workflow 03 rodou em 01/12 às 3h13 sem aviso de falha.
-- **Fase 2 — Conectar via MCP (leitura) + padronizar** RXSync/Boora (incluir o bloco **v3** nos `CLAUDE.md`). Validar o MCP do Dokploy/n8n no iPad antes.
+  - **Conferido no banco `rxsync`:** 103 tabelas, nenhuma `demo_*`; nenhuma chave de API nem clínica do Dr. André. Revisão Fable: funcional OK.
+  - **Falta (acabamento):**
+    1. **Docs do RXSync atrasados em relação ao Merge do #288** — #89, #167, `CLAUDE.md` ("par 3 aberto"), `docs/inventario.md`, mapa e LGPD no tempo verbal antigo. Um PR só de documentos pelo Claude Code do RXSync.
+    2. **Em 01/12:** (a) o workflow 03 rodou às 3h13 sem aviso de falha na Central RXSync; (b) a "Cópia diária do n8n" **não** devolveu o arquivo `n8n/42 - Site - Datalog da demo.json` (se devolver, o 42 não foi apagado de verdade no n8n).
+    3. **Central, resíduos:** confirmar se a Central tinha número na Evolution, caixa no Chatwoot ou domínio próprio.
+- **Fase 2 — Conectar via MCP (leitura) + padronizar** RXSync/Boora (incluir o bloco **v4** nos `CLAUDE.md`). Validar o MCP do Dokploy/n8n no iPad antes.
 - **Fase 3 — Produtos:** Boora (servidor, **piloto do Supabase**) e AVX (produto; ADR do acesso remoto à frota). Opção: adiantar o piloto do Boora logo depois da Fase 1, em paralelo com a Fase 2.
-- **Fase 4 — Migração do RXSync pro Supabase** (depois do piloto do Boora): plano de re-plumbing. **Zerar = banco novo nasce só com o necessário (Dra. Regina), sem arrastar lixo do antigo.**
+- **Fase 4 — Migração do RXSync pro Supabase** (depois do piloto do Boora): plano de re-plumbing. **Zerar = banco novo nasce só com o necessário (Dra. Regina), sem arrastar lixo do antigo.** Decidir na hora se a Clínica Pediátrica Tudech (suspensa) vai junto.
 - **Fase 5 — Agente WhatsApp** (nome novo). Obs.: o RXSync já tem prospecção (50-54) sobre Evolution não oficial — risco de banimento.
 - **Fase 6 — Agentes autônomos** (precisa de proteção técnica da `main` + modos de MCP antes).
 
@@ -27,12 +30,13 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
 | Repo | Versão do bloco |
 |---|---|
-| rxsync-sistema | a incluir (v3) |
-| boora-sistema | a incluir (v3) |
-| demais | a incluir (v3) |
+| rxsync-sistema | a incluir (v4) |
+| boora-sistema | a incluir (v4) |
+| demais | a incluir (v4) |
 
 ## Ideias registradas (sem prazo)
 - RXSync: auditar cenários de teste com data fixa (o `29_termos_estado_pendente` "venceu" em 20/11 e quebrou a CI).
+- RXSync (próximo PR no site): tirar "demonstração" do comentário do `robots.txt` e o código morto de demo em `painel_alcance.mjs`/`painel_revisitar.mjs`.
 
 ## Decisões já tomadas (não reabrir)
 - Idioma: legado em PT fica, inglês só pro novo.
