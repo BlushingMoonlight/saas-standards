@@ -12,11 +12,18 @@ Apagar repo não desliga o que roda fora dele. Ordem obrigatória; nada destruti
 8. **Arquivar os repos por 30 dias; só depois deletar.**
 9. **Fechar:** tirar o projeto do `MANUAL.md` (atualizar a contagem de repos) e marcar concluído no `BACKLOG.md`.
 
+## Quando o projeto inteiro morre (zerar de uma vez)
+Se o projeto é descartado por completo (ex.: a Central), pode remover o **projeto inteiro no Dokploy de uma vez** (passo 4), em vez de desativar workflow por workflow (passo 2). Mas remover o container **NÃO** faz, sozinho:
+- **garantir o que importa** (passo 1) — a `vida/` e os dumps já estão no GitHub, então ficam salvos **enquanto os repos existirem**;
+- **revogar tokens** (passo 3) — PAT do GitHub, OpenAI, Evolution vivem no **provedor**; o container morto não os revoga. Exclusivo → revoga; compartilhado → rotaciona;
+- **resíduos fora do Dokploy** (passo 5) — Evolution, Chatwoot, DNS.
+Confirme o **nome do projeto** (nunca o do RXSync) antes de remover.
+
 ## Caso Central (projeto pessoal/Pepper) — a morrer
 - Repos: `central`, `central-sistema`, `central-backup`.
-- O push diário vem do workflow "03 - Backup diário" do **n8n da Central** (dump ~03h Brasília pro `central-backup`). Desativar esse workflow ou parar o projeto no Dokploy já corta — **não precisa MCP**.
-- Há um **token do GitHub do Jean dentro desse n8n** (commits como `BlushingMoonlight`): checar se é exclusivo antes de revogar.
-- `central-sistema/vida/` tem **dados pessoais do Jean**: exportar antes.
+- O push diário vem do workflow "03 - Backup diário" do **n8n da Central** (dump ~03h Brasília pro `central-backup`). Removendo o projeto no Dokploy, isso morre junto — **não precisa MCP**.
+- Há um **token do GitHub do Jean dentro desse n8n** (commits como `BlushingMoonlight`): checar se é exclusivo antes de revogar — o container morto **não** o revoga.
+- `central-sistema/vida/` tem **dados pessoais do Jean**: já estão no GitHub; ficam salvos enquanto o repo existir.
 
 ## NÃO confundir: "Central RXSync" FICA
 A "Central RXSync" (`rxsync.com.br/central/`, workflows 04/05/06, tabelas `central_*`, Action `central.yml`) é o painel admin **dentro** do RXSync e **fica**. "Remover a Central" dado a um Claude Code no `rxsync-sistema` pode atingir a coisa errada — sempre especificar qual.
