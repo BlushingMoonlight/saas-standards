@@ -15,3 +15,12 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 
 ## Específico deste SaaS
 (o conteúdo local do repo continua aqui, sem ser substituído)
+
+---
+
+## Variante para repo PÚBLICO
+Repo público com GitHub Pages publica o próprio `CLAUDE.md`. Nele, use o mesmo bloco v6 trocando **só** a última linha por:
+
+- **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório privado do sistema antes de mexer.
+
+(Sem descrever a infraestrutura; o resto igual.)
