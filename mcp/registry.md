@@ -8,7 +8,7 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 | figma-global | `Figma` | design | leitura/escrita | design | conectado |
 | resend | `Resend` | e-mails (cobre a conta) | leitura/escrita (exceção, ADR 0005) | prod | conectado |
 | supabase | `Supabase` | bancos (cobre a conta) | leitura (disciplina) | prod | conectado, 0 projetos |
-| n8n-rxsync | `n8n RXSync` (conector personalizado, OAuth) | automações RXSync | leitura (nenhum workflow com "Available in MCP"; execuções não são abertas: têm mensagens de pacientes) | prod | MCP ligado em 30/11/2026 (32 workflows lidos, nenhum exposto); conector personalizado a confirmar |
+| n8n-rxsync | `n8n RXSync` (conector personalizado, OAuth; ferramentas `n8n_RXSync`) | automações RXSync | leitura (nenhum workflow com "Available in MCP"; execuções não são abertas: têm mensagens de pacientes) | prod | conectado em 30/11/2026, leitura testada (32 workflows, nenhum exposto) |
 | dokploy-prod | — | infra/containers | não conectar | prod | **descartado** (Jean, 30/11/2026): o MCP oficial não tem login e exporia a VPS inteira; infra pelo painel do Dokploy, com passo a passo do orquestrador |
 
 **Todo n8n entra como conector personalizado** (Jean, 30/11/2026), um por SaaS, com o nome `n8n {SaaS}` e a URL `/mcp-server/http` do n8n dele; não se usa o conector "n8n" do diretório, que aceita uma instância só. O conector do n8n expõe também criar, mudar, publicar e arquivar workflows: isso não é usado (escrita só pelo Git, ADR 0003).
