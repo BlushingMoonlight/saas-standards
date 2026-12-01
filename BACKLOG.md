@@ -48,13 +48,14 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` muda com a Fase 4 (ADR 0012).
 - **Toada:** DEC-093, DEC-095 a DEC-101 (Supabase) substituídas por DEC nova que aplica o ADR 0012; Q-180 sai.
 - **Maria Luísa:** o plano da Fase 2 dela troca o Supabase pelo Postgres do projeto `ml` (ADR 0012) e a leitura do Projeto pelos workflows de leitura (ADR 0009).
-- **RXSync, a primeira clínica:** a Dra. Regina aceitou em 01/12/2026 a proposta para ficar (30 dias sem cobrança) e não cancela mais; registrar no próximo PR do RXSync (DEC e o próximo vencimento do Pix combinado).
-- **Todos os repositórios:** bloco v7 (a linha "Banco" do ADR 0012). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
+- **RXSync, a primeira clínica:** a Dra. Regina fica (rxsync-sistema#301 + rxsync#146, `sql/113`, DEC-227, mergeados em 01/12/2026): sem cobrança em 15/12, a próxima em 15/01/2027, o cancelamento desfeito, o plano igual. Ela disse que escreveu ao `contato@` e ninguém respondeu: o `@rxsync.com.br` só recebe no Resend, e o 41 avisa só o domínio (DEC-154); nada dela aparece no Resend desde 2/11. Corrigir no próximo prompt do RXSync (o e-mail recebido chegar ao Jean com o texto).
+- **RXSync, 01/12/2026 (tarde):** mergeados o #303 (a AVX saiu do 41 e do 02, DEC-229) e o #305 (o plano da Fase 4, com as Q-F4-1 a Q-F4-16 para o Jean). Esperam o Jean: o #302 (a prova do GitHub com o `crypto` do Node, DEC-228; antes, `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no compose do n8n) e o #304 + rxsync#147 (⚠️ apaga os avisos da AVX na Central, `sql/114`; ok do Jean e snapshot do dia).
+- **Todos os repositórios:** bloco v8 (a linha "Banco" do ADR 0012). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
 | Repo | Versão do bloco |
 |---|---|
-| **todos** | **v7 pendente** (01/12/2026, a linha "Banco" do ADR 0012): entra no próximo PR de cada repositório |
+| **todos** | **v8 pendente** (01/12/2026: a linha "Banco" do ADR 0012 e a linha "Recurso compartilhado" sem o workflow 41, porque o formulário da AVX já é independente): entra no próximo PR de cada repositório; o v7 já entrou no Toada, na Maria Luísa e no RXSync |
 | rxsync-sistema | v6 ✅ (#290) |
 | rxsync | v6 variante pública ✅ (#141) |
 | toada-sistema | v6 ✅ (#86) |
