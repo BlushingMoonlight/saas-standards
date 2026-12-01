@@ -11,7 +11,7 @@
 
 ## Decisão (do Jean)
 - **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **parte do banco da DEC-003 do Boora** (aplicado na DEC-093; como o Supabase fica montado, nas DEC-095 a DEC-101). O n8n continua no Dokploy, e o Dokploy fica sem MCP (ADR 0005).
-- **AVX local-first:** só Postgres local no Raspberry.
+- **AVX local-first:** só Postgres local no Raspberry. A linha "Banco" do bloco v6 (destino Supabase) vale para os SaaS cloud; no `avxautomacao-sistema`, o conteúdo local do `CLAUDE.md` registra esta exceção.
 - **Boora é o piloto** (servidor novo, começa direto no Supabase).
 
 ## O que "zerar" quer dizer
