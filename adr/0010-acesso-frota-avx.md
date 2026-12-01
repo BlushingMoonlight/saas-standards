@@ -14,7 +14,7 @@ O plano grátis do Tailscale é só para uso não comercial; o uso da AVX é com
 3. **Uma chave por Central**, com a etiqueta `central`; as regras (ACL) deixam só os aparelhos da AVX falarem com as Centrais. Uma Central nunca alcança outra. Desfazer uma Central (entregar a casa, roubo) é remover o nó dela.
 4. **A casa não depende do túnel:** sem ele, tudo funciona; param só o suporte, o painel técnico e as atualizações.
 5. **O Jean opera pelo iPad** com o app do Tailscale apontado para o servidor da AVX.
-6. **O painel técnico recebe só sinais técnicos.** Entrar numa Central para suporte fica registrado.
+6. **O painel técnico recebe só sinais técnicos.** Entrar numa Central para suporte **não deixa registro** (decisão do Jean, 01/12/2026, Q-067 da AVX; muda a versão anterior deste item e a parte do registro da DEC-029 dela). Risco aceito: o titular não fica sabendo quando a AVX entra, e a AVX não tem como provar o que fez numa disputa.
 7. O acesso é tratamento de dados pela AVX: entra na Política de Privacidade e nos Termos antes do primeiro cliente.
 
 ## Consequências
