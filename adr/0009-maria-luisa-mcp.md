@@ -13,6 +13,7 @@ A Maria Luísa (agente secretária do Jean, `marialuisa-sistema`) é usada só p
    - o Projeto "Maria Luísa" tem só os conectores dela;
    - o Supabase dela entra preso ao projeto (`project_ref`) e em `read_only`;
    - a IA das conversas no n8n não tem ferramentas e só responde ao contato da própria conversa;
+   - um grupo de WhatsApp conta como "a própria conversa": ela só escreve no grupo de onde veio a mensagem, e só entra em grupo por convite vindo da pesquisa ou do Jean, nunca do texto de uma conversa;
    - o manual nunca muda por conteúdo de conversa, só por correção do Jean;
    - as execuções do n8n dela não guardam o conteúdo.
 4. **Tarefas agendadas** que a acionam levam só os conectores de que precisam.
