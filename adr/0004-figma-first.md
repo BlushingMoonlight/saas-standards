@@ -22,6 +22,14 @@ Regras:
 - Cada SaaS tem o seu arquivo no Figma, e cada tela no Figma aponta para o trecho do fluxograma de onde veio.
 - Exceção à etapa Figma: conserto pequeno, sem mudança de layout, pode ir direto.
 
+## Como ler e escrever no Figma sem estourar o limite (01/12/2026)
+O MCP do Figma conta as leituras (captura de tela, contexto do design, estrutura): no plano Starter são pouquíssimas por mês. A escrita pelo MCP (desenhar, criar telas) fica fora desse limite. Por isso:
+- **Escrever pelo MCP** (`use_figma`, mandar código para o Figma): sem limite.
+- **Ler pela API REST**, com o `scripts/figma_ler.mjs` deste repositório (copiado para o `scripts/` de cada projeto que desenha): com o assento Full, o Figma deixa 10 leituras por minuto no Starter. O script grava a captura (PNG) e a estrutura (JSON) de cada tela pedida. O token pessoal do Figma (só leitura de arquivo) fica nas variáveis do ambiente do Claude Code, como `FIGMA_TOKEN`; nunca no repositório.
+- **Conferir o código** pelas capturas do Playwright do próprio HTML, que não gastam o Figma.
+- As leituras pelo MCP ficam para quando a API REST não dá conta (raro).
+- Se um dia o volume pedir, o plano Professional com assento Full dá 200 leituras por dia pelo MCP.
+
 ## Consequências
 - + Itera no Figma (barato) em vez de no código (caro) — mata o retrabalho das 30 mudanças.
 - + Uma fonte de tokens só.

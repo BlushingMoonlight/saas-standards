@@ -1,10 +1,10 @@
 # MCP-first (com modos de acesso)
 
-MCP é a camada oficial de integração (n8n, Supabase, Resend, GitHub, Figma). **Dokploy fica sem MCP** (ADR 0005): a infra é feita no painel, com passo a passo do orquestrador. O porquê e os modos estão no **ADR 0005**; aqui, o resumo operável.
+MCP é a camada oficial de integração (n8n, Resend, GitHub, Figma). **Dokploy fica sem MCP** (ADR 0005): a infra é feita no painel, com passo a passo do orquestrador. O porquê e os modos estão no **ADR 0005**; aqui, o resumo operável.
 
 - **Produção é leitura por padrão.** Escrita em produção passa pelo pipeline git (ADR 0003), nunca por MCP ao vivo.
 - **Sessão que lê dado de cliente não recebe ferramenta de escrita em produção** (barreira contra injeção de instrução vinda do conteúdo).
-- **"Leitura" é convenção, não trava técnica:** os conectores da conta aparecem em qualquer sessão (o Supabase expõe `execute_sql`, `apply_migration`...). Vale a disciplina + o registro honesto (`mcp/registry.md`).
+- **"Leitura" é convenção, não trava técnica:** os conectores da conta aparecem em qualquer sessão (o do n8n expõe criar, editar e publicar workflows...). Vale a disciplina + o registro honesto (`mcp/registry.md`).
 - **Exceção declarada:** o **Resend** é leitura/escrita em produção (envio de e-mail não passa por PR).
 - **Exceção declarada:** o n8n da **Maria Luísa** aceita comandos por MCP, só numa lista fechada de workflows (ADR 0009).
 - **Caminho de emergência** (no lugar de SSH): terminal web da Hostinger com 2FA.

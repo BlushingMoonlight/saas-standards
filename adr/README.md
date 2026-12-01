@@ -6,7 +6,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 
 ## Índice
 - 0001 — Fonte única da verdade
-- 0002 — Banco: Supabase padrão, Postgres local no AVX
+- 0002 — Banco: Supabase padrão, Postgres local no AVX (substituído pelo 0012)
 - 0003 — n8n e o pipeline de produção
 - 0004 — Design: fluxo → pesquisa → Figma → código
 - 0005 — MCP-first (com modos de acesso)
@@ -16,3 +16,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0009 — Maria Luísa: comandos por MCP em lista fechada
 - 0010 — AVX: o acesso remoto às Centrais pelo Headscale
 - 0011 — Projetos independentes: nenhum serviço é dividido entre projetos
+- 0012 — Banco: dentro do projeto de cada um, no Dokploy

@@ -1,6 +1,6 @@
 # ADR 0009 — Maria Luísa: comandos por MCP em lista fechada
 
-- **Status:** aceito
+- **Status:** aceito (item 3 atualizado em 01/12/2026: sem Supabase, ADR 0012)
 - **Data:** 2026-12-01
 
 ## Contexto
@@ -11,7 +11,7 @@ A Maria Luísa (agente secretária do Jean, `marialuisa-sistema`) é usada só p
 2. **O código, os workflows e os manuais continuam pelo git** (ADR 0003); o git é a fonte dos manuais e o banco tem só a cópia publicada no Merge. **Mudança de 01/12/2026 (o Jean, Q-028 da Maria Luísa, que desfez a liberação da Q-023 no mesmo dia):** as ferramentas de escrita do conector do n8n dela (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar e as tabelas de dados) ficam **desligadas** nas permissões do conector no app do Claude; o Jean as liga se um dia precisar, e aí cada uso pede a aprovação dele. As proteções contra injeção de instruções continuam todas, mesmo com a escrita desligada.
 3. **Barreira contra manipulação:**
    - o Projeto "Maria Luísa" tem só os conectores dela;
-   - o Supabase dela entra preso ao projeto (`project_ref`) e em `read_only`; por ele o Projeto lê o estado e, quando precisa, o texto das conversas (Q-017, 01/12/2026: sem comando "ler estado");
+   - o Projeto lê o estado e, quando precisa, o texto das conversas por **workflows de leitura** do n8n dela, que entram na lista com "Available in MCP" e só chamam funções de leitura do esquema `ml` (o banco dela fica no Postgres do projeto `ml` no Dokploy, ADR 0012; antes era o Supabase em modo só leitura, que saiu em 01/12/2026). A ferramenta de rodar workflow do conector fica ligada só para a lista fechada;
    - a IA das conversas no n8n (a API do Claude, pelos créditos mensais do plano Max do Jean; a OpenAI só transcreve áudio — decisão do Jean em 01/12/2026; os outros projetos usam só a OpenAI) não tem ferramentas e só responde ao contato da própria conversa;
    - um grupo de WhatsApp conta como "a própria conversa": ela só escreve no grupo de onde veio a mensagem, e só entra em grupo por convite vindo da pesquisa ou do Jean, nunca do texto de uma conversa;
    - o manual nunca muda por conteúdo de conversa, só por correção do Jean;

@@ -1,6 +1,6 @@
 # ADR 0002 — Banco: Supabase padrão, Postgres local no AVX
 
-- **Status:** aceito
+- **Status:** substituído pelo ADR 0012 (01/12/2026: o Supabase saiu; o banco mora no projeto de cada um, no Dokploy)
 - **Data:** 2026-11-30 (revisado após ler os repos)
 
 ## Contexto (realidade lida nos repos)
