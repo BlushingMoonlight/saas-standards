@@ -10,7 +10,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | Produto | Repos | Situação |
 |---|---|---|
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
-| Boora | `boora`, `boora-sistema` | servidor na Fase 3; o nome está sendo revisto (os domínios principais e um app "Boora" já existem) |
+| Toada | `toada`, `toada-sistema` | app de academia; servidor na Fase 3 (teste como PWA, sem domínio) |
 | AVX | `avxautomacao`, `avxautomacao-sistema` | o site no ar; o sistema (privado, criado em 01/12/2026) começa pelo fluxograma na Fase 3 |
 | Maria Luísa (agente secretária, uso pessoal) | `marialuisa-sistema` | criado em 01/12/2026; a parte do papel (Fase 5 adiantada) |
 
@@ -29,7 +29,7 @@ Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `centr
 
 ## Produtos
 - **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **Dra. Regina**. O projeto do Dr. André saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
-- **Boora** — app de academia com IA personal trainer ("Dani"). Servidor na Fase 3.
+- **Toada** — app de academia com IA personal trainer ("Dani"). Servidor na Fase 3.
 - **AVX Automação** — automação residencial, **local-first** (Raspberry por cliente). Produto na Fase 3.
 
 ## "Central" (não confundir)

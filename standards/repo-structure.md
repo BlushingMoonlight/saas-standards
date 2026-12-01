@@ -17,7 +17,7 @@
 Hospeda o site (GitHub Pages), o **`tokens.css`** e os protótipos de design. Não tem `n8n/` nem `sql/`. Esqueleto próprio (páginas, `assets/`, `scripts/verificar_site.mjs`, `.github/`).
 
 ## Idioma
-- **Legado e sistemas atuais ficam em português.** RXSync e Boora são todos em PT e o `verificar.mjs` **exige** (workflows `NN - Área - Nome`, nós, tabelas, scripts). **Nada existente se renomeia** — quebraria scripts e Actions.
+- **Legado e sistemas atuais ficam em português.** RXSync e Toada são todos em PT e o `verificar.mjs` **exige** (workflows `NN - Área - Nome`, nós, tabelas, scripts). **Nada existente se renomeia** — quebraria scripts e Actions.
 - Inglês só pra coisa **nova e neutra** (estrutura do `saas-standards`, prefixos de branch). Em dúvida, seguir o estilo do repo onde você está.
 
 ## Regras

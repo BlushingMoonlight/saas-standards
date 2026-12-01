@@ -5,14 +5,14 @@
 
 ## Contexto (realidade lida nos repos)
 - **RXSync:** Postgres próprio no Dokploy (Hostinger-SP), sem porta pública, 103 tabelas, migrações pelo workflow 00 (até o `sql/107` em 30/11/2026), auth própria, segredos no banco. Hospedagem na Política de Privacidade (v25, aceita no painel).
-- **Boora:** servidor ainda não existe (Fase 3 dele); a DEC-003 especifica Postgres no Dokploy.
+- **Toada:** servidor ainda não existe (Fase 3 dele); a DEC-003 especifica Postgres no Dokploy.
 - Supabase conectado: **zero projetos**.
 - Obs.: o RXSync tem um "Plano de zerar" (#283), mas ele é sobre **pendências/Issues, não sobre banco** — não confundir com o "zerar" deste ADR.
 
 ## Decisão (do Jean)
-- **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **parte do banco da DEC-003 do Boora** (aplicado na DEC-093; como o Supabase fica montado, nas DEC-095 a DEC-101). O n8n continua no Dokploy, e o Dokploy fica sem MCP (ADR 0005).
+- **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **parte do banco da DEC-003 do Toada** (aplicado na DEC-093; como o Supabase fica montado, nas DEC-095 a DEC-101). O n8n continua no Dokploy, e o Dokploy fica sem MCP (ADR 0005).
 - **AVX local-first:** só Postgres local no Raspberry. A linha "Banco" do bloco v6 (destino Supabase) vale para os SaaS cloud; no `avxautomacao-sistema`, o conteúdo local do `CLAUDE.md` registra esta exceção.
-- **Boora é o piloto** (servidor novo, começa direto no Supabase).
+- **Toada é o piloto** (servidor novo, começa direto no Supabase).
 
 ## O que "zerar" quer dizer
 **Zerar = o banco novo (Supabase) nasce só com o necessário** (ex.: a Dra. Regina), **sem arrastar o lixo do banco antigo**. Começar organizado e revisado. **Não é apagar o banco antigo** — é não migrar o desnecessário.

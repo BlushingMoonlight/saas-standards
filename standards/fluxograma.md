@@ -16,8 +16,8 @@ Pra evitar coisa **enjambrada** no layout, tela **destoante**, ou elemento que *
 
 ## Detalhes
 - **Aprovação:** o trecho do fluxo é aprovado pelo Jean **antes** do Figma (PR só de docs, ou na conversa); o PR do código leva o fluxograma atualizado.
-- **Onde fica:** SaaS novo usa `docs/fluxo/`; o legado fica como está (RXSync em `docs/front` + `docs/mapa`, Boora em `docs/fluxo/`).
+- **Onde fica:** SaaS novo usa `docs/fluxo/`; o legado fica como está (RXSync em `docs/front` + `docs/mapa`, Toada em `docs/fluxo/`).
 - **Limite:** correção que **não muda fluxo, dado nem toque** não mexe no fluxograma.
 
 ## Já existe nos repos
-Não é overhead novo — formaliza o que já funciona: `docs/front/metodo.md` e `docs/mapa/funcionalidades.md` do RXSync (DEC-192, DEC-008) e `docs/fluxo/` do Boora.
+Não é overhead novo — formaliza o que já funciona: `docs/front/metodo.md` e `docs/mapa/funcionalidades.md` do RXSync (DEC-192, DEC-008) e `docs/fluxo/` do Toada.

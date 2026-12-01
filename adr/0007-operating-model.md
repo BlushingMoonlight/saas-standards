@@ -15,7 +15,7 @@ Jean programa tudo com Claude Code (sem PC, iPad/Android) e quer tocar vários S
 
 ## Notas de realidade
 - Estado transversal vive no `BACKLOG.md`, não na conversa.
-- A `main` **não é protegida**: nos repos **privados** o plano grátis do GitHub não permite; nos **públicos** (`rxsync`, `boora`, `avxautomacao`) permitiria, mas não está ligada. "Nunca push na main" é convenção reforçada pelo `CLAUDE.md`, não trava técnica. Pra fase de autônomos, virar trava (ver "Precisa do Jean" no `BACKLOG.md`).
+- A `main` **não é protegida**: nos repos **privados** o plano grátis do GitHub não permite; nos **públicos** (`rxsync`, `toada`, `avxautomacao`) permitiria, mas não está ligada. "Nunca push na main" é convenção reforçada pelo `CLAUDE.md`, não trava técnica. Pra fase de autônomos, virar trava (ver "Precisa do Jean" no `BACKLOG.md`).
 - Recursos **compartilhados**: a VPS única (n8n, Postgres, Chatwoot, Evolution) e o formulário da AVX (workflow 41 do RXSync). Mexer neles é transversal.
 - **O próprio `saas-standards` é só documentação:** o orquestrador commita direto na `main`, com aprovação do Jean na conversa. O `workflow.md` (PR + revisor) vale pros repos de **SaaS**, não pra este.
 

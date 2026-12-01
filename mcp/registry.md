@@ -13,4 +13,4 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 
 **Todo n8n entra como conector personalizado** (Jean, 30/11/2026), um por SaaS, com o nome `n8n {SaaS}` e a URL `/mcp-server/http` do n8n dele; não se usa o conector "n8n" do diretório, que aceita uma instância só. O conector do n8n expõe também criar, mudar, publicar e arquivar workflows: isso não é usado (escrita só pelo Git, ADR 0003).
 
-Só entra aqui o que **existe de verdade** — nada de `supabase-rxsync`, `n8n-boora` ou `postgres-avx-cliente` antes de a infra existir. Decisão de banco: ADR 0002.
+Só entra aqui o que **existe de verdade** — nada de `supabase-rxsync`, `n8n-toada` ou `postgres-avx-cliente` antes de a infra existir. Decisão de banco: ADR 0002.

@@ -4,7 +4,7 @@
 - **Data:** 2026-11-30 (reescrito com o Jean)
 
 ## Contexto
-Os SaaS já seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Boora). O design mora em código: `tokens.css` é fonte única e protótipos em HTML com captura Playwright travam PR. O Figma não substitui esse método — **encaixa** nele.
+Os SaaS já seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Toada). O design mora em código: `tokens.css` é fonte única e protótipos em HTML com captura Playwright travam PR. O Figma não substitui esse método — **encaixa** nele.
 
 ## Decisão — o fluxo de toda tela/mudança visual
 1. **Fluxograma** de botões, ações e mecanismos do SaaS (sem visual), separado — como já é.
@@ -14,7 +14,7 @@ Os SaaS já seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Boora). 
 
 Regras:
 - `tokens.css` continua a **fonte única** de cor/tamanho/espaço. O Figma desenha o layout; os tokens mandam nos valores.
-- O que já foi aprovado em HTML (ex.: protótipos do Boora) **não se refaz**.
+- O que já foi aprovado em HTML (ex.: protótipos do Toada) **não se refaz**.
 - Exceção à etapa Figma: conserto pequeno, sem mudança de layout, pode ir direto.
 
 ## Consequências
