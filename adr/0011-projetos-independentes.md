@@ -16,8 +16,11 @@ compartilhado".
    credenciais. Nenhum projeto chama um workflow, uma instância, um banco ou uma credencial de outro.
 2. **O que continua sendo um só** é a infraestrutura de baixo: a VPS da Hostinger e o Dokploy. Mexer nelas (fora do
    projeto do próprio SaaS) continua sendo recurso compartilhado: pare e pergunte.
-3. **Contas de fora** (OpenAI, Resend, Asaas, domínio): cada projeto usa a sua quando ela existir. Onde ainda não existe,
-   o projeto registra a dependência como pendência no `BACKLOG.md`, nunca como desenho definitivo.
+3. **Contas de fora** (OpenAI, Asaas, domínio): cada projeto usa a sua quando ela existir. Onde ainda não existe,
+   o projeto registra a dependência como pendência no `BACKLOG.md`, nunca como desenho definitivo. **Exceção, o Resend**
+   (o Jean, 01/12/2026): uma conta só, com **um domínio por projeto** (`rxsync.com.br`, `avxautomacao.com.br`...) e
+   **uma chave da API por projeto, só de envio e restrita ao domínio dele**. Nenhum projeto usa a chave nem o domínio
+   de outro.
 4. **O que sai do jeito antigo**, em ordem:
    - a Maria Luísa: Evolution própria no projeto `ml` (DEC-034 dela) ✅;
    - a AVX: n8n e Evolution próprios no projeto dela do Dokploy; o mordomo nasce neles;
