@@ -68,6 +68,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
 
 ## Precisa do Jean na hora certa
 - Hoje (01/12), 7h: a conferência J-64 da #167 do RXSync (fecha a Fase 1).
+- **ADR 0011 (projetos independentes, 01/12/2026):** a AVX ganha n8n e Evolution próprios no projeto dela do Dokploy (o Jean monta, com passo a passo); o formulário do site da AVX sai do workflow 41 do RXSync (par de PRs da AVX e depois o PR do RXSync); quando terminar, bloco v7 sem o workflow 41.
 - AVX, antes do primeiro cliente: a Política e os Termos (OpenAI e a transferência internacional, o contexto completo e as fotos da câmera, as conversas guardadas na Evolution, o histórico sem prazo, a falta de registro de acesso da AVX, o áudio, a lista do que sai da casa, o acesso da AVX, a garantia e o SSD) e a revisão jurídica do acesso que o cliente não corta (DEC-016 dela); montar o Headscale no Dokploy (ADR 0010).
 - Toada, antes do lançamento: a marca no INPI (classes 9, 41, 42 e 44), o @ e o domínio.
 - Toada, antes do servidor (passo 2 do plano): como os testadores entram sem domínio (o código por e-mail da DEC-097 precisa de remetente verificado). O Jean deixou para decidir depois, sem solução provisória (01/12/2026). Também: se testador com dado real conta como "usuário de verdade" (o gatilho do Supabase pago e do advogado); a origem do PWA muda quando vier o domínio (instalações e sessões se perdem).
