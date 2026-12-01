@@ -33,6 +33,11 @@ compartilhado".
    Telegram. Avisos internos vão para o painel de administração de cada projeto e, quando precisar sair dele, por e-mail.
    O RXSync já não chama o Telegram desde o `sql/083`; as sobras (nomes de nós, comentários e textos) saem num PR dele.
 
+6. **Servidores sempre no endereço automático do Dokploy** (o Jean, 01/12/2026): o n8n, a Evolution e o que mais rodar
+   no Dokploy ficam no endereço `sslip.io` que o Dokploy gera, com HTTPS, sem subdomínio próprio nem registro de DNS
+   apontando para a VPS. O DNS dos domínios (na HostGator) só recebe o que não tem outro jeito: o site no GitHub Pages
+   e os registros de e-mail do Resend. Menos ligação com terceiros, menos coisa para manter.
+
 ## Consequências
 - + Um problema num projeto não derruba outro; cada sessão mexe no seu projeto sem pedir licença.
 - + O mapa de cada projeto fica completo dentro do próprio repositório.
