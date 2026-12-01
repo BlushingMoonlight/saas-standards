@@ -7,7 +7,7 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 | github-main | `Claude_Outlook` (nesta sessão) | repos da operação | escrita via PR | — | conectado |
 | figma-global | `Figma` | design | leitura/escrita | design | conectado |
 | resend | `Resend` | e-mails (cobre a conta) | leitura/escrita (exceção, ADR 0005) | prod | conectado |
-| supabase | `Supabase` | bancos (cobre a conta) | leitura (disciplina) | prod | conectado, 0 projetos |
+| supabase | `Supabase` | bancos (cobre a conta, organização "Team", plano grátis) | leitura (disciplina) | prod | conectado; 2 projetos em São Paulo (sa-east-1), criados em 01/12/2026: `toada` (ref `uswkzmlrlhialtynklfw`) e `marialuisa` (ref `iznxsqoacyvxzygzyinj`) |
 | n8n-rxsync | `n8n RXSync` (conector personalizado, OAuth; ferramentas `n8n_RXSync`) | automações RXSync | leitura (nenhum workflow com "Available in MCP"; execuções não são abertas: têm mensagens de pacientes) | prod | conectado em 30/11/2026, leitura testada (32 workflows, nenhum exposto) |
 | dokploy-prod | — | infra/containers | não conectar | prod | **descartado** (Jean, 30/11/2026): o MCP oficial não tem login e exporia a VPS inteira; infra pelo painel do Dokploy, com passo a passo do orquestrador |
 
