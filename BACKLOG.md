@@ -55,7 +55,6 @@ Toda fase fecha com revisão Fable (ADR 0008).
 
 ## Ideias registradas (sem prazo)
 - RXSync: os cenários `10_agenda_*` usam datas de 2030 de propósito (testam algo a mais de 3 anos); revisar antes de 2030.
-- RXSync: apagar os branches já mergeados do `rxsync-sistema` (cerca de 100; o apagar foi barrado na sessão do orquestrador, fica para o Jean ou para uma sessão com permissão).
 - RXSync site (PR de limpeza): as constantes `SO` e `GRAVAR` sem uso no `painel_revisitar.mjs` e o estilo `.demo` sem uso no `index.html`.
 - RXSync site: o teste de tela `contratar_termos.mjs` falha às vezes sob carga (passou sozinho 6 de 6) — observar se repetir.
 
@@ -71,6 +70,9 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - Hoje (01/12), 7h: a conferência J-64 da #167 do RXSync (fecha a Fase 1).
 - AVX, antes do primeiro cliente: a Política e os Termos (OpenAI e a transferência internacional, o áudio, a lista do que sai da casa, o acesso da AVX, a garantia e o SSD) e a revisão jurídica do acesso que o cliente não corta (DEC-016 dela); montar o Headscale no Dokploy (ADR 0010).
 - Toada, antes do lançamento: a marca no INPI (classes 9, 41, 42 e 44), o @ e o domínio.
+- Toada, antes do servidor (passo 2 do plano): como os testadores entram sem domínio (o código por e-mail da DEC-097 precisa de remetente verificado). O Jean deixou para decidir depois, sem solução provisória (01/12/2026). Também: se testador com dado real conta como "usuário de verdade" (o gatilho do Supabase pago e do advogado); a origem do PWA muda quando vier o domínio (instalações e sessões se perdem).
+- Supabase grátis aceita 2 projetos ativos (Toada e Maria Luísa): decidir quem passa ao pago primeiro, antes da migração do RXSync.
+- Apagar os branches já mergeados do `rxsync-sistema` (124) e do `toada-sistema` (86): as configurações do repositório só o Jean muda; ou numa sessão com permissão.
 - Maria Luísa, na fase do servidor: o chip pré-pago e a conta de cobrança da API do Claude.
 - Aprovar o plano de migração do RXSync (re-plumbing) na Fase 4.
 - Toada, antes do primeiro usuário de verdade: passar o Supabase para o plano pago (traz a cópia diária) e levar a Q-006 e a Q-180 ao advogado.
