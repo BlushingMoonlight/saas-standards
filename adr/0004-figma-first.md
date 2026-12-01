@@ -28,6 +28,7 @@ O MCP do Figma conta as leituras (captura de tela, contexto do design, estrutura
 - **Ler pela API REST**, com o `scripts/figma_ler.mjs` deste repositório (copiado para o `scripts/` de cada projeto que desenha): com o assento Full, o Figma deixa 10 leituras por minuto no Starter. O script grava a captura (PNG) e a estrutura (JSON) de cada tela pedida. O token pessoal do Figma (só leitura de arquivo) fica nas variáveis do ambiente do Claude Code, como `FIGMA_TOKEN`; nunca no repositório.
 - **Conferir o código** pelas capturas do Playwright do próprio HTML, que não gastam o Figma.
 - As leituras pelo MCP ficam para quando a API REST não dá conta (raro).
+- O Jean ficou no plano Starter (01/12/2026): um arquivo por seção (3 páginas por arquivo) e o modo escuro em variáveis à parte.
 - Se um dia o volume pedir, o plano Professional com assento Full dá 200 leituras por dia pelo MCP.
 
 ## Consequências
