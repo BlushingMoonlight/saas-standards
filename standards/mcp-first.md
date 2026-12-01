@@ -1,6 +1,6 @@
 # MCP-first (com modos de acesso)
 
-MCP é a camada oficial de integração (Dokploy, n8n, Supabase, Resend, GitHub, Figma). O porquê e os modos estão no **ADR 0005**; aqui, o resumo operável.
+MCP é a camada oficial de integração (n8n, Supabase, Resend, GitHub, Figma). **Dokploy fica sem MCP** (ADR 0005): a infra é feita no painel, com passo a passo do orquestrador. O porquê e os modos estão no **ADR 0005**; aqui, o resumo operável.
 
 - **Produção é leitura por padrão.** Escrita em produção passa pelo pipeline git (ADR 0003), nunca por MCP ao vivo.
 - **Sessão que lê dado de cliente não recebe ferramenta de escrita em produção** (barreira contra injeção de instrução vinda do conteúdo).
