@@ -3,7 +3,7 @@
 ## O que é isto
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este repositório guarda tudo que é comum. Cada SaaS fica no seu próprio repositório, independente e clonável.
 
-## Repositórios (6 no total)
+## Repositórios (8 no total)
 - `saas-standards` (este) — padrões globais. Privado.
 - `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts.
 

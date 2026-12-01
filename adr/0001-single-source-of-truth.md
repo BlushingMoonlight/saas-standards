@@ -15,7 +15,7 @@ Cada SaaS tem seu próprio registro de decisões local (`docs/decisoes.md`, form
 - Todo ADR que contradiz uma DEC existente obriga a marcar, no repo afetado, aquela DEC como "substituída por ADR-000X".
 - Decisão **local** (um SaaS só) continua como DEC e não vira ADR.
 
-Pendências já identificadas: o ADR 0002 substitui a **DEC-003 do Toada**; os ADRs 0002/0003 revisam o que a **DEC-005 do Toada** e o `CLAUDE.md` do RXSync assumem.
+Pendências identificadas na criação (já resolvidas): o ADR 0002 substituiu a parte do banco da **DEC-003 do Toada** (DEC-093); a **DEC-005 do Toada** não mudou; o `CLAUDE.md` do RXSync foi alinhado na DEC-222.
 
 ## Consequências
 - + Uma cabeça só pra operação; decisões rastreáveis.
