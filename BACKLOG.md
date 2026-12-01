@@ -14,7 +14,8 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 - **Fase 2 — Padronizar + conectar via MCP (leitura).** Em andamento.
   - **RXSync padronizado** ✅ (01/12/2026): bloco v6 no `CLAUDE.md` (variante pública no site), `.gitignore` do modelo, merge pelo orquestrador — rxsync-sistema#290 + rxsync#141, DEC-222.
   - **Boora padronizado** ✅ (01/12/2026): bloco v6 (variante pública no site), `.gitignore`, DEC-093 (Supabase; substitui só a parte do banco da DEC-003), DEC-094 (merge pelo orquestrador) e `docs/fase3/plano.md` com as Q-175 a Q-180 — boora-sistema#86 + boora#17. Índice #85 atualizado. Respostas do Jean ao Supabase registradas (boora-sistema#87 + boora#18, DEC-095 a DEC-100): São Paulo no plano grátis até o primeiro usuário; banco do n8n no Dokploy, sem Adminer; entrada própria; app só pelo n8n (API de dados desligada, pooler em modo sessão); sem cópia própria no grátis; Q-006 e Q-180 com advogado. Q-181: um usuário só, dono do esquema `boora` (boora-sistema#88, DEC-101) ✅. Nenhuma questão aberta do Boora além da Q-180 (advogado).
-  - **AVX (`avxautomacao`, site público):** bloco v6 variante pública — a fazer.
+  - **AVX padronizada** ✅ (01/12/2026): bloco v6 variante pública, `.gitignore` do modelo, merge pelo orquestrador — avxautomacao#5 + rxsync-sistema#291 (inventário).
+  - **Sobras do RXSync** ✅: "demonstração" fora do `robots.txt` e o `demo` morto dos scripts de tela (rxsync#142); cenários com data fixa trocados por datas relativas, testados com o relógio até +800 dias (rxsync-sistema#293).
   - **Conectar o MCP do n8n do RXSync:** MCP ligado no n8n em 30/11/2026, nenhum workflow exposto; leitura testada (32 workflows, sem o 42). Todo n8n entra como **conector personalizado** `n8n {SaaS}` (decisão do Jean). Personalizado `n8n RXSync` conectado e testado em 30/11/2026 ✅ (inventário: rxsync-sistema#292). O n8n do Boora conecta na Fase 3, quando existir.
   - **Dokploy sem MCP** (Jean, 30/11/2026; ADR 0005): sem login próprio, exporia a VPS. Infra pelo painel, com passo a passo do orquestrador. ✅
   - Fecha com revisão Fable (ADR 0008).
@@ -40,11 +41,11 @@ Toda fase fecha com revisão Fable (ADR 0008).
 | rxsync | v6 variante pública ✅ (#141) |
 | boora-sistema | v6 ✅ (#86) |
 | boora | v6 variante pública ✅ (#17) |
-| avxautomacao | a incluir (v6 variante pública) |
+| avxautomacao | v6 variante pública ✅ (#5) |
 
 ## Ideias registradas (sem prazo)
-- RXSync: auditar cenários de teste com data fixa (o `29_termos_estado_pendente` "venceu" em 20/11 e quebrou a CI).
-- RXSync (próximo PR no site): tirar "demonstração" do comentário do `robots.txt` e o código morto de demo em `painel_alcance.mjs`/`painel_revisitar.mjs`.
+- RXSync: os cenários `10_agenda_*` usam datas de 2030 de propósito (testam algo a mais de 3 anos); revisar antes de 2030.
+- RXSync site (PR de limpeza): as constantes `SO` e `GRAVAR` sem uso no `painel_revisitar.mjs` e o estilo `.demo` sem uso no `index.html`.
 - RXSync site: o teste de tela `contratar_termos.mjs` falha às vezes sob carga (passou sozinho 6 de 6) — observar se repetir.
 
 ## Decisões já tomadas (não reabrir)
