@@ -11,8 +11,13 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
   - **Conferido no banco `rxsync`:** 103 tabelas, nenhuma `demo_*`; nenhuma chave de API nem clínica do Dr. André.
   - **Docs do RXSync alinhados** (#289): `CLAUDE.md`, inventário, mapa e LGPD; Issues #89, #167 e #267 atualizadas. ✅
   - **Falta (01/12):** (a) o workflow 03 rodou às 3h13 sem aviso de falha na Central RXSync; (b) a "Cópia diária do n8n" **não** devolveu o arquivo `n8n/42 - Site - Datalog da demo.json`. (J-64 da #167.)
-- **Fase 2 — Conectar via MCP (leitura) + padronizar** RXSync/Boora (incluir o bloco **v6** nos `CLAUDE.md`). Validar o MCP do Dokploy/n8n no iPad antes.
-- **Fase 3 — Produtos:** Boora (servidor, **piloto do Supabase**) e AVX (produto; ADR do acesso remoto à frota). Opção: adiantar o piloto do Boora logo depois da Fase 1, em paralelo com a Fase 2.
+- **Fase 2 — Padronizar + conectar via MCP (leitura).** Em andamento.
+  - **RXSync padronizado** ✅ (01/12/2026): bloco v6 no `CLAUDE.md` (variante pública no site), `.gitignore` do modelo, merge pelo orquestrador — rxsync-sistema#290 + rxsync#141, DEC-222.
+  - **Boora:** em andamento (bloco v6, `.gitignore`, DEC substituindo a DEC-003 pelo Supabase do ADR 0002).
+  - **AVX (`avxautomacao`, site público):** bloco v6 variante pública — a fazer.
+  - **Conectar MCPs** (n8n do RXSync e Dokploy) e validar no iPad — a fazer (precisa do Jean nos conectores).
+  - Fecha com revisão Fable (ADR 0008).
+- **Fase 3 — Produtos:** Boora (servidor, **piloto do Supabase**) e AVX (produto; ADR do acesso remoto à frota). Opção: adiantar o piloto do Boora em paralelo com o fim da Fase 2.
 - **Fase 4 — Migração do RXSync pro Supabase** (depois do piloto do Boora): plano de re-plumbing. **Zerar = banco novo nasce só com o necessário (Dra. Regina), sem arrastar lixo do antigo.** Decidir na hora se a Clínica Pediátrica Tudech (suspensa) vai junto.
 - **Fase 5 — Agente WhatsApp** (nome novo). Obs.: o RXSync já tem prospecção (50-54) sobre Evolution não oficial — risco de banimento.
 - **Fase 6 — Agentes autônomos** (precisa de proteção técnica da `main` + modos de MCP antes).
@@ -24,19 +29,22 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - **Banco do RXSync no Adminer:** servidor `rxsync-postgres-uuzzsh`, banco **`rxsync`** (o `postgres` é o padrão vazio; o mesmo servidor tem `chatwoot`, `evolution` e `n8n`).
 
 ## Reconciliação pendente (marcar no repo do SaaS)
-- **Boora:** marcar **DEC-003 substituída por ADR-0002** (Supabase); atualizar a linha "Infraestrutura" do `CLAUDE.md` e o `docs/fase3/plano.md`. A **DEC-005** não muda.
-- **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002 (quando a migração tiver plano). A DEC-153 já foi substituída pela DEC-221. ✅
+- **Boora:** marcar **DEC-003 substituída por ADR-0002** (Supabase); atualizar a linha "Infraestrutura" do `CLAUDE.md` e o `docs/fase3/plano.md`. A **DEC-005** não muda. (Em andamento na Fase 2.)
+- **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002 (quando a migração tiver plano). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
 | Repo | Versão do bloco |
 |---|---|
-| rxsync-sistema | a incluir (v6) |
+| rxsync-sistema | v6 ✅ (#290) |
+| rxsync | v6 variante pública ✅ (#141) |
 | boora-sistema | a incluir (v6) |
-| demais | a incluir (v6) |
+| boora | a incluir (v6 variante pública) |
+| avxautomacao | a incluir (v6 variante pública) |
 
 ## Ideias registradas (sem prazo)
 - RXSync: auditar cenários de teste com data fixa (o `29_termos_estado_pendente` "venceu" em 20/11 e quebrou a CI).
 - RXSync (próximo PR no site): tirar "demonstração" do comentário do `robots.txt` e o código morto de demo em `painel_alcance.mjs`/`painel_revisitar.mjs`.
+- RXSync site: o teste de tela `contratar_termos.mjs` falha às vezes sob carga (passou sozinho 6 de 6) — observar se repetir.
 
 ## Decisões já tomadas (não reabrir)
 - Idioma: legado em PT fica, inglês só pro novo.
