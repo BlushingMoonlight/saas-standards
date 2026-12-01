@@ -25,3 +25,6 @@ A documentação nunca fica um passo atrás do que está no ar. Por isso:
 3. **O que não dá pra pré-escrever** (Issues, índice, tarefas do Jean) é atualizado **logo depois do merge, na mesma sessão**. O trabalho só termina quando o fechamento foi feito.
 4. **Coisa que o Jean faz à mão** (n8n, Dokploy, Adminer) entra na tarefa dele com a conferência de "feito", e a doc só diz "feito" depois da conferência.
 5. **O orquestrador confere o alinhamento depois de cada merge** (repo, Issues e `saas-standards`) antes de dar a etapa por fechada. Divergência vira correção na hora, não pendência.
+
+## Datas
+Toda data escrita em doc, DEC, ADR, Issue ou PR é a do **horário de Brasília** (America/Sao_Paulo), não a UTC do GitHub: um merge às 22h de 30/11 é "30/11", mesmo que o GitHub mostre 01/12.

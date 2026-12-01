@@ -8,7 +8,7 @@ Jean programa tudo com Claude Code (sem PC, iPad/Android) e quer tocar vários S
 
 ## Decisão
 - **Um Claude Code por SaaS**, em paralelo. Cada repo independente e clonável; cada um **inclui o bloco de padrões** no seu `CLAUDE.md` (ver `templates/CLAUDE.md`).
-- **O orquestrador = a sessão aberta no `saas-standards`.** Organiza, decide o transversal, registra nos ADRs e no `BACKLOG`, e **não mexe em repo de SaaS**.
+- **O orquestrador = a sessão aberta no `saas-standards`.** Organiza, decide o transversal, registra nos ADRs e no `BACKLOG`, e **não desenvolve em repo de SaaS**: só confere, dá o merge com a CI verde, corrige CI vermelha e faz os ajustes de alinhamento depois do merge (ADR 0008).
 - `saas-standards` = alinhamento das sessões paralelas.
 - **Transversal é serializado:** mudança que toca o `saas-standards` ou vários SaaS passa pelo orquestrador, uma de cada vez. Trabalho dentro de um SaaS roda em paralelo.
 - **Programar é sempre no Claude Code.**
