@@ -10,8 +10,8 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | Produto | Repos | Situação |
 |---|---|---|
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
-| Boora | `boora`, `boora-sistema` | servidor na Fase 3 |
-| AVX | `avxautomacao` | só o site por enquanto |
+| Boora | `boora`, `boora-sistema` | servidor na Fase 3; o nome está sendo revisto (os domínios principais e um app "Boora" já existem) |
+| AVX | `avxautomacao`, `avxautomacao-sistema` | o site no ar; o sistema (privado, criado em 01/12/2026) começa pelo fluxograma na Fase 3 |
 
 Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto do Dr. André, DEC-221 do RXSync).
 
