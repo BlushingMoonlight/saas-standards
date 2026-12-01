@@ -10,7 +10,7 @@
 - Obs.: o RXSync tem um "Plano de zerar" (#283), mas ele é sobre **pendências/Issues, não sobre banco** — não confundir com o "zerar" deste ADR.
 
 ## Decisão (do Jean)
-- **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **DEC-003 do Boora**.
+- **Supabase é o padrão de banco dos SaaS cloud.** Substitui a **parte do banco da DEC-003 do Boora** (aplicado na DEC-093; como o Supabase fica montado, nas DEC-095 a DEC-101). O n8n continua no Dokploy, e o Dokploy fica sem MCP (ADR 0005).
 - **AVX local-first:** só Postgres local no Raspberry.
 - **Boora é o piloto** (servidor novo, começa direto no Supabase).
 
