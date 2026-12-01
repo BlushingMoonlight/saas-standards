@@ -12,7 +12,7 @@ A Maria Luísa (agente secretária do Jean, `marialuisa-sistema`) é usada só p
 3. **Barreira contra manipulação:**
    - o Projeto "Maria Luísa" tem só os conectores dela;
    - o Supabase dela entra preso ao projeto (`project_ref`) e em `read_only`; por ele o Projeto lê o estado e, quando precisa, o texto das conversas (Q-017, 01/12/2026: sem comando "ler estado");
-   - a IA das conversas no n8n (a da OpenAI, decisão do Jean em 01/12/2026: OpenAI para texto e áudio) não tem ferramentas e só responde ao contato da própria conversa;
+   - a IA das conversas no n8n (a API do Claude, pelos créditos mensais do plano Max do Jean; a OpenAI só transcreve áudio — decisão do Jean em 01/12/2026; os outros projetos usam só a OpenAI) não tem ferramentas e só responde ao contato da própria conversa;
    - um grupo de WhatsApp conta como "a própria conversa": ela só escreve no grupo de onde veio a mensagem, e só entra em grupo por convite vindo da pesquisa ou do Jean, nunca do texto de uma conversa;
    - o manual nunca muda por conteúdo de conversa, só por correção do Jean;
    - as execuções do n8n dela não guardam o conteúdo.
