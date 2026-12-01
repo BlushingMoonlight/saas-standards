@@ -13,7 +13,7 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
   - **Falta (01/12):** (a) o workflow 03 rodou às 3h13 sem aviso de falha na Central RXSync; (b) a "Cópia diária do n8n" **não** devolveu o arquivo `n8n/42 - Site - Datalog da demo.json`. (J-64 da #167.)
 - **Fase 2 — Padronizar + conectar via MCP (leitura).** Em andamento.
   - **RXSync padronizado** ✅ (01/12/2026): bloco v6 no `CLAUDE.md` (variante pública no site), `.gitignore` do modelo, merge pelo orquestrador — rxsync-sistema#290 + rxsync#141, DEC-222.
-  - **Boora:** em andamento (bloco v6, `.gitignore`, DEC substituindo a DEC-003 pelo Supabase do ADR 0002).
+  - **Boora padronizado** ✅ (01/12/2026): bloco v6 (variante pública no site), `.gitignore`, DEC-093 (Supabase; substitui só a parte do banco da DEC-003), DEC-094 (merge pelo orquestrador) e `docs/fase3/plano.md` com as Q-175 a Q-180 — boora-sistema#86 + boora#17. Índice #85 atualizado.
   - **AVX (`avxautomacao`, site público):** bloco v6 variante pública — a fazer.
   - **Conectar MCPs** (n8n do RXSync e Dokploy) e validar no iPad — a fazer (precisa do Jean nos conectores).
   - Fecha com revisão Fable (ADR 0008).
@@ -29,7 +29,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - **Banco do RXSync no Adminer:** servidor `rxsync-postgres-uuzzsh`, banco **`rxsync`** (o `postgres` é o padrão vazio; o mesmo servidor tem `chatwoot`, `evolution` e `n8n`).
 
 ## Reconciliação pendente (marcar no repo do SaaS)
-- **Boora:** marcar **DEC-003 substituída por ADR-0002** (Supabase); atualizar a linha "Infraestrutura" do `CLAUDE.md` e o `docs/fase3/plano.md`. A **DEC-005** não muda. (Em andamento na Fase 2.)
+- **Boora:** DEC-003 (parte do banco) substituída pela DEC-093 ✅; `CLAUDE.md` e `docs/fase3/plano.md` atualizados ✅. A DEC-005 não muda. Sobra: a tela `prototipo/admin/index-servidor.html` e o `docs/fluxo/administrador.md` ainda dizem "n8n e Postgres no Dokploy" — acertar quando o Jean responder a Q-176.
 - **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002 (quando a migração tiver plano). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
@@ -37,8 +37,8 @@ Toda fase fecha com revisão Fable (ADR 0008).
 |---|---|
 | rxsync-sistema | v6 ✅ (#290) |
 | rxsync | v6 variante pública ✅ (#141) |
-| boora-sistema | a incluir (v6) |
-| boora | a incluir (v6 variante pública) |
+| boora-sistema | v6 ✅ (#86) |
+| boora | v6 variante pública ✅ (#17) |
 | avxautomacao | a incluir (v6 variante pública) |
 
 ## Ideias registradas (sem prazo)
@@ -56,3 +56,5 @@ Toda fase fecha com revisão Fable (ADR 0008).
 
 ## Precisa do Jean na hora certa
 - Aprovar o plano de migração do RXSync (re-plumbing) na Fase 4.
+- Boora, antes da entrega 1 da Fase 3: responder às Q-175 a Q-180 (região e plano do Supabase, banco do n8n e Adminer, entrada, acesso ao banco, backup, acordo jurídico).
+- Proteção da `main`: nos repos públicos (`rxsync`, `boora`, `avxautomacao`) dá pra ligar já no plano grátis (merge só por PR, com a CI passando); nos privados, só com plano pago. Decidir antes da Fase 6.

@@ -9,7 +9,7 @@ Baseado no que RXSync e Boora já fazem. Vale pros **repos de SaaS**; o próprio
 - **Fluxograma primeiro:** PR que muda comportamento atualiza o fluxograma no mesmo PR (ver `fluxograma.md`).
 - **Decisões locais** viram `DEC-NNN` em `docs/decisoes.md`; decisão que muda outra marca a antiga como substituída. Transversal é ADR (ver ADR 0001).
 - **Nada que você não sabe entra como decidido:** vai pra "Questões abertas para o Jean".
-- A `main` não é protegida por GitHub (plano grátis); estas regras fazem esse papel.
+- A `main` não é protegida por GitHub (nos privados, o plano grátis não permite; nos públicos, ainda não foi ligada); estas regras fazem esse papel.
 
 ## Quem dá o merge (decisão do Jean, 30/11/2026)
 - **O orquestrador dá o merge**, na ordem certa, depois de: (1) conferir o PR (escopo, guardrails, alinhamento); (2) revisor independente sem bloqueio; (3) **CI verde**.
