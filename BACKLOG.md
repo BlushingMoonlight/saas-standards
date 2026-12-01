@@ -13,7 +13,7 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
   - **Falta (01/12):** (a) o workflow 03 rodou às 3h13 sem aviso de falha na Central RXSync; (b) a "Cópia diária do n8n" **não** devolveu o arquivo `n8n/42 - Site - Datalog da demo.json`. (J-64 da #167.)
 - **Fase 2 — Padronizar + conectar via MCP (leitura).** Em andamento.
   - **RXSync padronizado** ✅ (01/12/2026): bloco v6 no `CLAUDE.md` (variante pública no site), `.gitignore` do modelo, merge pelo orquestrador — rxsync-sistema#290 + rxsync#141, DEC-222.
-  - **Boora padronizado** ✅ (01/12/2026): bloco v6 (variante pública no site), `.gitignore`, DEC-093 (Supabase; substitui só a parte do banco da DEC-003), DEC-094 (merge pelo orquestrador) e `docs/fase3/plano.md` com as Q-175 a Q-180 — boora-sistema#86 + boora#17. Índice #85 atualizado.
+  - **Boora padronizado** ✅ (01/12/2026): bloco v6 (variante pública no site), `.gitignore`, DEC-093 (Supabase; substitui só a parte do banco da DEC-003), DEC-094 (merge pelo orquestrador) e `docs/fase3/plano.md` com as Q-175 a Q-180 — boora-sistema#86 + boora#17. Índice #85 atualizado. Respostas do Jean ao Supabase registradas (boora-sistema#87 + boora#18, DEC-095 a DEC-100): São Paulo no plano grátis até o primeiro usuário; banco do n8n no Dokploy, sem Adminer; entrada própria; app só pelo n8n (API de dados desligada, pooler em modo sessão); sem cópia própria no grátis; Q-006 e Q-180 com advogado. Q-181 respondida em 30/11 (um usuário só) — registrar como DEC-101 no próximo PR do Boora.
   - **AVX (`avxautomacao`, site público):** bloco v6 variante pública — a fazer.
   - **Conectar MCPs** (n8n do RXSync e Dokploy) e validar no iPad — a fazer (precisa do Jean nos conectores).
   - Fecha com revisão Fable (ADR 0008).
@@ -29,7 +29,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - **Banco do RXSync no Adminer:** servidor `rxsync-postgres-uuzzsh`, banco **`rxsync`** (o `postgres` é o padrão vazio; o mesmo servidor tem `chatwoot`, `evolution` e `n8n`).
 
 ## Reconciliação pendente (marcar no repo do SaaS)
-- **Boora:** DEC-003 (parte do banco) substituída pela DEC-093 ✅; `CLAUDE.md` e `docs/fase3/plano.md` atualizados ✅. A DEC-005 não muda. Sobra: a tela `prototipo/admin/index-servidor.html` e o `docs/fluxo/administrador.md` ainda dizem "n8n e Postgres no Dokploy" — acertar quando o Jean responder a Q-176.
+- **Boora:** DEC-003 (parte do banco) substituída pela DEC-093 ✅; `CLAUDE.md` e `docs/fase3/plano.md` atualizados ✅. A DEC-005 não muda. Tela do administrador e `administrador.md` acertados no #87/#18 ✅.
 - **RXSync:** a linha "Banco (Postgres)" do `CLAUDE.md` é afetada pelo ADR 0002 (quando a migração tiver plano). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
@@ -56,5 +56,5 @@ Toda fase fecha com revisão Fable (ADR 0008).
 
 ## Precisa do Jean na hora certa
 - Aprovar o plano de migração do RXSync (re-plumbing) na Fase 4.
-- Boora, antes da entrega 1 da Fase 3: responder às Q-175 a Q-180 (região e plano do Supabase, banco do n8n e Adminer, entrada, acesso ao banco, backup, acordo jurídico).
+- Boora, antes do primeiro usuário de verdade: passar o Supabase para o plano pago (traz a cópia diária) e levar a Q-006 e a Q-180 ao advogado.
 - Proteção da `main`: nos repos públicos (`rxsync`, `boora`, `avxautomacao`) dá pra ligar já no plano grátis (merge só por PR, com a CI passando); nos privados, só com plano pago. Decidir antes da Fase 6.
