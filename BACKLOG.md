@@ -69,6 +69,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
 ## Precisa do Jean na hora certa
 - Hoje (01/12), 7h: a conferência J-64 da #167 do RXSync (fecha a Fase 1).
 - **ADR 0011 (projetos independentes, 01/12/2026):** a AVX ganha n8n e Evolution próprios no projeto dela do Dokploy (o Jean monta, com passo a passo); o formulário do site da AVX sai do workflow 41 do RXSync (par de PRs da AVX e depois o PR do RXSync); quando terminar, bloco v7 sem o workflow 41.
+- RXSync, ADR 0011 item 5: tirar as sobras do Telegram dos workflows (nenhuma chamada ao Telegram; só nomes de nós, comentários e textos em 19 workflows).
 - AVX, ADR 0011: contas próprias da OpenAI e de e-mail (hoje não existem).
 - **AVX, urgente (Q-085):** a Política publicada diz que o contato do formulário vai ao Telegram e não fica guardado; desde o `sql/083` do RXSync ele fica na Central RXSync › Avisos por 90 dias. Corrigir a Política.
 - AVX, antes do primeiro cliente: a Política e os Termos (OpenAI e a transferência internacional, o contexto completo e as fotos da câmera, as conversas guardadas na Evolution, o histórico sem prazo, a falta de registro de acesso da AVX, o áudio, a lista do que sai da casa, o acesso da AVX, a garantia e o SSD) e a revisão jurídica do acesso que o cliente não corta (DEC-016 dela); montar o Headscale no Dokploy (ADR 0010).

@@ -26,6 +26,10 @@ compartilhado".
    - o bloco dos `CLAUDE.md` passa a dizer que a VPS é única, sem citar o workflow 41, quando a mudança acima terminar
      (versão nova do bloco).
 
+5. **Sem Telegram em nenhum lugar** (o Jean, 01/12/2026): nenhum projeto manda aviso, recebe comando nem guarda token do
+   Telegram. Avisos internos vão para o painel de administração de cada projeto e, quando precisar sair dele, por e-mail.
+   O RXSync já não chama o Telegram desde o `sql/083`; as sobras (nomes de nós, comentários e textos) saem num PR dele.
+
 ## Consequências
 - + Um problema num projeto não derruba outro; cada sessão mexe no seu projeto sem pedir licença.
 - + O mapa de cada projeto fica completo dentro do próprio repositório.
