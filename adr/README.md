@@ -14,3 +14,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0007 — Modelo de operação (Claude Code por SaaS)
 - 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
 - 0009 — Maria Luísa: comandos por MCP em lista fechada
+- 0010 — AVX: o acesso remoto às Centrais pelo Headscale
