@@ -8,7 +8,7 @@ A Maria Luísa (agente secretária do Jean, `marialuisa-sistema`) é usada só p
 
 ## Decisão
 1. **Exceção declarada, como a do Resend:** só o n8n da Maria Luísa aceita comandos por MCP, e só os workflows de uma **lista fechada** ficam com "Available in MCP": criar missão, aprovar lote, pausar missão, parar tudo, pedir parecer e mudar avisos (o 6º, acrescentado em 01/12/2026, Q-012 da Maria Luísa). Nenhum outro workflow dela fica exposto, e "Auto-expose new workflows" fica desligado. A lista vive no `marialuisa-sistema` e só muda por PR.
-2. **O código, os workflows e os manuais continuam pelo git** (ADR 0003); o git é a fonte dos manuais e o banco tem só a cópia publicada no Merge. **Mudança de 01/12/2026 (o Jean, Q-023 da Maria Luísa):** as ferramentas de escrita do conector do n8n dela (criar, editar e publicar workflow) **ficam liberadas no Projeto**, com o risco aceito de que um texto de terceiro tente levá-la a criar uma automação. Em troca, o desenho dela tem de trazer as proteções pesquisadas contra injeção de instruções (prompt injection) antes do primeiro envio de verdade, cada uma com a sua trava em `docs/travas.md`. O que ela criar ou mudar no n8n pelo conector a cópia diária traz para o git, e o Jean vê no PR da cópia.
+2. **O código, os workflows e os manuais continuam pelo git** (ADR 0003); o git é a fonte dos manuais e o banco tem só a cópia publicada no Merge. **Mudança de 01/12/2026 (o Jean, Q-028 da Maria Luísa, que desfez a liberação da Q-023 no mesmo dia):** as ferramentas de escrita do conector do n8n dela (criar, editar, publicar, despublicar, arquivar, restaurar versão, testar e as tabelas de dados) ficam **desligadas** nas permissões do conector no app do Claude; o Jean as liga se um dia precisar, e aí cada uso pede a aprovação dele. As proteções contra injeção de instruções continuam todas, mesmo com a escrita desligada.
 3. **Barreira contra manipulação:**
    - o Projeto "Maria Luísa" tem só os conectores dela;
    - o Supabase dela entra preso ao projeto (`project_ref`) e em `read_only`; por ele o Projeto lê o estado e, quando precisa, o texto das conversas (Q-017, 01/12/2026: sem comando "ler estado");
@@ -22,4 +22,4 @@ A Maria Luísa (agente secretária do Jean, `marialuisa-sistema`) é usada só p
 ## Consequências
 - + Ela trabalha sem o Jean abrir o WhatsApp, com escrita limitada a comandos conhecidos.
 - − Mais uma exceção para lembrar; a lista fechada precisa ser conferida a cada PR do n8n dela.
-- − Com a escrita liberada no Projeto, a barreira contra manipulação passa a depender das proteções contra injeção de instruções; o risco está aceito pelo Jean e anotado.
+- − Se o Jean religar a escrita no Projeto, a barreira contra manipulação passa a depender das proteções contra injeção de instruções e da aprovação dele a cada uso.
