@@ -23,8 +23,8 @@ Regras:
 - Exceção à etapa Figma: conserto pequeno, sem mudança de layout, pode ir direto.
 
 ## Como ler e escrever no Figma sem estourar o limite (01/12/2026)
-O MCP do Figma conta as leituras (captura de tela, contexto do design, estrutura): no plano Starter são pouquíssimas por mês. A escrita pelo MCP (desenhar, criar telas) fica fora desse limite. Por isso:
-- **Escrever pelo MCP** (`use_figma`, mandar código para o Figma): sem limite.
+O MCP do Figma conta as leituras (captura de tela, contexto do design, estrutura): no plano Starter são pouquíssimas por mês. A documentação diz que a escrita fica fora desse limite, mas **na prática, em 01/12/2026, a primeira escrita pelo MCP no plano Starter foi recusada pelo limite** (toada-sistema#98, DEC-112). Por isso:
+- **Escrever pelo MCP**: no Starter, não conte com isso; a decisão de como desenhar está abaixo.
 - **Ler pela API REST**, com o `scripts/figma_ler.mjs` deste repositório (copiado para o `scripts/` de cada projeto que desenha): com o assento Full, o Figma deixa 10 leituras por minuto no Starter. O script grava a captura (PNG) e a estrutura (JSON) de cada tela pedida. O token pessoal do Figma (só leitura de arquivo) fica nas variáveis do ambiente do Claude Code, como `FIGMA_TOKEN`; nunca no repositório.
 - **Conferir o código** pelas capturas do Playwright do próprio HTML, que não gastam o Figma.
 - As leituras pelo MCP ficam para quando a API REST não dá conta (raro).
