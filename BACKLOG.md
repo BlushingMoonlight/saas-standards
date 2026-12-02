@@ -5,7 +5,7 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 ## Roadmap
 - **Fase 0 — Fundação:** `saas-standards` criado. ✅
 - **Fase 0.5 — Reconciliar com a realidade + revisões Fable aplicadas.** ✅
-- **Fase 1 — Limpeza.** Trabalho feito (30/11/2026), revisão Fable feita e correções aplicadas; **só fecha (✅) depois da conferência de 01/12 (J-64).**
+- **Fase 1 — Limpeza.** ✅ Fechada em 02/12/2026: trabalho feito (30/11/2026), revisão Fable feita e correções aplicadas, conferência J-64 passou (o 03 sem aviso de falha; a cópia agendada de 02/12 sem o 42).
   - **Central apagada:** projeto removido no Dokploy, token "Central n8n" apagado, repos `central`, `central-sistema` e `central-backup` apagados; sem resíduos na Evolution, Chatwoot ou DNS.
   - **Projeto do Dr. André removido** (Issue #267 do RXSync, DEC-221), em 3 pares de PR: site e Política v25 (rxsync#140 + #286), workflow 42 (#287, e apagado no n8n), tabelas e funções `demo_*` (#288, `sql/107`, publicado verde). Repo `rxsync-enterprise-evoluir` apagado. O plano Enterprise e a API ficam.
   - **Conferido no banco `rxsync`:** 103 tabelas, nenhuma `demo_*`; nenhuma chave de API nem clínica do Dr. André.
@@ -94,7 +94,6 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - **Mínimo pro Jean; merge pelo orquestrador com CI verde; revisão Fable no fim de cada fase** (ADR 0008).
 
 ## Precisa do Jean na hora certa
-- Hoje (01/12), 7h: a conferência J-64 da #167 do RXSync (fecha a Fase 1).
 - **ADR 0011 (projetos independentes, 01/12/2026):** o n8n da AVX está no Dokploy (01/12/2026, projeto `avx`, versão 2.40.5, sem guardar execuções, endereço automático com HTTPS, 2FA, conector `n8n AVX` testado); a Evolution da AVX entra com o mordomo; o formulário do site da AVX sai do workflow 41 do RXSync (par de PRs da AVX e depois o PR do RXSync); quando terminar, bloco v7 sem o workflow 41.
 - **ADR 0004 sem exceção (01/12/2026):** Toada (as telas do protótipo passam por pesquisa profunda e pelo protótipo em HTML antes das telas reais), RXSync (site e painel redesenhados por inteiro), AVX (site novo, App AVX e painel técnico no padrão depois da Fase 1).
 - **Todos os n8n, a prova do GitHub (OIDC) no workflow 00:** o n8n não expõe o Web Crypto aos Code nodes, então o 00 aplica SQL só com o token (RXSync desde sempre; Toada no primeiro deploy, 01/12/2026). A sessão do Toada acha a correção primeiro; depois o mesmo vale para o RXSync (PR próprio), e a AVX e a Maria Luísa nascem com ela (copiam o pipeline já corrigido).
