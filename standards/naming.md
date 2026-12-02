@@ -7,7 +7,7 @@ Legado em português fica (ver `repo-structure.md`). Inglês só pro novo e neut
 - `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts. Minúsculo, com hífen.
 
 ## MCPs
-Nome interno `{serviço}-{escopo}`, mas o registro guarda o **nome real na sessão** (ver `mcp/registry.md`). Ex.: `n8n-rxsync`, `n8n-{saas}` (só depois que a infra existir), `figma-global`.
+Nome interno `{serviço}-{escopo}`, mas o registro guarda o **nome real na sessão** (ver `mcp/registry.md`). Ex.: `n8n-rxsync`, `n8n-{saas}` (só depois que a infra existir).
 
 ## Branches
 - `main` (produção), `feat/...`, `fix/...`, `chore/...`. As sessões do Claude Code criam branches com nome automático (`ccr-...`, `claude/...`): são aceitos assim.

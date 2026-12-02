@@ -7,7 +7,7 @@
 MCP é a camada oficial de integração. Mas a `N8N_API_KEY` dá **controle total** do n8n, e o conteúdo do banco é **texto de terceiros** (mensagens de paciente, e-mails) — risco de injeção de instrução numa sessão que também tenha ferramenta de escrita.
 
 ## Decisão
-- Priorizar MCP pra n8n, Resend, GitHub, Figma. O código continua no git.
+- Priorizar MCP pra n8n, Resend, GitHub. O código continua no git.
 - **Dokploy fica sem MCP** (Jean, 30/11/2026): o servidor MCP oficial não tem login próprio; usá-lo do iPad exigiria expô-lo na internet com a chave que controla a VPS inteira. A infra (raramente muda: um SaaS novo, uma mudança grande) é feita pelo Jean no painel do Dokploy, com passo a passo curto escrito pelo orquestrador.
 - **Produção é leitura por padrão.** Escrita em produção passa pelo pipeline git (ADR 0003), nunca por MCP ao vivo.
 - **Sessão que lê dado de cliente não recebe ferramenta de escrita em produção.**

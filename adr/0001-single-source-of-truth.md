@@ -7,7 +7,7 @@
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. O maior risco não é técnico — é complexidade desnecessária e falta de uma fonte única para decisões transversais. Informação solta em conversas some e não versiona.
 
 ## Decisão
-O repositório `saas-standards` (privado) é a fonte única da verdade: padrões, ADRs, nomenclatura de MCPs, regras de Figma e o manual da operação. Cada SaaS continua independente e clonável, e referencia os padrões pelo seu próprio `CLAUDE.md`. O revisor de cada SaaS fica subordinado a este repositório.
+O repositório `saas-standards` (privado) é a fonte única da verdade: padrões, ADRs, nomenclatura de MCPs, regras de design e o manual da operação. Cada SaaS continua independente e clonável, e referencia os padrões pelo seu próprio `CLAUDE.md`. O revisor de cada SaaS fica subordinado a este repositório.
 
 ## Precedência entre ADR e DEC
 Cada SaaS tem seu próprio registro de decisões local (`docs/decisoes.md`, formato `DEC-NNN`). Regra:
