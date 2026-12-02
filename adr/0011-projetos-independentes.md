@@ -43,3 +43,5 @@ compartilhado".
 - + O mapa de cada projeto fica completo dentro do próprio repositório.
 - − Mais serviços na mesma VPS (mais memória) e mais coisas para manter atualizadas.
 - − A migração do formulário da AVX é trabalho a fazer, em dois repositórios.
+
+**Exceção (01/12/2026, Q-F4-3 do RXSync):** o painel do Dokploy, que é de todos os projetos, fica em `dokploy.duartecavalheiro.com`; a regra dos endereços automáticos do item 6 vale para os servidores de cada projeto.
