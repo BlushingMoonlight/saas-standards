@@ -88,7 +88,7 @@ O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap ab
   - **Nada da prospecção do RXSync** é usado: ela sai do RXSync por inteiro (rxsync-sistema#295).
 - **Fase 6 — Agentes autônomos** (precisa de proteção técnica da `main` + modos de MCP antes).
 
-Toda fase fecha com revisão Fable (ADR 0008).
+Toda fase fecha com revisão independente (ADR 0008); sem o Fable desde 03/12/2026, até o Jean dizer o contrário.
 
 ## Fatos de infra
 - **Backup:** coberto pelo backup de VPS inteira da Hostinger, restauração testada — Com o ADR 0012, todos os bancos ficam na VPS, então a cópia de todos é essa.
@@ -146,7 +146,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
 - Projeto do Dr. André (demo): removido. Plano Enterprise e API: ficam.
 - Backup por VPS (ver Fatos de infra).
 - **Alinhamento perfeito:** doc nasce no estado de depois do merge (ver `standards/workflow.md`).
-- **Mínimo pro Jean; merge pelo orquestrador com CI verde; revisão Fable no fim de cada fase** (ADR 0008).
+- **Mínimo pro Jean; merge pelo orquestrador com CI verde; revisão independente no fim de cada fase** (ADR 0008; o Fable pausado desde 03/12/2026). Várias sessões no mesmo projeto e a fila dos prompts também no ADR 0008.
 
 ## Precisa do Jean na hora certa
 - **ADR 0011 (projetos independentes, 01/12/2026):** o n8n da AVX está no Dokploy (01/12/2026, projeto `avx`, versão 2.40.5, sem guardar execuções, endereço automático com HTTPS, 2FA, conector `n8n AVX` testado); a Evolution da AVX entra com o mordomo; o formulário do site da AVX sai do workflow 41 do RXSync (par de PRs da AVX e depois o PR do RXSync); quando terminar, bloco v7 sem o workflow 41.
