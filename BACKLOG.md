@@ -2,6 +2,27 @@
 
 Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues daquele repo. (Ver ADR 0001/0007.)
 
+## Agora (atualizado em 03/12/2026, 12h)
+
+O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap abaixo.
+
+| Projeto | Onde está | O que falta agora | Com quem |
+|---|---|---|---|
+| **RXSync** | Fase 4, ordem 5 de 11: o ensaio 1 limpo; o PR 5 (rxsync-sistema#319 e rxsync#153) pronto e parado até a janela | o ensaio 2 hoje às 21h; com ele limpo, a janela (ordem 6) na noite seguinte, das 21h às 23h | Jean e orquestrador |
+| **RXSync, Dra. Regina** | o WhatsApp dela desconectado desde 02/12; a Evolution já na v2.3.8 | gerar o código de pareamento quando ela estiver com o celular da clínica | Jean avisa, orquestrador gera |
+| **Maria Luísa** | Fase 2, etapa 6 de 7 (os testes); a missão da madeira encerrada | os PRs da trava 31 e do contato de missão encerrada; o texto do Projeto; os testes; depois a etapa 7: a prospecção de 10 clínicas odontológicas de Blumenau | sessão, depois Jean |
+| **AVX** | o fluxograma fechado; o design: Casa e Cenas aprovadas (variante A) | a prancheta de Segurança, depois Ajustes, o painel e o site; o DNS, o Headscale e as contas só quando o código pedir | sessão; Jean aprova |
+| **Toada** | Fase 2 (design): seções 1, 2 e 3 aprovadas | a prancheta do Treino (seção 4), depois Evolução, Você e Administrador; a Fase 3 (o servidor) segue a ordem das pranchetas | sessão; Jean aprova |
+
+**Pendências do Jean sem data:**
+- apagar os projetos antigos do Supabase (ADR 0012; o conector não está ligado no chat do orquestrador para conferir);
+- ligar em cada repositório "Automatically delete head branches" (Settings › General) e a proteção da `main` nos públicos; o proxy do orquestrador não apaga branches nem muda configuração;
+- o e-mail às clínicas e a chave `termos_v10` do RXSync.
+
+**Temporário, sai no fim da Fase 4 (7.2):** as três credenciais "Postgres RXSync (antigo, leitura | novo | ensaio)", o papel `rxsync_leitura`, os bancos `rxsync_ensaio` e `n8n_ensaio`, o apelido `rxsync-pg-modelo` e o bloco `networks` do Compose novo, o Postgres dedicado antigo e o Adminer.
+
+**Pausado:** o uso do Fable (revisores e revisão de fase), desde 03/12/2026.
+
 ## Roadmap
 - **Fase 0 — Fundação:** `saas-standards` criado. ✅
 - **Fase 0.5 — Reconciliar com a realidade + revisões Fable aplicadas.** ✅
