@@ -1,7 +1,7 @@
 # ADR 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
 
 - **Status:** aceito
-- **Data:** 2026-11-30 (revisado em 30/11: mínimo pro Jean, revisão Fable por fase e merge delegado)
+- **Data:** 2026-11-30 (revisado em 30/11: mínimo pro Jean, revisão Fable por fase e merge delegado; em 03/12: Fable pausado, várias sessões no mesmo projeto e a fila dos prompts)
 
 ## Contexto
 Jean programa só por iPad/Android, sem PC. Pergunta onde cada trabalho acontece e como usar agentes em paralelo sem conflito. E quer o mínimo de tarefas pra ele.
@@ -19,6 +19,17 @@ Jean programa só por iPad/Android, sem PC. Pergunta onde cada trabalho acontece
 ## Revisão Fable no fim de toda fase
 - **Toda fase do `BACKLOG` termina com uma revisão independente feita por um agente no modelo Fable**, só leitura, procurando pontas soltas.
 - **A fase só é marcada como fechada depois dessa revisão** e das correções que ela apontar.
+- **Pausado desde 03/12/2026 (decisão do Jean):** nenhum revisor nem revisão de fase usa o Fable até o Jean dizer o contrário. O revisor independente continua em todo PR, noutro modelo, e a revisão de fim de fase também, sem o Fable.
+
+## Várias sessões no mesmo projeto (03/12/2026)
+- Um projeto pode ter mais de uma sessão do Claude Code ao mesmo tempo, inclusive noutra conta do Claude, quando a cota de uma acaba (a AVX: o **code pro**, na conta Pro, e o **code max**, no plano Max).
+- **Uma é a principal:** só ela numera DEC e Q e mexe no índice (a Issue do índice e os arquivos de índice). A auxiliar pega peças que não tocam os mesmos arquivos, não numera nada e põe o que precisa ser registrado numa seção "Para registrar depois" na descrição do PR; o orquestrador passa essa lista à principal.
+- Os prompts do orquestrador dizem no começo para qual sessão vão (por exemplo, `[code pro]` ou `[code max]`).
+
+## A fila dos prompts (03/12/2026)
+- Enquanto uma sessão está trabalhando, o orquestrador **não manda prompt novo para ela**: junta os pedidos e manda tudo no próximo prompt, quando o Jean trouxer a resposta da sessão.
+- Uma sessão do Claude Code não continua sozinha depois de responder: o próximo passo dela sempre depende de um prompt.
+- O orquestrador usa os conectores de leitura (o n8n, a Maria Luísa) para conferir o que as sessões e os agentes fizeram, e dispara pelas Actions o que o roteiro deixar com ele (por exemplo, os botões da Fase 4 do RXSync), no lugar do Jean.
 
 ## Regras
 - **Paralelo só onde não há conflito:** SaaS diferentes, ou tarefas independentes no mesmo repo. **Transversal é serializado** (ADR 0007).
