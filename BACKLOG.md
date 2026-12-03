@@ -12,7 +12,7 @@ O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap ab
 | **RXSync, depois da Fase 4** | as Issues antigas ganharam ordem | #220 (Reservio) → #223 → #66 (Asaas fora do sandbox) → #168 (teste final do Jean) → #94 → #265 | sessão; Jean no Asaas e nos testes |
 | **RXSync, Dra. Regina** | o WhatsApp dela desconectado desde 02/12; a Evolution já na v2.3.8 | gerar o código de pareamento quando ela estiver com o celular da clínica | Jean avisa, orquestrador gera |
 | **Maria Luísa** | Fase 2, etapa 6 de 7 (os testes); a missão da madeira encerrada | os PRs da trava 31 e do contato de missão encerrada; o texto do Projeto; os testes; depois a etapa 7: a prospecção de 10 clínicas odontológicas de Blumenau | sessão, depois Jean |
-| **AVX** | o fluxograma fechado; o design: Casa e Cenas aprovadas (variante A) | a prancheta de Segurança, depois Ajustes, o painel e o site; o DNS, o Headscale e as contas só quando o código pedir | sessão; Jean aprova |
+| **AVX (duas sessões: o code pro e o code max)** | o fluxograma fechado; o design: Casa, Cenas e Segurança aprovadas (variante A) | o **code pro** (conta Pro): a prancheta de Ajustes, numera DEC e Q e cuida do índice das pranchetas e da #1; o **code max** (plano Max): as pranchetas do site novo (PR 12) e do painel técnico (PR 11), sem DEC, Q, índice nem #1 ("Para registrar depois" na descrição, que o orquestrador passa ao code pro); o DNS, o Headscale e as contas só quando o código pedir | as duas sessões; Jean aprova |
 | **Toada** | Fase 2 (design): seções 1, 2 e 3 aprovadas | a prancheta do Treino (seção 4), depois Evolução, Você e Administrador; a Fase 3 (o servidor) segue a ordem das pranchetas | sessão; Jean aprova |
 
 **Pendências do Jean sem data:**
