@@ -98,6 +98,7 @@ Toda fase fecha com revisão Fable (ADR 0008).
   - **Merges de 03/12/2026, 00h30, Toada:** toada#21 (a prancheta da seção 2 em HTML, bloco v9) e toada-sistema#100 (DEC-115, o design em HTML; a ferramenta de design saiu dos arquivos). O orquestrador tirou o nome dela dos títulos e descrições dos PRs antigos (#86, #95, #98, #99); fica só no histórico do git. A prancheta espera o "Aprovado" ou a lista de ajustes do Jean.
   - **03/12/2026, 01h, AVX:** avxautomacao-sistema#31 (a variável `crypto` no bloco do n8n) e #32 (a pesquisa de design, Q-165 a Q-167). O Jean respondeu às Q-153 a Q-167 (vão ao próximo prompt da AVX); a Q-164 vira proposta de ADR (o servidor no túnel), que o orquestrador transforma em ADR depois do Merge.
   - **03/12/2026, 10h30, AVX:** avxautomacao-sistema#33 a #35 (DEC-130 a DEC-144) e avxautomacao#14 (os tokens e os componentes, PR 9). A proposta virou o **ADR 0013** (o servidor no túnel; troca os itens 3, 4 e 5 do ADR 0010). Abertas Q-168 a Q-170.
+  - **03/12/2026, 11h30, AVX:** avxautomacao-sistema#36 (DEC-145 a DEC-148; nenhuma questão aberta) e #37 (o índice das pranchetas) e avxautomacao#15 (a prancheta da seção Casa, variantes A e B, em `/prototipo/app/casa/`). Espera a escolha e os ajustes do Jean.
 - **Todos os repositórios:** bloco v8 (a linha "Banco" do ADR 0012). DEC-153 substituída pela DEC-221 ✅; adoção do saas-standards na DEC-222 ✅.
 
 ## Versão do bloco `saas-standards` por repo (no `CLAUDE.md`)
