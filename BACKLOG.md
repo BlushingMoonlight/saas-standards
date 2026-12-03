@@ -9,6 +9,7 @@ O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap ab
 | Projeto | Onde está | O que falta agora | Com quem |
 |---|---|---|---|
 | **RXSync** | Fase 4, ordem 5 de 11: o ensaio 1 limpo; o PR 5 (rxsync-sistema#319 e rxsync#153) pronto e parado até a janela | o ensaio 2 hoje às 21h; com ele limpo, a janela (ordem 6) na noite seguinte, das 21h às 23h | Jean e orquestrador |
+| **RXSync, depois da Fase 4** | as Issues antigas ganharam ordem | #220 (Reservio) → #223 → #66 (Asaas fora do sandbox) → #168 (teste final do Jean) → #94 → #265 | sessão; Jean no Asaas e nos testes |
 | **RXSync, Dra. Regina** | o WhatsApp dela desconectado desde 02/12; a Evolution já na v2.3.8 | gerar o código de pareamento quando ela estiver com o celular da clínica | Jean avisa, orquestrador gera |
 | **Maria Luísa** | Fase 2, etapa 6 de 7 (os testes); a missão da madeira encerrada | os PRs da trava 31 e do contato de missão encerrada; o texto do Projeto; os testes; depois a etapa 7: a prospecção de 10 clínicas odontológicas de Blumenau | sessão, depois Jean |
 | **AVX** | o fluxograma fechado; o design: Casa e Cenas aprovadas (variante A) | a prancheta de Segurança, depois Ajustes, o painel e o site; o DNS, o Headscale e as contas só quando o código pedir | sessão; Jean aprova |
