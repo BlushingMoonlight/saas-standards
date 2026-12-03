@@ -12,7 +12,7 @@ Os SaaS seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Toada). O de
 3. **Protótipo em HTML**, onde acontecem as idas e vindas até ficar redondo, com capturas para o Jean aprovar no iPad.
 4. **Só então o código de verdade.**
 
-Escopo: tudo passa pelo padrão, inclusive o que já existe. **Toada:** as telas do protótipo passam pela pesquisa e pelo protótipo antes das telas reais. **RXSync:** o site e o painel são redesenhados por inteiro. **AVX:** o site novo, o App AVX e o painel técnico nascem no padrão, depois do fluxograma da Fase 1. **Maria Luísa:** não tem tela.
+Escopo: tudo passa pelo padrão, inclusive o que já existe. **Toada:** as telas do protótipo passam pela pesquisa e pelo protótipo antes das telas reais. **RXSync:** o site e o painel são redesenhados por inteiro. **AVX:** o site novo, o App AVX e o painel técnico nascem no padrão, depois do fluxograma da Fase 1. **Maria Luísa:** a única tela é o painel de TV, só de leitura (`marialuisa-painel`, 03/12/2026, ADR 0009 item 6), que passa pela pesquisa, pelo protótipo e pelo código como qualquer outra.
 
 ## Como gastar pouco a cada ajuste
 - **Sistema antes das telas:** primeiro os tokens (`tokens.css`) e os componentes (um arquivo de componentes por SaaS); as telas só montam componentes. Mudar uma cor, um espaço ou um botão é mudar o token ou o componente, uma vez, e não tela por tela.
