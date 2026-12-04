@@ -296,6 +296,18 @@ São os mesmos eventos pela mesma API: cada um é só um tipo de evento a mais e
 esperam o Jean, os pedidos dela). Não mostra o texto das conversas, porque a TV fica à vista (trava 70, só totais). O
 ajuste fino continua no Projeto e no WhatsApp.
 
+### 1k. Para onde caminha o ecossistema (pesquisa de 04/12/2026)
+
+A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.md). O que ela muda no plano da Maria:
+- **A rodada diária nunca alcança os testes, a CI, as travas e os registros que medem a Maria.** Fica uma lista de
+  pastas permitidas, um limite de mudanças por dia e um jeito rápido de desfazer.
+- **Uma régua fixa de 20 a 50 casos reais** (falhas reais da Maria e iscas) roda em todo PR.
+- **O texto das Issues que a Maria abre é dado de terceiro,** porque nasce das conversas: nunca vira instrução para o
+  Claude Code.
+- **O revisor de IA é filtro, não garantia** (pega de 43% a 57% dos erros). No baixo risco, o Merge automático só com
+  a régua e as conferências fixas verdes. Mais adiante, um revisor de outro fornecedor junto.
+- **A Meta lançou o próprio agente de WhatsApp para empresas,** e ele é concorrente da RXSync. Vale um estudo à parte.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
