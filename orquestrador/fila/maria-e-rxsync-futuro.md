@@ -261,6 +261,21 @@ pequena, para priorizar a lista.
 - **Pendente:** quem dá o Merge automático (hoje é o orquestrador; o ADR 0008 muda se a tarefa agendada passar a
   mergear o baixo risco).
 
+### 1i. A visão do Jean: ecossistema, CEO e touch points (04/12/2026, 18h57)
+
+- O `saas-standards` é o ecossistema. As empresas e os sites participam dele, e a Maria opera o ecossistema.
+- O Jean é o CEO: decide a direção e o que a Maria cuida. Ela executa as funções que ele liga e não decide a
+  estratégia.
+- **Touch points:** os controles do Jean, para ligar, desligar e mudar a direção. Fora deles, ele olha de longe, e o
+  barco navega sozinho.
+- No mercado, isso se chama "human on the loop": o humano supervisiona e corrige o rumo, mas não aprova cada passo.
+  O nome da empresa nascida assim é "AI-native".
+- **A fazer no plano:**
+  - Juntar os touch points num lugar só e com o mesmo nome. Hoje são os comandos (bora trabalhar, pausar, verba e
+    meta, aprovar ou vetar o plano, trocar o modelo, ligar ou desligar cada papel e cada empresa), os avisos úteis, os
+    resumos e o painel da TV.
+  - Cada função nova da Maria nasce como um touch point de ligar e desligar.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
