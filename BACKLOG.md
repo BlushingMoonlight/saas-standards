@@ -17,7 +17,7 @@ O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap ab
 
 **Pendências do Jean sem data:**
 - apagar os projetos antigos do Supabase (ADR 0012; o conector não está ligado no chat do orquestrador para conferir);
-- ligar em cada repositório "Automatically delete head branches" (Settings › General) e a proteção da `main` nos públicos; o proxy do orquestrador não apaga branches nem muda configuração;
+- a proteção da `main` nos repositórios públicos (o "Automatically delete head branches" o Jean ligou em todos em 03/12/2026); o proxy do orquestrador não muda configuração;
 - o e-mail às clínicas e a chave `termos_v10` do RXSync.
 
 **Temporário, sai no fim da Fase 4 (7.2):** as três credenciais "Postgres RXSync (antigo, leitura | novo | ensaio)", o papel `rxsync_leitura`, os bancos `rxsync_ensaio` e `n8n_ensaio`, o apelido `rxsync-pg-modelo` e o bloco `networks` do Compose novo, o Postgres dedicado antigo e o Adminer.
