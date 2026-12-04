@@ -146,6 +146,18 @@ Como fazer, na proposta do orquestrador:
     site.
 - Ponto a confirmar com o Jean: ele citou as fichas "cadastradas no n8n e o Scambal" (pode ser o Chatwoot).
 
+### 1e. O projeto inteiro (Jean, 04/12/2026, 18h15) e a pesquisa
+
+O Jean quer tudo de uma vez, como um projeto só que vai abrindo PRs até terminar, sem nada cair do ar:
+- o chat do site;
+- as fichas dos dois sites;
+- o mini teste;
+- a base oficial de respostas.
+
+A pesquisa que valida o desenho, com a ordem de 12 PRs e as decisões dele, está em
+[`maria-funcionaria-pesquisa.md`](maria-funcionaria-pesquisa.md). As decisões abertas estão no fim dela. Antes do
+primeiro prompt, perguntar ao Jean.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
