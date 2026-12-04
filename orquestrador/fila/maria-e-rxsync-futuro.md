@@ -345,3 +345,11 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
   seguidas). Ela escolheu o Essencial sem a implantação, então não há nada a registrar na Central.
 - **O Jean instala a Central como app no iPad** e liga as notificações, para receber os avisos de vendas (os passos
   foram passados no chat de 04/12).
+
+## AVX, para o próximo prompt da sessão (anotado em 04/12/2026, 20h15)
+
+- **Q-201:** não há link de anúncio. O Jean compra os interruptores e as tomadas direto do fornecedor na China. A ficha
+  técnica sai das peças na mão ou das especificações que o fornecedor manda; a sessão pede ao Jean só as medidas que
+  faltarem.
+- **Asaas de produção ativo** (Jean, 04/12/2026): o rxsync-sistema#323 pode entrar hoje, com o ok e o snapshot.
+
