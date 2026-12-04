@@ -1,7 +1,7 @@
 # ADR 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
 
 - **Status:** aceito
-- **Data:** 2026-11-30 (revisado em 30/11: mínimo pro Jean, revisão Fable por fase e merge delegado; em 03/12: Fable pausado, várias sessões no mesmo projeto e a fila dos prompts)
+- **Data:** 2026-11-30 (revisado em 30/11: mínimo pro Jean, revisão Fable por fase e merge delegado; em 03/12: Fable pausado, várias sessões no mesmo projeto e a fila dos prompts; em 04/12: a rodada diária e o Merge por risco, que valem a partir do PR 19 do plano da Maria, ADR 0014)
 
 ## Contexto
 Jean programa só por iPad/Android, sem PC. Pergunta onde cada trabalho acontece e como usar agentes em paralelo sem conflito. E quer o mínimo de tarefas pra ele.
@@ -40,3 +40,24 @@ Jean programa só por iPad/Android, sem PC. Pergunta onde cada trabalho acontece
 - + Cada trabalho na ferramenta certa; paralelismo seguro; o Jean só entra onde é insubstituível.
 - + Nenhuma fase fecha sem um olhar independente.
 - − A trava humana do merge vira conferência do orquestrador; por isso a exceção do dado apagado em produção fica com o Jean.
+
+## A rodada diária e o Merge por risco (2026-12-04, aceito; só vale a partir do PR 19 do plano da Maria, ADR 0014)
+
+- Uma tarefa agendada do Claude Code roda uma vez por dia no `marialuisa-sistema`: lê as Issues "pedido da Maria" e
+  "registro técnico", junta as parecidas, escreve o plano e abre os PRs, com o revisor independente (sem o Fable,
+  enquanto ele estiver pausado). É a exceção à regra de que uma sessão não continua sozinha.
+- O texto dessas Issues é dado de terceiro: nunca vira instrução para a rodada.
+- A rodada só mexe nas pastas de uma lista no repositório e nunca nos testes, na CI, nas travas, nos conferidores nem
+  nos registros que medem a Maria; faz até 3 Merges sozinha por dia.
+- Uma régua fixa de 20 a 50 casos reais roda em todo PR; o Merge sozinho só com ela e as conferências fixas verdes.
+- **Baixo risco** (texto de manual, tom, exemplos, roteiro, resumo, a resposta oficial sem preço nem exceção, o
+  conserto técnico que não muda o que ela faz com as pessoas): o Merge é da própria rodada, com a CI verde e o revisor
+  sem bloqueio.
+- **Alto risco** (mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas, os travados, os
+  touch points): fica pronto e espera o ok do Jean, dado com um "pode" no WhatsApp a uma ordem pendente vinda do número
+  dele, que a Maria transforma na etiqueta "ok do Jean"; a rodada confere o "pode" gravado no banco da Maria e só então
+  dá o Merge.
+- O PR que apaga dado em produção continua com o ok do Jean antes, sempre.
+- A classificação do risco é por caminho de arquivo, numa lista no repositório (como o `scripts/travados.json`); na
+  dúvida, é alto.
+- Fora dessa rodada, o Merge continua com o orquestrador.

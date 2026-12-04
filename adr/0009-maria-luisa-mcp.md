@@ -1,6 +1,6 @@
 # ADR 0009 — Maria Luísa: comandos por MCP em lista fechada
 
-- **Status:** aceito (item 3 atualizado em 01/12/2026: sem Supabase, ADR 0012; itens 1, 3 e 6 atualizados em 03/12/2026: a empresa de agentes, marialuisa-sistema#91, DEC-204 a DEC-220)
+- **Status:** aceito (item 3 atualizado em 01/12/2026: sem Supabase, ADR 0012; itens 1, 3 e 6 atualizados em 03/12/2026: a empresa de agentes, marialuisa-sistema#91, DEC-204 a DEC-220; "só para uso do Jean" e a lista de comandos alterados pelo ADR 0014, 04/12/2026)
 - **Data:** 2026-12-01
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR 0011 — Projetos independentes: nenhum serviço é dividido entre projetos
 
-- **Status:** aceito
+- **Status:** aceito (exceção da API da Maria pelo ADR 0014, 04/12/2026)
 - **Data:** 2026-12-01
 
 ## Contexto

@@ -1,6 +1,6 @@
 # ADR 0003 — n8n e o pipeline de produção
 
-- **Status:** aceito
+- **Status:** aceito (o Merge da rodada diária no `marialuisa-sistema`: ver o ADR 0008)
 - **Data:** 2026-11-30 (reescrito após ler os repos)
 
 ## Contexto
