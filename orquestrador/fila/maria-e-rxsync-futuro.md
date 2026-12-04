@@ -198,6 +198,38 @@ primeiro prompt, perguntar ao Jean.
 - **Defeito visto em 04/12:** na missão 6, contato 26, a segunda mensagem da abertura foi "descartada", e o "Posso
   ajudar?" da clínica ficou "sem_resposta_ia" desde as 9h08. Procurar a causa.
 
+### 1g. Como a Maria se divide (Jean, 04/12/2026, 18h45) e onde ela pode entrar (estudo, sem fazer agora)
+
+Uma Maria só, que sabe tudo de todas as frentes, mas com **quatro papéis bem separados**:
+1. **Secretária pessoal do Jean:** recados, lembretes, agenda, orçamentos pessoais.
+2. **Contratada pela RXSync:** atende o site, as fichas e o mini teste, retoma os cadastros, apoia os clientes.
+3. **Contratada pela AVX:** o mesmo para a AVX, no tom de concierge.
+4. **A empresa dela:** prospecção e venda como serviço (busca o cliente, manda mensagem, faz follow-up, vende, fecha,
+   manda o link). É ela que presta esse serviço para a RXSync, para a AVX e para os negócios futuros. Melhora sozinha
+   com o tempo: anota o que acontece e propõe melhorias, e o código só muda por PR feito pelo Claude Code, com o ok do
+   Jean (já é o desenho da Analista e do "travado").
+
+Regra de organização: cada papel tem o seu manual, os seus dados, as suas permissões e as suas travas. Nada de um
+papel vaza para outro. O Jean pergunta qualquer coisa de qualquer papel, no Projeto ou pelo WhatsApp.
+
+Onde mais ela pode entrar (lista inicial do orquestrador, a estudar):
+- **Nas empresas:**
+  - onboarding do cliente novo (a implantação da RXSync, o passo a passo e a cobrança dos dados que faltam);
+  - suporte de primeiro nível aos clientes;
+  - cobrança amigável e aviso de atraso;
+  - retenção (o cliente que parou de usar, o que pediu para cancelar);
+  - pós-venda e indicação;
+  - pesquisa de satisfação;
+  - agenda de reuniões do Jean com os clientes;
+  - parceiros e arquitetos da AVX;
+  - fornecedores e compras da AVX (orçamentos de equipamentos).
+- **No pessoal:** contas e vencimentos, compras e orçamentos, agenda, lembretes, triagem de mensagens.
+- **Na empresa dela:** escolher o nicho e a cidade, o relatório semanal ao Jean, testar abertura e roteiro, e vender
+  para os SaaS futuros.
+
+Próximo passo, quando o Jean mandar: uma pesquisa sobre as funções que um funcionário de IA cobre bem em empresa
+pequena, para priorizar a lista.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
