@@ -1,0 +1,94 @@
+# Fila para depois: Maria Luísa e RXSync (anotado em 04/12/2026)
+
+Para o orquestrador e as sessões dos projetos. São pedidos do Jean para fazer **no futuro**. Nada disto entra agora:
+na Maria, a sessão está em stand-by e o Jean está sem cota. Quando ele mandar retomar, cada bloco vira o prompt da
+sessão do repositório indicado.
+
+## Maria Luísa (`marialuisa-sistema`)
+
+### 1. A dúvida chega com a pergunta, o Jean responde pelo WhatsApp e a Maria aprende
+
+O pedido, escrito pela Maria no Projeto em 04/12/2026 e aprovado pelo Jean para o futuro.
+
+**Contexto.** Em 04/12/2026, numa retomada de cadastro do RXSync, uma pessoa fez uma pergunta que a Maria não sabia
+responder: se ia continuar usando o celular do consultório. No WhatsApp, o Jean recebeu só o aviso de que alguém
+precisava dele, sem a pergunta. Ele teve de abrir o Projeto para descobrir o que era e responder por lá. A resposta não
+ficou guardada para a próxima vez.
+
+**O que o Jean quer:**
+1. **O aviso traz a pergunta.** Quando a Maria não sabe responder ou precisa do Jean, o aviso no WhatsApp dele traz:
+   - quem perguntou, com o nome e a missão;
+   - a pergunta da pessoa, curta e marcada como texto de terceiro;
+   - como ele responde.
+2. **O Jean responde direto no WhatsApp dele.**
+   - Ele responde ao aviso citando a mensagem, ou escreve "responde a Larissa, ...". A Maria transforma a resposta numa
+     mensagem natural para a pessoa, no tom do manual.
+   - O servidor mostra o texto e espera o "pode", como no recado (trava 29). Com o "pode", a mensagem sai na hora.
+   - Se ele responder sem citar e houver mais de uma dúvida esperando, a Maria pergunta de qual se trata.
+3. **A Maria aprende a resposta.**
+   - Depois que sai, a resposta do Jean vira uma entrada numa base de respostas por negócio (rxsync, avx, fornecedor).
+   - A entrada guarda a pergunta em forma geral, sem nome, telefone nem trecho da conversa (por exemplo, "vou continuar
+     usando o celular do consultório?"), e a resposta nas palavras do Jean.
+   - A IA das conversas lê essa base junto com o manual do negócio e, da próxima vez, responde sozinha.
+4. **As travas.**
+   - Só o Jean, pelo número dele ou pelo Projeto, cria, muda ou apaga uma entrada. Texto de contato nunca vira entrada
+     (trava 24).
+   - A entrada nunca contradiz trava nem limite fixo do manual. Se contradisser, o servidor recusa e avisa.
+   - Preço, desconto e exceção dados a uma pessoa valem só para ela e nunca viram entrada. Exemplo: em 04/12/2026, o
+     Jean deu a uma pessoa a Implantação completa por R$ 299, em vez de R$ 999.
+   - A "Ler estado" ganha a lista `respostas_do_jean`, com o número, o negócio, a pergunta, a resposta e a data.
+   - Um comando para o Jean ver e tirar uma entrada, no Projeto e pelo WhatsApp.
+5. **Já entram na base do rxsync, com o texto do Jean:**
+   - **O WhatsApp continua no celular da clínica.** Para ligar a assistente, a clínica escaneia um QR Code no
+     computador, e esse WhatsApp passa a ser atendido pela IA. Todas as conversas e respostas aparecem no próprio
+     WhatsApp do celular, e a clínica não perde nada.
+   - **Medo de a secretária não conseguir usar ou de sair consulta duplicada.** "Pode ficar tranquila, é simples. A
+     assistente atende o WhatsApp e marca sozinha, direto na agenda que vocês já usam, e só oferece horário livre,
+     então não sai consulta duplicada. A secretária só acompanha."
+   - **Quando começa a cobrança.** São 7 dias grátis, sem cartão, contados de quando a assistente entra no ar. Depois,
+     o plano da tabela, por mês, sem fidelidade. O cadastro começado no site é reaproveitado, pelo mesmo link de
+     cadastro com o teste grátis.
+
+**Fechamento pedido:**
+- Alinhados, no mesmo trabalho:
+  - uma DEC nova;
+  - as travas, os docs, os manuais e as Issues;
+  - o texto completo das instruções do Projeto "Maria Luísa", pronto para o Jean colar (as seções 4, 5 e 6 e a "Pelo
+    WhatsApp do Jean").
+- Testes para:
+  - o aviso com a pergunta;
+  - a resposta que cita o aviso;
+  - a resposta sem citar, com duas dúvidas abertas;
+  - a entrada recusada por contradizer uma trava;
+  - o desconto que não vira entrada;
+  - a IA das conversas usando uma entrada.
+- Revisor independente rápido, sem o Fable. CI verde (se ficar vermelha, corrigir até ficar verde) e Merge.
+- No fim, os links dos PRs na ordem e o que o Jean faz à mão, passo a passo.
+
+**Nota do orquestrador:** o item 5 repete o que o marialuisa-sistema#105 (DEC-245, mergeado em 04/12) já pôs no
+`manuais/negocio_rxsync.md`. O revisor ajustou duas frases do Jean:
+- "não sai consulta duplicada" virou "com a agenda conectada, a assistente só oferece horário livre";
+- "a secretária só acompanha" virou "a recepção acompanha e continua marcando".
+
+O motivo: as duas primeiras são promessas absolutas, contra a linguagem do CFM, e a recepção também marca. Na hora de
+fazer, perguntar ao Jean qual texto vale. A frase do QR Code ainda não está no manual.
+
+### 2. Outros pontos da Maria
+
+- **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
+  pediu e o que o Jean precisa decidir. O item 1 resolve a maior parte.
+- **Cópia diária do n8n** falhou em 04/12, às 14h35, no passo "Conferir as publicações no n8n". As conversas não foram
+  afetadas. Ver a causa quando a sessão voltar.
+- **IA na reserva:** a "Ler estado" mostrou `ia_reserva: true` em 04/12, à tarde. Conferir se os créditos do Claude do
+  mês acabaram (as conversas vão pela OpenAI até virar o mês).
+
+## RXSync (`rxsync-sistema` e `rxsync`)
+
+- **Cadastro novo também por e-mail ao Jean.** Hoje o aviso de "vendas" (o workflow 20, cadastro novo) vai só para a
+  Central e para a notificação do aparelho. Três leads (CLI-912 a 914) chegaram sem o Jean saber.
+- **Ficha contraditória na Central.** A PneumoSono (CLI-913) e a Dermatovet (CLI-914) mostram o selo "Lead sem aceite"
+  e, no "Caminho da clínica", "Aceite dos Termos ✓" com data (01/12 e 02/12). Ver qual dos dois está errado.
+- **A Implantação completa por R$ 299** para uma das clínicas da retomada (decisão do Jean, 04/12). Quando ela
+  contratar, registrar o valor na Central, na ficha dela (Cobrança).
+- **O Jean instala a Central como app no iPad** e liga as notificações, para receber os avisos de vendas (os passos
+  foram passados no chat de 04/12).
