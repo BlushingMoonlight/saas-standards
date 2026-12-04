@@ -184,7 +184,15 @@ primeiro prompt, perguntar ao Jean.
   - variar a abertura;
   - corrigir no máximo uma vez, curto;
   - não pedir reunião logo na primeira dúvida;
-  - exemplos reais de conversas do Jean no manual.
+  - exemplos reais de conversas do Jean no manual;
+  - pontuação e acentuação de WhatsApp, não de redação (pedido do Jean, 18h35):
+    - sem ponto final;
+    - poucas vírgulas;
+    - às vezes começa com letra minúscula;
+    - às vezes um acento a menos ("ta", "nao", "voce" de vez em quando, nunca em tudo);
+    - "pra", "tá", "né";
+    - a imperfeição varia de mensagem para mensagem, sem padrão fixo;
+  - o que nunca fica imperfeito: preço, nome da pessoa, link, data e horário.
 - **Os avisos ao Jean precisam ter utilidade:** o aviso que não diz qual é o problema, a frase da pessoa e o que
   responder não deve existir. Todo aviso traz isso, e ele responde ali mesmo (item 1).
 - **Defeito visto em 04/12:** na missão 6, contato 26, a segunda mensagem da abertura foi "descartada", e o "Posso
