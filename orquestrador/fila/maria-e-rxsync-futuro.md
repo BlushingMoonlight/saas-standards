@@ -276,6 +276,26 @@ pequena, para priorizar a lista.
     resumos e o painel da TV.
   - Cada função nova da Maria nasce como um touch point de ligar e desligar.
 
+### 1j. Onde a Maria entra já, por estar perto (04/12/2026, 19h)
+
+São os mesmos eventos pela mesma API: cada um é só um tipo de evento a mais e um touch point para ligar e desligar.
+1. **RXSync, o onboarding parado.** A clínica em "Aguardando dados" que não preencheu o formulário (o 21 e o 25):
+   a Maria ajuda a terminar.
+2. **RXSync, o teste grátis acabando.** Hoje o 25 avisa 2 dias antes: a Maria conversa para converter.
+3. **RXSync, o WhatsApp da clínica que caiu** (o 23, a vigia): a Maria fala com a clínica e explica como reconectar
+   com 1 toque. É o caso da Dra. Regina.
+4. **RXSync, o check-in depois do go-live** (dia 3 e dia 30): "tá tudo certo?" e, depois, pedir indicação.
+5. **RXSync, o pedido de cancelar ou a clínica que parou de usar:** uma conversa de retenção, sem desconto (o desconto
+   continua com o Jean).
+6. **RXSync, a cobrança atrasada** (o 31): um lembrete amigável, com o texto aprovado pelo Jean (alto risco: é
+   dinheiro).
+7. **AVX:** a ficha vira contato de concierge e reunião marcada; os pedidos de orçamento a fornecedores, com a missão
+   de orçamento que já existe.
+
+**O painel da TV:** mostra tudo isso em números (por empresa e por função: quantos leads, retomadas, conversões, quantos
+esperam o Jean, os pedidos dela). Não mostra o texto das conversas, porque a TV fica à vista (trava 70, só totais). O
+ajuste fino continua no Projeto e no WhatsApp.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
