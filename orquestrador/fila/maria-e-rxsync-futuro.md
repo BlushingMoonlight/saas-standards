@@ -130,6 +130,22 @@ Como fazer, na proposta do orquestrador:
   no mesmo PR que liga isso.
 - **Ordem:** primeiro o ADR, depois a API da Maria, depois o RXSync e por último a AVX.
 
+### 1d. Decisões do Jean (04/12/2026, 18h12)
+
+- **O arquivo da Maria em cada repositório:** um arquivo padrão, com o mesmo nome e o mesmo modelo em todo repositório
+  de negócio em que a Maria trabalha. Ele traz as informações que ela pode passar ao cliente. Fica no repositório
+  `-sistema` (privado), mas com conteúdo que pode ser dito a qualquer cliente. O modelo nasce no `saas-standards`, como
+  padrão transversal, e cada negócio preenche o seu. É o mesmo arquivo de respostas do item 1c.
+- **O mini teste do RXSync fica.** Como ele aparece entra no redesenho do site, que está em andamento.
+- **O primeiro passo, menor que o chat:** todo mundo que preenche a ficha do site (RXSync e AVX, cada uma no seu n8n)
+  ou faz o mini teste vira um aviso para a Maria, pela API dela. Ela registra o contato e avisa o Jean no WhatsApp. Se
+  o Jean mandar, ela retoma a conversa, como fez nas retomadas de 04/12. Cuidados:
+  - ela só procura quem deixou telefone;
+  - a Política de cada site precisa dizer isso;
+  - na AVX, o "WhatsApp nunca no site" continua valendo, porque o contato é feito pela Maria depois e não aparece no
+    site.
+- Ponto a confirmar com o Jean: ele citou as fichas "cadastradas no n8n e o Scambal" (pode ser o Chatwoot).
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
