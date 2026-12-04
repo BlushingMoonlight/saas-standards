@@ -98,6 +98,38 @@ Como fazer, na proposta do orquestrador:
 - **Exceção dada a uma pessoa** (preço, desconto, condição) nunca vira dado oficial.
 - **Quem faz o Merge:** decidir com o Jean (o orquestrador, ou automático se a CI estiver verde).
 
+### 1c. A Maria como funcionária de todos os negócios (Jean, 04/12/2026, 18h10)
+
+**O que o Jean quer:**
+- O chat de suporte do site do RXSync é hoje o widget do Chatwoot, atendido pela instância da própria RXSync
+  (CLI-000, que está com o "WhatsApp fora"). Ele sai, e a Maria passa a atender o RXSync e a AVX.
+- Quem escreve no site cai na conversa dela. O Jean vê tudo, pode perguntar, e ela avisa a cada contato. Hoje o aviso
+  só aparece na Central.
+- A Maria não faz parte da RXSync nem da AVX. É uma funcionária que trabalha para todos os negócios, inclusive os SaaS
+  que vierem.
+- **O código dela nunca vai para os outros repositórios.** A ligação é por uma API dela.
+
+**O que o orquestrador propõe:**
+- **O conhecimento técnico vem de um arquivo aprovado no repositório privado de cada negócio**, não do repositório
+  inteiro. Por exemplo, `docs/vendas/respostas.md` no `rxsync-sistema` e no `avxautomacao-sistema`:
+  - escrito para o cliente (como o WhatsApp conecta, como a agenda funciona, LGPD);
+  - mantido junto com o código, pelo mesmo PR que muda a função;
+  - tanto a Maria quanto o FAQ do site leem dele.
+- **A API da Maria:** endpoints fixos no n8n dela, que qualquer negócio chama com uma chave própria:
+  - receber um contato do site;
+  - receber uma mensagem do chat;
+  - publicar o arquivo de respostas.
+
+  A RXSync e a AVX só chamam a API. Isso é ligação entre projetos, contra o ADR 0011 e a DEC-034 da Maria, então
+  **precisa de um ADR novo** antes de qualquer código.
+- **O mini teste do RXSync fica.** Ele é a demonstração do produto (o workflow 40), não suporte. Sai só o widget do
+  Chatwoot.
+- **AVX: "WhatsApp nunca no site"** (padrão de marca). O chat do site pode ser da Maria por texto no próprio site, mas
+  levar a conversa para o WhatsApp muda essa regra. É decisão do Jean.
+- **LGPD:** a Política da RXSync e a da AVX passam a dizer que a conversa do site vai para a assistente de atendimento,
+  no mesmo PR que liga isso.
+- **Ordem:** primeiro o ADR, depois a API da Maria, depois o RXSync e por último a AVX.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
