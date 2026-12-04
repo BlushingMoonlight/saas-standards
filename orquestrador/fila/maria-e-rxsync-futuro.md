@@ -230,6 +230,37 @@ Onde mais ela pode entrar (lista inicial do orquestrador, a estudar):
 Próximo passo, quando o Jean mandar: uma pesquisa sobre as funções que um funcionário de IA cobre bem em empresa
 pequena, para priorizar a lista.
 
+### 1h. A Maria pede as próprias melhorias, e o Claude Code faz uma vez por dia (Jean, 04/12/2026, 18h49)
+
+**O pedido do Jean:**
+- A Maria já devia ter retomado sozinha os cadastros parados, como fez com a Nayana e a Larissa (item 10 do plano).
+- Ela identifica uma melhoria e registra o pedido no GitHub.
+- Uma vez por dia, o Claude Code lê os pedidos novos e monta o projeto estruturado, do jeito que o Jean e o
+  orquestrador fazem: fluxo, passo a passo e PRs. Depois, ou faz, ou deixa pronto para o ok do Jean.
+- Ela avisa no WhatsApp, em primeira pessoa, como uma funcionária: "hoje eu pedi isto e isto".
+- Poucas travas que obriguem o Jean a entrar no meio. Ele quer que tudo seja a Maria.
+- O painel da TV segue os mesmos princípios.
+
+**Como fazer, na proposta do orquestrador:**
+- **O pedido vira uma Issue** no `marialuisa-sistema`, com a etiqueta "pedido da Maria" e um modelo fixo: o que viu,
+  a prova (números, sem dado de terceiro), o que propõe e o risco. O n8n dela usa um token do GitHub que só cria
+  Issue. Uma Issue é melhor que um arquivo, porque tem fila, conversa, estado e ligação com o PR.
+- **Uma tarefa agendada do Claude Code, uma vez por dia:** lê as Issues novas, junta as parecidas, escreve o plano e
+  abre os PRs com o revisor independente.
+- **Dois níveis, em vez de travas que param tudo:**
+  - **Baixo risco:** texto do manual, tom, exemplos, roteiro, resumo. Entra sozinho com a CI verde e o revisor sem
+    bloqueio.
+  - **Alto risco:** o que manda mensagem para mais gente, dinheiro e preço, dado pessoal, apagar dado, as travas
+    técnicas. Fica pronto e espera o ok do Jean, com um toque no WhatsApp.
+
+  As travas que protegem o próprio Jean (banimento, pedido de parar, preço errado) continuam, mas como conferência
+  automática na CI e na Revisora, não como uma parada que exige ele.
+- **O resumo do dia no WhatsApp, em primeira pessoa:** o que ela pediu, o que entrou sozinho, o que espera o ok dele.
+- **O painel da TV:** mostra os pedidos dela e o que entrou, com os mesmos princípios (só leitura, os números do
+  diário de bordo).
+- **Pendente:** quem dá o Merge automático (hoje é o orquestrador; o ADR 0008 muda se a tarefa agendada passar a
+  mergear o baixo risco).
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
