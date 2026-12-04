@@ -319,6 +319,24 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
 
 ## RXSync (`rxsync-sistema` e `rxsync`)
 
+- **Programa de indicação (decisão do Jean, 04/12/2026, 19h30):**
+  - **A recompensa:**
+    - o cliente que indica ganha **1 mês grátis** quando o indicado passa pelos 7 dias de teste e paga a primeira
+      mensalidade;
+    - os meses grátis **acumulam sem limite**;
+    - o indicado ganha **15% de desconto no primeiro mês**.
+  - **A fazer:**
+    - um link ou código de indicação por clínica, guardado no cadastro do indicado;
+    - o mês grátis lançado no Asaas, na próxima cobrança, só depois de o pagamento do indicado ser confirmado pelo 30;
+    - os 15% aplicados na primeira cobrança do indicado;
+    - as regras escritas nos Termos e na página do site, junto com os preços oficiais;
+    - a Central mostra quem indicou quem e os meses a receber;
+    - a Maria oferece o link de indicação no check-in do 30º dia (item 1j).
+  - **Regras a decidir com o Jean no plano:**
+    - sem autoindicação (o mesmo CNPJ, CPF ou telefone não vale);
+    - o indicado que pede o estorno nos 7 dias para desistir cancela o mês grátis;
+    - o mês grátis vale também para quem paga o plano anual?
+
 - **Cadastro novo também por e-mail ao Jean.** Hoje o aviso de "vendas" (o workflow 20, cadastro novo) vai só para a
   Central e para a notificação do aparelho. Três leads (CLI-912 a 914) chegaram sem o Jean saber.
 - **Ficha contraditória na Central.** A PneumoSono (CLI-913) e a Dermatovet (CLI-914) mostram o selo "Lead sem aceite"
