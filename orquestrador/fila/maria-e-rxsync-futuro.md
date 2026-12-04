@@ -158,6 +158,38 @@ A pesquisa que valida o desenho, com a ordem de 12 PRs e as decisões dele, est�
 [`maria-funcionaria-pesquisa.md`](maria-funcionaria-pesquisa.md). As decisões abertas estão no fim dela. Antes do
 primeiro prompt, perguntar ao Jean.
 
+### 1f. Respostas do Jean (04/12/2026, 18h30) e o que entra no projeto
+
+- **Um número só para todos os negócios.** Se o número cair, o Jean escaneia o QR com um chip novo e tudo continua do
+  mesmo ponto. O histórico já fica no banco dela, não no WhatsApp. Isso precisa ser automático:
+  - a tela ou o comando de "trocar o número";
+  - a instância nova assume o lugar da antiga;
+  - os contatos ativos recebem um aviso curto do número novo;
+  - um chip reserva fica pronto.
+- **As regras mudam para permitir o desenho:** um ADR novo, que altera o ADR 0011 e o "só para uso do Jean".
+- **LGPD:** o Jean aceita o risco nas formalidades (por exemplo, sem termo de operador por empresa). **Os Termos e as
+  Políticas continuam descrevendo o que acontece de verdade.** O orquestrador não escreve compromisso que o sistema não
+  cumpre (por exemplo, "se identifica como IA na primeira mensagem" sem que isso aconteça). Texto verdadeiro sugerido:
+  "o atendimento pode ser feito por uma assistente virtual (IA), que diz que é IA quando perguntada".
+- **A API completa desde o primeiro PR:** o contrato inteiro desenhado no ADR, com todos os eventos e respostas
+  (ficha, mini teste, chat, mensagem, publicar o conhecimento, trocar o número, consultar o estado do lead), mesmo que
+  uma parte seja ligada depois.
+- **Feito como o mercado faz, escrito para o Claude:** cada plano traz uma seção "como o mercado faz", com o padrão e a
+  fonte, para as sessões seguirem sem inventar (vibe coding policiado pela documentação).
+- **A escrita mais humana** (análise do orquestrador das conversas de 03 e 04/12):
+  - nome da pessoa só na primeira mensagem;
+  - reagir ao que a pessoa disse antes de responder;
+  - "a gente" no lugar de "a equipe do RXSync";
+  - nada de parágrafo de folheto;
+  - variar a abertura;
+  - corrigir no máximo uma vez, curto;
+  - não pedir reunião logo na primeira dúvida;
+  - exemplos reais de conversas do Jean no manual.
+- **Os avisos ao Jean precisam ter utilidade:** o aviso que não diz qual é o problema, a frase da pessoa e o que
+  responder não deve existir. Todo aviso traz isso, e ele responde ali mesmo (item 1).
+- **Defeito visto em 04/12:** na missão 6, contato 26, a segunda mensagem da abertura foi "descartada", e o "Posso
+  ajudar?" da clínica ficou "sem_resposta_ia" desde as 9h08. Procurar a causa.
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
@@ -173,7 +205,7 @@ primeiro prompt, perguntar ao Jean.
   Central e para a notificação do aparelho. Três leads (CLI-912 a 914) chegaram sem o Jean saber.
 - **Ficha contraditória na Central.** A PneumoSono (CLI-913) e a Dermatovet (CLI-914) mostram o selo "Lead sem aceite"
   e, no "Caminho da clínica", "Aceite dos Termos ✓" com data (01/12 e 02/12). Ver qual dos dois está errado.
-- **A Implantação completa por R$ 299** para uma das clínicas da retomada (decisão do Jean, 04/12). Quando ela
-  contratar, registrar o valor na Central, na ficha dela (Cobrança).
+- **A Implantação por R$ 299** foi oferecida à Dermatovet em 04/12 e depois corrigida na conversa (três correções
+  seguidas). Ela escolheu o Essencial sem a implantação, então não há nada a registrar na Central.
 - **O Jean instala a Central como app no iPad** e liga as notificações, para receber os avisos de vendas (os passos
   foram passados no chat de 04/12).
