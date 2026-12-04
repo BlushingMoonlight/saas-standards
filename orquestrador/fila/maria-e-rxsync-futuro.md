@@ -73,6 +73,31 @@ ficou guardada para a próxima vez.
 O motivo: as duas primeiras são promessas absolutas, contra a linguagem do CFM, e a recepção também marca. Na hora de
 fazer, perguntar ao Jean qual texto vale. A frase do QR Code ainda não está no manual.
 
+### 1b. O desenho que o Jean quer para isso (04/12/2026, 18h)
+
+A Maria precisa saber tudo o que o Jean sabe da RXSync e da AVX. Hoje isso está nos repositórios e nos sites. A ideia:
+- o que ela não souber, pergunta ao Jean;
+- a resposta dele vira **dado oficial dentro do GitHub**, e não uma memória solta;
+- se um dia ele disser outra coisa, o dado oficial muda junto.
+
+Como fazer, na proposta do orquestrador:
+- **Uma fonte só por negócio.** Um arquivo de perguntas e respostas oficiais no repositório de cada negócio
+  (`rxsync-sistema` e `avxautomacao-sistema`). Esse arquivo alimenta, ao mesmo tempo, a Maria e o FAQ do site.
+- **A Maria lê o que é público e aprovado,** gerado no Merge a partir das fontes:
+  - os preços oficiais;
+  - as páginas do site;
+  - esse arquivo de perguntas e respostas.
+
+  Ela não lê os repositórios privados inteiros: eles guardam coisa interna (arquitetura, falhas, clientes) que nunca
+  pode chegar a quem está comprando. Isso acaba com a cópia à mão do manual (DEC-019) e com o risco de os dois
+  divergirem.
+- **A resposta do Jean entra por PR automático** (git é a única via de escrita): ele responde no WhatsApp, e a Maria
+  abre o PR com a pergunta geral e a resposta. A CI confere se ela contradiz o preço oficial, a linguagem do CFM ou
+  uma trava. No Merge, o novo texto é publicado para a Maria e para o site. A resposta nova para a mesma pergunta
+  substitui a antiga.
+- **Exceção dada a uma pessoa** (preço, desconto, condição) nunca vira dado oficial.
+- **Quem faz o Merge:** decidir com o Jean (o orquestrador, ou automático se a CI estiver verde).
+
 ### 2. Outros pontos da Maria
 
 - **Avisos técnicos demais.** O "revisora reteve" e o "um contato quer seguir com você" deviam trazer o que a pessoa
