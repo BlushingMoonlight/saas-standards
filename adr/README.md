@@ -12,7 +12,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0005 — MCP-first (com modos de acesso)
 - 0006 — Agentes autônomos, incrementais
 - 0007 — Modelo de operação (Claude Code por SaaS)
-- 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
+- 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes (a rodada diária e o Merge por risco valem a partir do PR 19 do plano da Maria)
 - 0009 — Maria Luísa: comandos por MCP em lista fechada (alterado pelo 0014)
 - 0010 — AVX: o acesso remoto às Centrais pelo Headscale (itens 3, 4 e 5 trocados pelo 0013)
 - 0011 — Projetos independentes: nenhum serviço é dividido entre projetos (exceção: a API da Maria, 0014)

@@ -1,6 +1,6 @@
 # ADR 0007 — Modelo de operação (Claude Code por SaaS)
 
-- **Status:** aceito
+- **Status:** aceito (o Merge da rodada diária no `marialuisa-sistema`: ver o ADR 0008)
 - **Data:** 2026-11-30
 
 ## Contexto

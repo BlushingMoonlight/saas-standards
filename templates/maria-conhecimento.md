@@ -29,7 +29,7 @@ Versão do modelo: 1. Quem muda: só o Jean, por PR (ou o PR automático da resp
 
 ## O jeito
 - tipo de venda, onde fecha, até 3 perguntas (com o motivo), o que nunca perguntar,
-  o registro, o sinal para a reunião ou o link, o que é escalada (seção 3.3 do plano)
+  o registro, o sinal para a reunião ou o link, o que é escalada (seção 3.3 do `docs/planos/maria-funcionaria.md` do `marialuisa-sistema`)
 
 ## Os preços
 Nunca escritos aqui. Só marcadores, que vêm da tabela oficial no Merge:
