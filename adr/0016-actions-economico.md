@@ -41,6 +41,12 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
 11. O bloco do `saas-standards` (`templates/CLAUDE.md`) passa à v11 com a linha "GitHub Actions econômico", e todos
     os repositórios recebem o bloco v11.
 
+12. **Conferir antes de empurrar** (05/12/2026, pedido do Jean): a sessão roda na própria máquina, antes de cada
+    push, as mesmas conferências que a CI vai rodar naquele PR (o `verificar`, os conferidores de n8n e SQL e o teste
+    que o PR toca). Só empurra com tudo passando. Push que ainda vai falhar não sai: cada falha manda um e-mail ao
+    Jean e gasta minutos à toa. Teste que depende da hora, do dia ou da rede é corrigido para não depender (relógio
+    fixo no teste), nunca deixado vermelho.
+
 ## Consequências
 
 - Menos minutos por mês e a CI parando menos por falta de orçamento.
