@@ -355,3 +355,5 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
 
 
 - **Q-130 respondida (Jean, 04/12, 21h10):** a Pesquisadora lê só a primeira página do site da empresa e só os fatos da empresa. Registrar como DEC no primeiro PR da onda 2.
+
+- **AVX DEC-189 (Jean, 04/12, 21h15):** fica a cautela: a Maria não comenta o caso, não promete prazo e não entra no mérito. Registrar no próximo PR da AVX. **DEC-190:** a sessão da Maria troca o "litoral de Santa Catarina" do manual dela pelo que o site diz sobre onde a AVX atende (vai no próximo prompt da Maria).
