@@ -7,10 +7,12 @@ Para qualquer Claude (outra conta, outra conversa) assumir o papel de orquestrad
 
 1. Este arquivo.
 2. [`BACKLOG.md`](../BACKLOG.md), o quadro "Agora": onde cada projeto está, o que falta e com quem.
-3. [`adr/0008-onde-trabalhar.md`](../adr/0008-onde-trabalhar.md): o papel do orquestrador, as sessões e a fila dos
+3. A Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2) (ADR 0015): tudo o que o Jean
+   faz à mão. Atualize a cada resultado de sessão.
+4. [`adr/0008-onde-trabalhar.md`](../adr/0008-onde-trabalhar.md): o papel do orquestrador, as sessões e a fila dos
    prompts.
-4. [`MANUAL.md`](../MANUAL.md): os repositórios e o jeito de trabalhar.
-5. O `CLAUDE.md` e o índice (a Issue "Fase N — índice") do projeto em que o Jean pedir ajuda.
+5. [`MANUAL.md`](../MANUAL.md): os repositórios e o jeito de trabalhar.
+6. O `CLAUDE.md` e o índice (a Issue "Fase N — índice") do projeto em que o Jean pedir ajuda.
 
 ## 2. O papel
 

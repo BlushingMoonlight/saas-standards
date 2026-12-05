@@ -2,9 +2,9 @@
 
 Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues daquele repo. (Ver ADR 0001/0007.)
 
-## Agora (atualizado em 04/12/2026, 19h50)
+## Agora (atualizado em 04/12/2026, 22h40)
 
-O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap abaixo. Para assumir o orquestrador, comece por [`orquestrador/LEIA-ME.md`](orquestrador/LEIA-ME.md).
+O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap abaixo. Para assumir o orquestrador, comece por [`orquestrador/LEIA-ME.md`](orquestrador/LEIA-ME.md). **Tudo o que o Jean faz à mão está na Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2)** (ADR 0015).
 
 | Projeto | Onde está | O que falta agora | Com quem |
 |---|---|---|---|
@@ -151,7 +151,9 @@ Toda fase fecha com revisão independente (ADR 0008); sem o Fable desde 03/12/20
 - **Alinhamento perfeito:** doc nasce no estado de depois do merge (ver `standards/workflow.md`).
 - **Mínimo pro Jean; merge pelo orquestrador com CI verde; revisão independente no fim de cada fase** (ADR 0008; o Fable pausado desde 03/12/2026). Várias sessões no mesmo projeto e a fila dos prompts também no ADR 0008.
 
-## Precisa do Jean na hora certa
+## Pendências transversais (contexto)
+
+As tarefas do Jean ficam só na Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2) (ADR 0015); aqui fica o contexto delas.
 - **ADR 0011 (projetos independentes, 01/12/2026):** o n8n da AVX está no Dokploy (01/12/2026, projeto `avx`, versão 2.40.5, sem guardar execuções, endereço automático com HTTPS, 2FA, conector `n8n AVX` testado); a Evolution da AVX entra com o mordomo; o formulário do site da AVX sai do workflow 41 do RXSync (par de PRs da AVX e depois o PR do RXSync); quando terminar, bloco v7 sem o workflow 41.
 - **ADR 0004 sem exceção (01/12/2026):** Toada (as telas do protótipo passam por pesquisa profunda e pelo protótipo em HTML antes das telas reais), RXSync (site e painel redesenhados por inteiro), AVX (site novo, App AVX e painel técnico no padrão depois da Fase 1).
 - **Todos os n8n, a prova do GitHub (OIDC) no workflow 00:** o n8n não expõe o Web Crypto aos Code nodes, então o 00 aplica SQL só com o token (RXSync desde sempre; Toada no primeiro deploy, 01/12/2026). A sessão do Toada acha a correção primeiro; depois o mesmo vale para o RXSync (PR próprio), e a AVX e a Maria Luísa nascem com ela (copiam o pipeline já corrigido).

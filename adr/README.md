@@ -19,3 +19,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0012 — Banco: dentro do projeto de cada um, no Dokploy
 - 0013 — AVX: o servidor no túnel, o portão do App AVX e o painel com HTTPS
 - 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points)
+- 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2)
