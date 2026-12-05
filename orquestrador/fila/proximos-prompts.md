@@ -51,7 +51,21 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## RXSync
 
-- Depois do conserto urgente da Rúbia: nada da cadeia falta; o #323 (Asaas) é o último, quando o token sair.
+- Contratos da Maria (marialuisa-sistema, relatório de 05/12, 16h28), para a próxima rodada:
+  A. o webhook `/webhook/maria/saida` (POST, cabeçalho `x-ml-chave`; corpo só com versao, evento_id, tipo
+     "pessoa.saiu", ocorrido_em, ref_externa = CLI-NNN, pessoa.telefone_hmac, dados.motivo "pare" ou "esquecer";
+     respostas 2xx / 401 / 400 / 409; repetido pelo evento_id é ignorado; acha pela ref ou pelo HMAC, tira da fila
+     maria_saida e para de mandar eventos dela, sem apagar o cadastro);
+  B. o PR 17: os eventos das clínicas pela maria_saida, desligados na maria_eventos (onboarding.parado 21/22: etapa,
+     dias_parado; teste.acabando 25: termina_em, plano; whatsapp.caiu/voltou 23; cliente.golive 23: golive_em, plano;
+     cliente.cancelamento 29: motivo_escolhido; cliente.parou rotina nova: dias_sem_uso; cobranca.atrasada 31: dias,
+     link_pagamento oficial), pessoa = o dono, nunca a assistente nem paciente; a Política v30 e os Termos v12 pedem o
+     ok do Jean.
+
+## AVX
+
+- O mesmo webhook `/webhook/maria/saida` do contrato A (ref_externa = o id do contato da AVX), junto com o resto
+  guardado acima.
 
 ## Toada (pausado por escolha do Jean em 05/12; prioridade agora é Maria e RXSync)
 
