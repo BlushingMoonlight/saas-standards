@@ -48,6 +48,10 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
   espera a última execução de cada workflow do último commit, para se alguma falhou e mergeia com merge commit (ADR 0016).
 - [`scripts/merge_maria.sh`](scripts/merge_maria.sh) `<numero>`: o mesmo para o `marialuisa-sistema`: exige o Verificar
   (dispara se não rodou) e a última execução verde das conferências que o `paths` ativou (ADR 0016).
+- [`scripts/esperar_publicar.sh`](scripts/esperar_publicar.sh): os dois scripts acima, depois do Merge, esperam a
+  publicação daquele Merge acabar antes de seguir. O GitHub guarda só uma execução na fila do grupo `publicar` e cancela
+  as outras, e a publicação cancelada não publica o que o push dela mudou (a Maria, 05/12/2026). Publicação que falhar
+  para a fila.
 - **Antes de cada Merge,** conferir se a branch traz commits de outro PR aberto (comparar com a `main`), e não só a base
   (o erro de 01/12/2026 no RXSync).
 - **Depois do Merge nos `-sistema`,** acompanhar a Action "Publicar" até o fim e ler o log: workflow que ficou
