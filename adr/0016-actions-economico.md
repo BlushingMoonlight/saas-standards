@@ -30,7 +30,7 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
 9. **Sem disparo repetido:** os scripts do orquestrador e das sessões não disparam de novo uma conferência que já
    rodou no mesmo commit.
 10. **Orçamento e revisão:** a conta tem um orçamento mensal de Actions com alerta em 75% e parada no limite. O
-    orquestrador olha o gasto por repositório uma vez por semana e registra no `BACKLOG.md`; repositório que passar
+    orquestrador olha o gasto por repositório pelo menos uma vez por semana, numa conversa com o Jean, e registra no `BACKLOG.md`; repositório que passar
     de 30% do orçamento ganha uma revisão de economia.
 
 ## Consequências
