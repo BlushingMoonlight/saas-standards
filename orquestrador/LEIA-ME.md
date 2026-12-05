@@ -45,9 +45,9 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 ## 4. Como dar o Merge
 
 - [`scripts/merge.sh`](scripts/merge.sh) `<repositorio> <numero>`: troca a base para a `main` se o PR for empilhado,
-  espera a CI do último commit, para se algo falhou e mergeia com merge commit.
-- [`scripts/merge_maria.sh`](scripts/merge_maria.sh) `<numero>`: o mesmo para o `marialuisa-sistema`, que exige as três
-  conferências (Verificar, Conferir n8n e SQL, Testar o banco) e as dispara se não rodaram.
+  espera a última execução de cada workflow do último commit, para se alguma falhou e mergeia com merge commit (ADR 0016).
+- [`scripts/merge_maria.sh`](scripts/merge_maria.sh) `<numero>`: o mesmo para o `marialuisa-sistema`: exige o Verificar
+  (dispara se não rodou) e a última execução verde das conferências que o `paths` ativou (ADR 0016).
 - **Antes de cada Merge,** conferir se a branch traz commits de outro PR aberto (comparar com a `main`), e não só a base
   (o erro de 01/12/2026 no RXSync).
 - **Depois do Merge nos `-sistema`,** acompanhar a Action "Publicar" até o fim e ler o log: workflow que ficou

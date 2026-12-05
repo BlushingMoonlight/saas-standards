@@ -19,7 +19,12 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
    A publicação na `main`, a cópia diária e o backup não cancelam (só enfileiram).
 2. **Rodar só o que importa:** `paths` em todo workflow pesado. Os testes de tela (Playwright) só rodam quando o PR
    mexe em tela, estilo ou script de tela; os testes do banco, só com `sql/`, `testes/` ou `n8n/`; um PR só de
-   `docs/` roda só a conferência leve.
+   `docs/` roda só a conferência leve. **A conferência leve de cada repositório (`verificar.yml` ou `conferir.yml`)
+   não tem `paths` e roda em todo PR:** é a execução sempre presente. Quando o pesado fica no mesmo workflow do leve,
+   o filtro é por job (um job que olha o que mudou e `if:` no pesado), nunca `paths` no workflow inteiro. Se um dia a
+   proteção da `main` for ligada, o check obrigatório é só o leve ou um job de resumo (`if: always()`, `needs:` dos
+   outros) que aceita "skipped". No `marialuisa-sistema`, a régua da rodada diária (ADR 0008) roda em todo PR
+   enquanto o ADR 0008 exigir.
 3. **O leve antes do pesado:** num mesmo workflow, o pesado tem `needs:` do leve; se o leve falhar, o pesado não roda.
 4. **Limite de tempo:** todo job tem `timeout-minutes` (o mínimo que cabe com folga).
 5. **Cache:** dependências e navegadores do Playwright em cache (`actions/cache` ou o `cache:` do `setup-node`).
@@ -28,13 +33,19 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
 7. **Só o runner padrão:** `ubuntu-latest`. macOS e Windows custam muito mais e precisam de decisão do Jean.
 8. **Artefatos curtos:** `retention-days` de 1 a 3, salvo quando o PR precisa mostrar capturas por mais tempo.
 9. **Sem disparo repetido:** os scripts do orquestrador e das sessões não disparam de novo uma conferência que já
-   rodou no mesmo commit.
+   rodou no mesmo commit, nem a que o `paths` não ativou; o Merge olha só a última execução de cada workflow
+   (`orquestrador/scripts/merge.sh` e `merge_maria.sh`).
 10. **Orçamento e revisão:** a conta tem um orçamento mensal de Actions com alerta em 75% e parada no limite. O
     orquestrador olha o gasto por repositório pelo menos uma vez por semana, numa conversa com o Jean, e registra no `BACKLOG.md`; repositório que passar
     de 30% do orçamento ganha uma revisão de economia.
+11. O bloco do `saas-standards` (`templates/CLAUDE.md`) passa à v11 com a linha "GitHub Actions econômico", e todos
+    os repositórios recebem o bloco v11.
 
 ## Consequências
 
 - Menos minutos por mês e a CI parando menos por falta de orçamento.
 - Um teste pesado pode deixar de rodar num PR que o afetaria por um caminho fora do `paths`; por isso os testes
-  completos rodam também na `main` uma vez por dia, no horário da cópia diária, quando houve Merge no dia.
+  completos rodam também na `main` uma vez por dia, no horário da cópia diária, quando houve Merge no dia: cada
+  projeto diz no PR de economia qual workflow faz isso, e a falha abre uma Issue no repositório (o orquestrador lê).
+- Agendamentos acima de "de hora em hora" que já existem (o `no-ar.yml` da Maria, a cada 30 minutos) passam pela
+  decisão do Jean no PR de economia de cada projeto, com o motivo no topo do workflow.
