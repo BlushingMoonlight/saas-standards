@@ -23,8 +23,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- O #135 (ligar as entradas da RXSync) está em conflito: o #136 e o #137 (painel de TV) usaram a DEC-281, a DEC-282 e o
-  sql/092. Merge da main na branch, renumerar no #135 e empurrar. A cadeia da RXSync (#351 a #371) já entrou.
+- (enviado em 05/12, 15h10: o #135, o item 13 e a lista do que falta)
 
 ## RXSync
 
