@@ -34,6 +34,15 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   5. referência dele: "parece um Power BI": pesquisar painéis de centro de comando, Power BI, Grafana, painéis 3D de
      operação (Three.js, partículas de fluxo), com fontes e datas, antes do protótipo.
   O que continua: só leitura, sem nada para tocar, só totais e tipos (trava 70), dados inventados no protótipo.
+  Pesquisa adiantada pelo orquestrador (05/12), para a sessão aprofundar:
+  - o padrão do mercado para agentes: um mapa dos agentes em que cada chamada de um ao outro vira uma ligação na
+    hora (New Relic, "Agents Service Map", fev/2026); a cadeia de ações como grafo vivo, não lista (Gravitee); o fluxo
+    da esquerda para a direita com os totais no cabeçalho (Redpanda, ago/2026); o grafo que cresce enquanto os
+    agentes trabalham (GitKraken, out/2026);
+  - o 3D: Three.js com nós que pulsam e partículas andando pelas ligações (NeuAIs Observatory); a 3d-force-graph
+    (Three.js + d3-force-3d) para o grafo; partículas proporcionais ao volume (sFlow-RT particle, jt-gelflow);
+  - a TV: número grande, barra e linha (Geckoboard); versão só para a TV, sem excesso (Klipfolio); fonte e
+    tamanho pela distância (digitalsignage.com, Extron); 1920×1080, atualização em menos de 30 s.
 
 ## RXSync
 
