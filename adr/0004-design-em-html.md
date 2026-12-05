@@ -14,6 +14,14 @@ Os SaaS seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Toada). O de
 
 Escopo: tudo passa pelo padrão, inclusive o que já existe. **Toada:** as telas do protótipo passam pela pesquisa e pelo protótipo antes das telas reais. **RXSync:** o site e o painel são redesenhados por inteiro. **AVX:** o site novo, o App AVX e o painel técnico nascem no padrão, depois do fluxograma da Fase 1. **Maria Luísa:** a única tela é o painel de TV, só de leitura (`marialuisa-painel`, 03/12/2026, ADR 0009 item 6), que passa pela pesquisa, pelo protótipo e pelo código como qualquer outra.
 
+## A pesquisa vem sempre antes (05/12/2026, pedido do Jean)
+
+- Nada se inventa do zero: toda tela, função ou regra nova parte do que já existe e já foi estudado (produtos que
+  resolvem o mesmo problema, padrões do mercado, ciência e normas), com as fontes e as datas no PR.
+- Vale para tudo, não só para o visual: um fluxo, um texto que a pessoa lê, uma regra de negócio, uma escolha técnica.
+- O orquestrador não pergunta se pode pesquisar: põe a pesquisa como primeiro passo no prompt da sessão e, quando
+  ajuda, já adianta o começo dela.
+
 ## Como gastar pouco a cada ajuste
 - **Sistema antes das telas:** primeiro os tokens (`tokens.css`) e os componentes (um arquivo de componentes por SaaS); as telas só montam componentes. Mudar uma cor, um espaço ou um botão é mudar o token ou o componente, uma vez, e não tela por tela.
 - **Uma prancheta por seção:** uma página HTML com todas as telas e estados da seção lado a lado. O Jean aprova a seção inteira de uma vez.
