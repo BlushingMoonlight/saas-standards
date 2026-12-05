@@ -10,8 +10,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   CLAUDE.md que dizem "privado" ficam como estão (a volta é prevista).
 
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
-- O item 13 do ADR 0016: pilha de PRs com todos em rascunho menos o topo, e as conferências pesadas só em PR que não é
-  rascunho (mudar os workflows de CI do repositório num PR). Vai uma vez para cada sessão (RXSync, Maria, Toada, AVX).
+- O item 14 do ADR 0016 (05/12, 16h34): enquanto públicos, uso normal das Actions; o rascunho na pilha e os testes só
+  no topo ficam opcionais (os testes podem voltar a rodar em todo PR); o item 12 continua. Vai uma vez para cada sessão.
 
 ## AVX (decisões do Jean, 05/12/2026)
 
