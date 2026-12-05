@@ -4,6 +4,11 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Todas as sessões
 
+- Desde 05/12/2026, 16h20, TODOS os repositórios estão públicos, por decisão do Jean, temporariamente (até
+  terminar as etapas), para as Actions não custarem. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
+  senha, token ou endereço que não seja público em commit, PR, Issue ou documento; exemplos sempre inventados. Os
+  CLAUDE.md que dizem "privado" ficam como estão (a volta é prevista).
+
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
 - O item 13 do ADR 0016: pilha de PRs com todos em rascunho menos o topo, e as conferências pesadas só em PR que não é
   rascunho (mudar os workflows de CI do repositório num PR). Vai uma vez para cada sessão (RXSync, Maria, Toada, AVX).

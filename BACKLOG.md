@@ -2,6 +2,8 @@
 
 Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues daquele repo. (Ver ADR 0001/0007.)
 
+> **05/12/2026:** todos os repositórios estão públicos, temporariamente, por decisão do Jean (o orçamento de Actions acabou); voltam a privados ao fim das etapas. O orçamento de Actions fica em US$ 0, e o cartão sai em 02/01/2027.
+
 ## Agora (atualizado em 04/12/2026, 22h40)
 
 O quadro curto de cada projeto. O histórico, com cada Merge, fica no Roadmap abaixo. Para assumir o orquestrador, comece por [`orquestrador/LEIA-ME.md`](orquestrador/LEIA-ME.md). **Tudo o que o Jean faz à mão está na Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2)** (ADR 0015). **GitHub Actions econômico (ADR 0016, 05/12):** os minutos incluídos acabaram em 5 dias; o Jean pôs cartão e um orçamento de Actions de US$ 5, que ele sobe à mão, aos poucos, se precisar (decisão de 05/12, 01h31); o orquestrador revê o gasto por repositório toda semana e avisa antes de o orçamento acabar.
