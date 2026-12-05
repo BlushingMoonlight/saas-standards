@@ -69,6 +69,11 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   Search Console dizia "No referring sitemaps detected" (o Jean enviou o sitemap.xml e pediu a indexação dos 6 guias
   novos e de /guias/ em 05/12); conferir robots.txt, canonical e o sitemap com os guias.
 
+- Cadastro progressivo: quem já começou o cadastro antigo (o Jean citou 2 clínicas reais) segue no conectar.html e
+  no onboarding.html até o CP-5; pedir que o CP-5 diga com nome o que acontece com quem está no meio (continua de onde
+  parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
+  clínicas primeiro.
+
 ## AVX
 
 - O mesmo webhook `/webhook/maria/saida` do contrato A (ref_externa = o id do contato da AVX), junto com o resto
