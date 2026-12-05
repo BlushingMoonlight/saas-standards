@@ -74,6 +74,15 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
   clínicas primeiro.
 
+- A Rúbia (a IA de atendimento das clínicas), pedido do Jean (05/12, 20h25): (1) nunca dizer que não consegue abrir
+  arquivo, PDF, foto ou áudio ("mostra incapacidade"): ao receber um arquivo, agir como uma recepcionista que recebe
+  um papel: agradecer de forma natural ("Recebi, obrigada!"), seguir a conversa e deixar o arquivo para a equipe ver
+  (o "Precisam de você" em Hoje do #373 continua), sem anunciar limitação; (2) a Rúbia está artificial: trazer para
+  ela a naturalidade já construída na Maria (a pesquisa "Conversa humana na venda da Maria" e o caderno de vendas,
+  adaptados a uma recepção de clínica: frases curtas, balões, uma pergunta por vez, sem repetir, tom da clínica),
+  com pesquisa antes (ADR 0004: atendimento humano por WhatsApp em clínicas, com fontes) e respeitando a linguagem
+  do CFM. Não negar ser assistente virtual se perguntarem.
+
 ## AVX
 
 - O mesmo webhook `/webhook/maria/saida` do contrato A (ref_externa = o id do contato da AVX), junto com o resto
