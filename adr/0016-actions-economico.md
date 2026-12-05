@@ -1,0 +1,40 @@
+# ADR 0016 — GitHub Actions econômico
+
+- **Status:** aceito (decisão do Jean, 05/12/2026, 01h03)
+- **Data:** 2026-12-05
+
+## Contexto
+
+Em 05/12/2026 os minutos do GitHub Actions incluídos na conta (US$ 25,09 no mês) acabaram em 5 dias, e o GitHub
+parou a CI e a publicação de todos os repositórios privados. O gasto: rxsync US$ 11,77 (os testes de tela),
+rxsync-sistema 5,54, marialuisa-sistema 3,69, toada-sistema 1,57, avxautomacao-sistema 1,20, outros 1,32. O Jean pôs um
+cartão e um orçamento, e pediu para economizar o máximo possível, como padrão de todos os projetos.
+
+## Decisão
+
+Todo repositório segue estas regras. A sessão de cada projeto aplica no PR que mexe em `.github/workflows/` e confere
+num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
+
+1. **Cancelar o que ficou velho:** todo workflow de PR tem `concurrency` por branch com `cancel-in-progress: true`.
+   A publicação na `main`, a cópia diária e o backup não cancelam (só enfileiram).
+2. **Rodar só o que importa:** `paths` em todo workflow pesado. Os testes de tela (Playwright) só rodam quando o PR
+   mexe em tela, estilo ou script de tela; os testes do banco, só com `sql/`, `testes/` ou `n8n/`; um PR só de
+   `docs/` roda só a conferência leve.
+3. **O leve antes do pesado:** num mesmo workflow, o pesado tem `needs:` do leve; se o leve falhar, o pesado não roda.
+4. **Limite de tempo:** todo job tem `timeout-minutes` (o mínimo que cabe com folga).
+5. **Cache:** dependências e navegadores do Playwright em cache (`actions/cache` ou o `cache:` do `setup-node`).
+6. **Rotinas agendadas no mínimo necessário:** nada mais frequente que de hora em hora sem decisão do Jean; vigias
+   e conferências "no ar" de preferência no horário de uso; cada rotina diz no topo por que tem aquela frequência.
+7. **Só o runner padrão:** `ubuntu-latest`. macOS e Windows custam muito mais e precisam de decisão do Jean.
+8. **Artefatos curtos:** `retention-days` de 1 a 3, salvo quando o PR precisa mostrar capturas por mais tempo.
+9. **Sem disparo repetido:** os scripts do orquestrador e das sessões não disparam de novo uma conferência que já
+   rodou no mesmo commit.
+10. **Orçamento e revisão:** a conta tem um orçamento mensal de Actions com alerta em 75% e parada no limite. O
+    orquestrador olha o gasto por repositório uma vez por semana e registra no `BACKLOG.md`; repositório que passar
+    de 30% do orçamento ganha uma revisão de economia.
+
+## Consequências
+
+- Menos minutos por mês e a CI parando menos por falta de orçamento.
+- Um teste pesado pode deixar de rodar num PR que o afetaria por um caminho fora do `paths`; por isso os testes
+  completos rodam também na `main` uma vez por dia, no horário da cópia diária, quando houve Merge no dia.
