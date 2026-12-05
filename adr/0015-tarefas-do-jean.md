@@ -27,7 +27,7 @@ cabeça.
    projeto no próximo prompt ou PR. Tarefa que deixa de existir sai da lista com uma linha dizendo por quê.
 5. A seção do `BACKLOG.md` que antes listava o que "Precisa do Jean" passa a ser só contexto ("Pendências
    transversais"); as tarefas dela foram para a saas-standards#2.
-6. **Lembretes:** tarefa com dia e hora ganha também um lembrete agendado na conversa do orquestrador.
+6. **Agenda (Jean, 05/12/2026):** toda tarefa com dia vira também um evento no Google Agenda do Jean, com "[Tarefa]" no começo do título, o horário de Brasília (`America/Sao_Paulo`), um lembrete de 10 a 15 minutos e o link da saas-standards#2 na descrição. Tarefas do mesmo dia e do mesmo assunto ficam num evento só. Quando a data muda, o orquestrador muda o evento; quando a tarefa sai ou é feita, o evento sai ou fica no passado. O orquestrador faz isso sempre que mexe na lista (ele não roda sozinho fora das conversas).
 7. O bloco do `saas-standards` (`templates/CLAUDE.md`, v10) ganha a linha "Tarefas do Jean", e todos os repositórios
    recebem o bloco v10.
 
