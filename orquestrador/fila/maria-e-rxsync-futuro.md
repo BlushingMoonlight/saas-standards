@@ -353,3 +353,5 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
   faltarem.
 - **Asaas de produção ativo** (Jean, 04/12/2026): o rxsync-sistema#323 pode entrar hoje, com o ok e o snapshot.
 
+
+- **Q-130 respondida (Jean, 04/12, 21h10):** a Pesquisadora lê só a primeira página do site da empresa e só os fatos da empresa. Registrar como DEC no primeiro PR da onda 2.
