@@ -52,6 +52,8 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
   publicação daquele Merge acabar antes de seguir. O GitHub guarda só uma execução na fila do grupo `publicar` e cancela
   as outras, e a publicação cancelada não publica o que o push dela mudou (a Maria, 05/12/2026). Publicação que falhar
   para a fila.
+- [`scripts/minutos.sh`](scripts/minutos.sh): os minutos de Actions dos privados nas últimas 24 horas. O orquestrador
+  roda antes de cada leva de Merges; um repositório acima de 60 minutos no dia para e o Jean é avisado (ADR 0016).
 - **Pilha de PRs:** o Merge é no topo (`merge.sh <repo> <topo>`): ele muda a base do topo para a `main` e leva a
   pilha toda numa execução e numa publicação só; depois, conferir que cada PR de baixo ficou como entregue (ADR 0016,
   item 13). Se um PR da pilha precisa de ok ou de snapshot, ele entra antes, sozinho.
