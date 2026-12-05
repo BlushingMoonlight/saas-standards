@@ -48,7 +48,11 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 - Depois do conserto urgente da Rúbia: nada da cadeia falta; o #323 (Asaas) é o último, quando o token sair.
 
-## Toada
+## Toada (pausado por escolha do Jean em 05/12; prioridade agora é Maria e RXSync)
 
-- O #115 (o par do site) está em conflito pela numeração das DECs; o toada#31 e o #32 já entraram (site publicado pela
-  Action, verde). Resolver como o #112 e deixar a doc no estado de depois do Merge.
+- Entraram o #115, o toada#37, o toada#33 a #36 (o toada#36 entrou antes da pilha do sistema por engano do
+  orquestrador: o app segue fechado, sem efeito). A pilha do sistema (#118 a #126 e o topo #128) espera: o Merge do
+  #128 parou porque o orçamento de Actions acabou (as conferências não rodaram). Quando voltar: Merge do #128.
+- O conector do n8n do Toada não aparece na sessão: ver se precisa religar.
+- Q-196 e Q-197 com o Jean (lista dele). O PR 11a só depois delas.
+- O próximo: o administrador (PRs 12 a 16), empilhado em cima do #128.
