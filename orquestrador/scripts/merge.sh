@@ -8,4 +8,5 @@ R=repos/BlushingMoonlight/$1; n=$2
 sha=$(gh api $R/pulls/$n --jq .head.sha)
 for i in $(seq 1 60); do r=$(gh api "$R/actions/runs?head_sha=$sha&per_page=50" --jq '[.workflow_runs[]]|group_by(.name)|map(max_by(.created_at))|.[]|"\(.name)|\(.status)|\(.conclusion)"'); t=$(echo "$r"|grep -c .); c=$(echo "$r"|grep -c "|completed|"); [ "$t" -ge 1 ] && [ "$c" = "$t" ] && break; sleep 10; done
 echo "$1#$n:"; echo "$r"; echo "$r"|grep -q "|failure\||cancelled\||timed_out" && { echo STOP; exit 1; }; [ "$t" -ge 1 ] || { echo "STOP no CI"; exit 1; }
-gh api -X PUT $R/pulls/$n/merge -f merge_method=merge -f sha=$sha --jq '"merged \(.sha[0:7])"'
+m=$(gh api -X PUT $R/pulls/$n/merge -f merge_method=merge -f sha=$sha --jq .sha) || exit 1; echo "merged ${m:0:7}"
+bash "$(dirname "$0")/esperar_publicar.sh" $R $m

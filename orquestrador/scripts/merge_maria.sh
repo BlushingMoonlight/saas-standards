@@ -10,4 +10,5 @@ r=$(ler); echo "$r" | grep -q "^Verificar" || gh api -X POST $R/actions/workflow
 for i in $(seq 1 60); do r=$(ler); t=$(echo "$r"|grep -c .); c=$(echo "$r"|grep -c "|completed|"); echo "$r" | grep -q "^Verificar" && [ "$c" = "$t" ] && break; sleep 10; done
 echo "#$n: $(echo $r | tr '\n' ' ')"; echo "$r" | grep -q "|failure\||cancelled\||timed_out" && { echo STOP; exit 1; }
 echo "$r" | grep -q "^Verificar|completed|success" || { echo "STOP sem o Verificar"; exit 1; }
-gh api -X PUT $R/pulls/$n/merge -f merge_method=merge -f sha=$sha --jq '"merged \(.sha[0:7])"'
+m=$(gh api -X PUT $R/pulls/$n/merge -f merge_method=merge -f sha=$sha --jq .sha) || exit 1; echo "merged ${m:0:7}"
+bash "$(dirname "$0")/esperar_publicar.sh" $R $m
