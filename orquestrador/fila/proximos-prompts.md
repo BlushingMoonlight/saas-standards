@@ -23,7 +23,17 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- (enviado em 05/12, 15h10: o #135, o item 13 e a lista do que falta)
+- Q-133, resposta do Jean (05/12, 16h): o protótipo do painel de TV NÃO foi aprovado: "muito simples, feinho". O que ele
+  quer, para um protótipo novo em HTML (pesquisa → protótipo → aprovação, ADR 0004):
+  1. mais tridimensional: não seis quadrados num retângulo; uma cena 3D que gira sozinha na TV e se mexe o tempo todo;
+  2. o fluxo de informação entre os agentes em tempo real, visível: de onde vem, para onde vai, a cadeia inteira (sem
+     o conteúdo, só o movimento);
+  3. o que cada agente está fazendo agora (o tipo de atividade, sem nome de contato nem dado de terceiro, trava 70);
+  4. além dos números, gráficos (barra, linha, área, medidor; nunca pizza) e as metas de cada frente (quem pôs, a
+     meta, onde está), bem esmiuçados;
+  5. referência dele: "parece um Power BI": pesquisar painéis de centro de comando, Power BI, Grafana, painéis 3D de
+     operação (Three.js, partículas de fluxo), com fontes e datas, antes do protótipo.
+  O que continua: só leitura, sem nada para tocar, só totais e tipos (trava 70), dados inventados no protótipo.
 
 ## RXSync
 
