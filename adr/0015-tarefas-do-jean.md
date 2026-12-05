@@ -18,12 +18,17 @@ cabeça.
 2. **Só o orquestrador escreve nela.** As sessões do Claude Code não mantêm lista própria das tarefas do Jean: no fim de
    cada resultado, escrevem "O que o Jean faz à mão" (só o obrigatório, passo a passo), e o orquestrador põe na lista.
 3. **Os detalhes ficam no projeto.** A tarefa na lista é curta e aponta para o PR, a Issue ou o documento do projeto,
-   onde está o passo a passo. Uma Issue de projeto que já era lista de tarefas do Jean (a rxsync-sistema#167) continua
-   como o detalhe daquele projeto e não é a lista: o que estiver nela entra também na saas-standards#2.
+   onde está o passo a passo. As Issues de projeto que já guardavam tarefas do Jean (a rxsync-sistema#167, os índices
+   como a toada-sistema#85) continuam como o detalhe daquele projeto, escritas pela sessão dele, e não são a lista: toda
+   tarefa que estiver nelas entra também na saas-standards#2. O "não mantém lista própria" do item 2 quer dizer isto:
+   nenhuma lista nova, e nenhuma tarefa do Jean só no projeto.
+   A lista agrupa por quando; o passo a passo dentro de cada tarefa segue agrupado por lugar (ADR 0008).
 4. **Fechar uma tarefa:** o Jean marca; o orquestrador confere (no GitHub, no conector ou com o Jean) e registra no
    projeto no próximo prompt ou PR. Tarefa que deixa de existir sai da lista com uma linha dizendo por quê.
-5. **Lembretes:** tarefa com dia e hora ganha também um lembrete agendado na conversa do orquestrador.
-6. O bloco do `saas-standards` (`templates/CLAUDE.md`, v10) ganha a linha "Tarefas do Jean", e todos os repositórios
+5. A seção do `BACKLOG.md` que antes listava o que "Precisa do Jean" passa a ser só contexto ("Pendências
+   transversais"); as tarefas dela foram para a saas-standards#2.
+6. **Lembretes:** tarefa com dia e hora ganha também um lembrete agendado na conversa do orquestrador.
+7. O bloco do `saas-standards` (`templates/CLAUDE.md`, v10) ganha a linha "Tarefas do Jean", e todos os repositórios
    recebem o bloco v10.
 
 ```mermaid
