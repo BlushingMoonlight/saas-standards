@@ -74,6 +74,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
   clínicas primeiro.
 
+- URGENTE, conferir primeiro: num print da Dra. Regina (05/12), a Rúbia mandou HOJE, sem o paciente escrever, "Você
+  ainda gostaria de agendar a consulta? Posso verificar as opções para atendimento presencial ou por telemedicina."
+  numa conversa parada desde ontem (a do arquivo que ela não abriu). Isso é a retomada que saiu (DEC-272) ou um
+  lembrete/fila (workflow 11 ou 14). Descobrir pela hora se foi antes ou depois do #373 (15h43) e, se foi depois,
+  conserto urgente: a Rúbia nunca puxa conversa sozinha.
+- A frieza: a mesma conversa mostra a Rúbia fria e repetitiva (a mesma pergunta presencial/telemedicina 3 vezes).
 - A Rúbia (a IA de atendimento das clínicas), pedido do Jean (05/12, 20h25): (1) nunca dizer que não consegue abrir
   arquivo, PDF, foto ou áudio ("mostra incapacidade"): ao receber um arquivo, agir como uma recepcionista que recebe
   um papel: agradecer de forma natural ("Recebi, obrigada!"), seguir a conversa e deixar o arquivo para a equipe ver
