@@ -62,6 +62,13 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
      link_pagamento oficial), pessoa = o dono, nunca a assistente nem paciente; a Política v30 e os Termos v12 pedem o
      ok do Jean.
 
+- SEO (Search Console, 05/12): quase todo clique é da busca "rxsync" (gente que ouviu falar, provavelmente pelo
+  ChatGPT); as buscas genéricas já aparecem na posição ~10 sem clique: "lembrete de consulta", "mensagem de
+  confirmação de consulta", "agenda de pacientes", "painel de consultas", "cfm whatsapp", "rxsync preço". Pedir:
+  pesquisa e guias/textos para essas buscas (um PR por guia); descobrir por que 8 páginas estão fora do índice; o
+  Search Console dizia "No referring sitemaps detected" (o Jean enviou o sitemap.xml e pediu a indexação dos 6 guias
+  novos e de /guias/ em 05/12); conferir robots.txt, canonical e o sitemap com os guias.
+
 ## AVX
 
 - O mesmo webhook `/webhook/maria/saida` do contrato A (ref_externa = o id do contato da AVX), junto com o resto
