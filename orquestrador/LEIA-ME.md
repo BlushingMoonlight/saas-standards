@@ -52,6 +52,9 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
   publicação daquele Merge acabar antes de seguir. O GitHub guarda só uma execução na fila do grupo `publicar` e cancela
   as outras, e a publicação cancelada não publica o que o push dela mudou (a Maria, 05/12/2026). Publicação que falhar
   para a fila.
+- **Pilha de PRs:** o Merge é no topo (`merge.sh <repo> <topo>`): ele muda a base do topo para a `main` e leva a
+  pilha toda numa execução e numa publicação só; depois, conferir que cada PR de baixo ficou como entregue (ADR 0016,
+  item 13). Se um PR da pilha precisa de ok ou de snapshot, ele entra antes, sozinho.
 - **Antes de cada Merge,** conferir se a branch traz commits de outro PR aberto (comparar com a `main`), e não só a base
   (o erro de 01/12/2026 no RXSync).
 - **Depois do Merge nos `-sistema`,** acompanhar a Action "Publicar" até o fim e ler o log: workflow que ficou

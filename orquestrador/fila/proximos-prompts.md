@@ -5,6 +5,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 ## Todas as sessões
 
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
+- O item 13 do ADR 0016: pilha de PRs com todos em rascunho menos o topo, e as conferências pesadas só em PR que não é
+  rascunho (mudar os workflows de CI do repositório num PR). Vai uma vez para cada sessão (RXSync, Maria, Toada, AVX).
 
 ## AVX (decisões do Jean, 05/12/2026)
 
@@ -18,6 +20,15 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
    sem porta aberta no roteador), o passo a passo para o Jean montar pelo iPad e o que o código precisa para rodar
    igual nos dois.
 3. Os nomes AVX são famílias de produto (já no prompt de 05/12, 12h22): se a sessão ainda não recebeu, vai junto.
+
+## Maria
+
+- O #135 (ligar as entradas da RXSync) está em conflito: o #136 e o #137 (painel de TV) usaram a DEC-281, a DEC-282 e o
+  sql/092. Merge da main na branch, renumerar no #135 e empurrar. A cadeia da RXSync (#351 a #371) já entrou.
+
+## RXSync
+
+- Depois do conserto urgente da Rúbia: nada da cadeia falta; o #323 (Asaas) é o último, quando o token sair.
 
 ## Toada
 

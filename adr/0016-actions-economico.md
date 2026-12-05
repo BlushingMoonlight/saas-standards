@@ -47,6 +47,15 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
     Jean e gasta minutos à toa. Teste que depende da hora, do dia ou da rede é corrigido para não depender (relógio
     fixo no teste), nunca deixado vermelho.
 
+13. **Pilha de PRs: a CI roda só no topo** (05/12/2026, pedido do Jean; em menos de 24 horas a pilha de 21 PRs do
+    RXSync rodou a conferência 127 vezes, cerca de 650 minutos, porque cada push embaixo da pilha refaz a CI de todos
+    os de cima). Numa pilha, todos os PRs abrem como **rascunho** (draft), menos o do topo; as conferências pesadas só
+    rodam em PR que não é rascunho (`if: github.event.pull_request.draft == false`, com o gatilho
+    `types: [opened, synchronize, reopened, ready_for_review]`). A conferência leve pode rodar em todos. O orquestrador
+    dá o Merge no topo, que leva a pilha inteira para a `main` numa execução e numa publicação só, e o GitHub marca os
+    de baixo como entregues. Um PR que precisa entrar sozinho antes (o ok do Jean, um SQL que apaga dado) sai do
+    rascunho só quando for a vez dele.
+
 ## Consequências
 
 - Menos minutos por mês e a CI parando menos por falta de orçamento.
