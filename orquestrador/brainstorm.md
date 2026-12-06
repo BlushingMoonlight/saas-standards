@@ -1,0 +1,69 @@
+# Brainstorm do Jean: o que já foi definido
+
+Para o orquestrador e para o Jean. Guarda as ideias e as definições das conversas de brainstorm, para não precisar
+conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
+para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
+
+Atualizado em 06/12/2026.
+
+## 1. A ordem do trabalho
+
+- **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa, o Toada e a AVX, bem feitos, no padrão.
+- **Segunda etapa (depois):** o motor white label e o Ofício (seções 3 e 4). Revisão marcada para 14/12/2026, 10h10,
+  e só começa se a primeira etapa tiver fechado. Também no `BACKLOG.md`, seção "Segunda etapa".
+
+## 2. O ecossistema (a holding)
+
+- **O Jean é o dono e o conselho** de todas as empresas. Decide os limites (verba, regras, o que liga e desliga).
+- **A Maria Luísa** é a funcionária de todas as empresas e toca a empresa de agentes dela, que prospecta para os
+  negócios. Fala com os negócios só pela API dela; o código dela nunca entra no repositório de um negócio.
+- **As empresas:**
+  - **RXSync:** atendimento com IA para clínicas (e, no futuro, o motor white label de agendamento e atendimento);
+  - **AVX:** automação residencial, no mundo físico;
+  - **Toada:** app experimental, só para amigos, de graça e por convite; fica fora da Maria;
+  - **Ofício:** agentes de IA por cargo para escritórios de contabilidade (segunda etapa).
+- **Cada negócio novo** nasce ligado à API da Maria e pode virar frente da empresa de agentes.
+
+## 3. O motor white label (segunda etapa)
+
+- Um motor neutro de agenda e atendimento por WhatsApp com IA, para qualquer área (salão, estética automotiva e as
+  que vierem). Cada área é uma marca ligada ao motor pelo mesmo padrão; a RXSync vira só mais uma marca.
+- **Caminho:** copiar a RXSync, neutralizar a cópia, virar a RXSync para o motor e apagar a antiga, sem deixar código
+  velho (como na Fase 4). Os nomes internos atuais (`rxsync`, `rx_*`) podem ficar.
+- **O site da RXSync fica intocado:** endereços, conteúdo, guias, sitemap, robots.txt e Google Analytics não mudam;
+  só mudam, por trás, os endereços do servidor. Endereço público que mudar, só com redirecionamento 301 e com o ok do
+  Jean. É o site que traz clientes pelo Google e pelo ChatGPT.
+- **Cada área tem o seu site,** criado separadamente a partir de um modelo, no padrão de SEO e GEO da RXSync, com
+  domínio, Termos e Política próprios.
+- **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
+- **Primeiro passo:** um Claude Code novo faz só a análise de viabilidade e tamanho (o prompt foi dado em 06/12).
+- **Pede um ADR novo,** porque muda a independência entre projetos (ADR 0011).
+
+## 4. O Ofício (segunda etapa)
+
+- O código existe, em outro repositório, fora do GitHub principal. Só vem para cá se aparecer cliente.
+- A Maria prospecta o Ofício como produto pronto, a partir dos fatos do resumo do Jean de 06/12 (o Jean confere).
+- Antes: o manual do negócio (`negocio_oficio.md`), o teste de legítimo interesse do nicho "escritórios de
+  contabilidade" (DEC-218), a abertura e o **limite escrito da garantia da multa** (em aberto).
+- Demonstração: o Jean roda do outro repositório.
+- O agente de Atendimento é candidato a área do motor white label.
+
+## 5. Painel e Central (o vocabulário de todas as empresas)
+
+- **O painel é do cliente.** É onde o cliente de cada empresa usa o produto (a clínica, o morador, o usuário do Toada,
+  o escritório).
+- **A Central é do dono.** É onde o Jean administra a empresa: clientes, pedidos, falhas, cobrança, ajustes.
+- **Cada empresa tem a sua Central,** no mesmo padrão: a do RXSync (a "Central RXSync", que já existe), a do Toada (o
+  administrador), a da AVX (o painel técnico), a do Ofício e a da Maria (hoje o Projeto, a leitura e o painel de TV).
+- **Tudo o mais padronizado possível:** os mesmos nomes, a mesma organização, as mesmas telas onde a função é a mesma
+  (entrar, falhas, pedidos, ajustes, aparelhos), para o Jean nunca se perder entre uma e outra.
+- **Em aberto:** se o objetivo final é **uma Central só**, com uma área por empresa (uma entrada, um lugar para ver
+  tudo), ou **uma Central por empresa** no mesmo padrão. No motor white label, a Central é uma só para todas as marcas
+  dele.
+
+## 6. Princípios que valem para tudo
+
+- Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
+- Pesquisa sempre antes, com fontes; nunca inventar do zero.
+- Tudo padronizado e minucioso: como é muita coisa, nada pode sair do padrão nem ficar solto.
+- O que muda o que já foi decidido entra aqui (ou no plano, ADR ou DEC certo) no mesmo dia.
