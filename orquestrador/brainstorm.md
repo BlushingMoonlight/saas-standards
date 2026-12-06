@@ -82,6 +82,19 @@ Atualizado em 06/12/2026.
   talvez num banco à parte, pela LGPD; a análise decide). Uma Central para todas as marcas dele.
 - A AVX, o Toada e o Ofício ficam fora do motor, cada um com a sua Central.
 
+### 6.1 As portas entre a Maria e as empresas (06/12)
+
+- **Uma Maria só, com três papéis:** a secretária do Jean (responde por ele quando ele não está), a funcionária de cada
+  empresa (age dentro de cada uma como representante do Jean) e a empresa de agentes (o departamento que prospecta).
+  A empresa de agentes não tem API própria: usa as mesmas portas.
+- **A API da Maria (uma só):** por onde as empresas avisam a Maria (lead, ficha, cliente que sumiu, cobrança). É a
+  comunicação que já existe.
+- **A API de cada empresa para a Maria (uma por empresa, no mesmo padrão):** por onde a Maria age dentro da empresa
+  (liberar teste, marcar reunião, corrigir cadastro, responder um cliente pelo Jean). Hoje só existe o começo (o
+  "pare" e o "esquecer"). A RXSync (o motor), a AVX, o Ofício e as próximas têm; o Toada não (é independente).
+- **Segurança:** cada ação nasce desligada e o Jean liga uma por uma (touch point); dinheiro e apagar dado pedem o
+  "pode" dele; tudo fica registrado. A Maria age como representante do Jean, nunca acima dele.
+
 ## 7. Padronizações para a segunda etapa (sugestões do orquestrador, 06/12)
 
 Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
