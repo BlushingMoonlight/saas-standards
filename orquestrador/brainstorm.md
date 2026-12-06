@@ -72,6 +72,29 @@ Atualizado em 06/12/2026.
   escondido num segredo do GitHub). Vira um ADR, com pesquisa antes (e-mail com código, senha com segundo fator ou
   passkey). Cada empresa adota os kits depois, na segunda etapa. Polido ao máximo. Vale também para a AVX: a Central dela (o painel técnico) e o painel do morador (o App AVX) trocam a entrada de hoje pelos kits.
 
+### 5.1 A criação de conta padrão: todo cadastro é um lead (06/12)
+
+- **Toda criação de conta e todo login capturam o lead,** em todas as empresas: quem começou a criar conta fica salvo,
+  mesmo que pare no meio, e a Maria fica sabendo (pela API dela). É uma função padrão dos kits de entrada, não algo de
+  cada empresa.
+- **O modelo é o cadastro progressivo da RXSync** (pesquisado a fundo e aplicado no CP-1 a CP-6): a conta nasce com o
+  mínimo (nome, e-mail e WhatsApp, um aceite e um código no e-mail) e o resto é pedido depois, dentro do painel, quando
+  faz sentido. **A conferir na segunda etapa:** se esse modelo serve de fato a todas as empresas (o Toada é por convite
+  e tem a idade de 14 a 17; a AVX é por convite do titular da casa), e o que muda em cada uma.
+- **Depois da conta, é uma árvore:** cada plataforma pede os dados dela. As marcas do motor white label variam pouco
+  entre si (a clínica, o salão, a estética automotiva); a AVX é outra coisa (a casa, os moradores, as peças); o Toada
+  outra (o corpo, os objetivos, o responsável).
+
+### 5.2 Os fluxogramas, os organogramas e a árvore global (06/12)
+
+- Cada empresa já tem a sua árvore e os seus fluxos (`docs/fluxo/arvore.md` e `docs/fluxo/` no Toada, na AVX e na
+  Maria; `docs/mapa/` na RXSync).
+- **A árvore global do grupo:** um documento no `saas-standards` (`orquestrador/arvore-global.md`, em Mermaid, para
+  ver no iPad) que junta tudo: o organograma (o Jean, a Maria e os papéis dela, as empresas, as Centrais e os painéis)
+  e o fluxograma de cada empresa resumido (o site, a criação de conta, os dados de cada plataforma, a Central),
+  apontando para a árvore completa de cada repositório. Montado na segunda etapa, e atualizado sempre que uma árvore
+  de empresa mudar.
+
 ## 6. A hierarquia das IAs (06/12)
 
 - **O Jean** decide os limites de tudo.
@@ -126,6 +149,24 @@ Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
 8. **O registro do aceite e a exclusão de conta (LGPD)** no mesmo desenho em todas.
 9. **O painel de custo de IA** igual em todas as Centrais (o Toada já tem um).
 10. **A conferência de que o n8n está no ar** e a cópia diária iguais em todos os repositórios.
+
+## 7.1 O que virou decisão hoje (06/12) e onde está
+
+Para não reabrir: estas já valem e estão escritas no lugar certo.
+- **A empresa da Maria decide tudo:** a região Brasil, a Diretora escolhe as cidades, os planos valem na hora e o Jean
+  só veta (marialuisa-sistema DEC-304 e DEC-305). Ficam com o Jean: a verba, o teto do dia e a aprovação ao ligar.
+- **O aviso de IA na primeira mensagem:** ligado na RXSync; em duas semanas a Maria compara a taxa de resposta e sugere
+  ligar na AVX (DEC-306).
+- **Sem número de reserva da Maria:** o Jean emite outro na BR DID em um clique (DEC-307).
+- **Alarme de sistema só por e-mail;** pelo WhatsApp do Jean só o que vem de pessoa e o trabalho do negócio (DEC-300 e
+  DEC-301).
+- **A rodada diária da Maria:** todo dia às 10h41, pela tarefa agendada (DEC-299).
+- **Termos da RXSync sem chave de ligar:** a versão vale sozinha e o e-mail de 30 dias sai sozinho (pedido em 06/12 à
+  sessão da RXSync).
+- **A Evolution da AVX não grava as conversas** (a Q-213; pedido em 06/12 à sessão da AVX).
+- **O Toada:** sem domínio por enquanto; contato de privacidade privacidade@duartecavalheiro.com, que chega no Resend.
+- **A agenda do Jean:** o que está no passado foi feito; o que não foi é remarcado para a frente; tarefas com "[Tarefa]".
+- **Tudo que o Jean copia** vai numa caixa própria, com o botão de copiar.
 
 ## 8. Princípios que valem para tudo
 
