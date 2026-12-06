@@ -130,6 +130,10 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   `assets/design/tokens.css` como única fonte de cor, fonte, espaço e tempo; o `verificar_design.mjs`; uma ação
   principal por tela; capturas em 390 e 820 px, claro e escuro, com os estados; pesquisa de design de sites de apps de
   treino e saúde (os melhores do mercado, com fontes) antes do protótipo; o layout pensado para o que o Toada é.
+  O site leva à conta no mesmo padrão que já existe (a entrada pelo e-mail e o código, o cadastro do Começo); a
+  assinatura pelo Asaas (o plano já previsto na Fase 3); e o painel do administrador (o do Jean, PRs 12 a 16).
+  DECISÃO do Jean (05/12): UM PLANO SÓ, que libera tudo de uma vez (sem níveis nem recursos por plano); registrar como
+  DEC e conferir se algum documento previa mais de um plano.
 
 - Entraram o #115, o toada#37, o toada#33 a #36 (o toada#36 entrou antes da pilha do sistema por engano do
   orquestrador: o app segue fechado, sem efeito). A pilha do sistema (#118 a #126 e o topo #128) espera: o Merge do
