@@ -28,6 +28,11 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
+
+- A saída da AVX (avxautomacao-sistema#83, entrou em 05/12): host `avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io`,
+  `POST /webhook/maria/saida`, credencial Header Auth `x-ml-chave` (pelo nome e pelo id); a linha da AVX em
+  scripts/saida_destinos.json, o 94 gravado e o SQL que marca avx.saida como construído; o portão espera mais de 15 s.
+  O telefone_hmac não serve para a AVX achar a pessoa (é com a chave da Maria): ela acha pelo ref_externa.
 - Q-133, resposta do Jean (05/12, 16h): o protótipo do painel de TV NÃO foi aprovado: "muito simples, feinho". O que ele
   quer, para um protótipo novo em HTML (pesquisa → protótipo → aprovação, ADR 0004):
   1. mais tridimensional: não seis quadrados num retângulo; uma cena 3D que gira sozinha na TV e se mexe o tempo todo;
