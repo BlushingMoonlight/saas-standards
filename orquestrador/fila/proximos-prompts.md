@@ -95,7 +95,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   pedido do Jean (05/12): (1) o robots.txt com os robôs de IA nomeados e liberados, como o do rxsync (OAI-SearchBot,
   ChatGPT-User, GPTBot, PerplexityBot, Claude-SearchBot, Claude-User, ClaudeBot, Google-Extended, Applebot-Extended,
   Bingbot; Bytespider barrado); (2) um bloco de perguntas frequentes na página com FAQPage em JSON-LD (o RXSync tem 19);
-  (3) guias práticos em páginas próprias, respondendo às perguntas de quem procura automação residencial (os guias
+  (3) 13 guias práticos (o MESMO número do RXSync, que tem 13), em páginas próprias, no mesmo formato (fonte em Markdown, montados por script, sem JavaScript, rascunho fora do sitemap até publicar), respondendo às perguntas de quem procura automação residencial (os guias
   são o que a IA mais cita em perguntas de "como fazer"), um PR por guia; (4) o sitemap com lastmod. Sempre dentro do
   padrão de marca do CLAUDE.md do avxautomacao (claims fechados, sem inventar número, cliente nem certificação).
   Pesquisa antes (ADR 0004), com fontes.
