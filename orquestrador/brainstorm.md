@@ -57,9 +57,16 @@ Atualizado em 06/12/2026.
   administrador), a da AVX (o painel técnico), a do Ofício e a da Maria (hoje o Projeto, a leitura e o painel de TV).
 - **Tudo o mais padronizado possível:** os mesmos nomes, a mesma organização, as mesmas telas onde a função é a mesma
   (entrar, falhas, pedidos, ajustes, aparelhos), para o Jean nunca se perder entre uma e outra.
-- **Em aberto:** se o objetivo final é **uma Central só**, com uma área por empresa (uma entrada, um lugar para ver
-  tudo), ou **uma Central por empresa** no mesmo padrão. No motor white label, a Central é uma só para todas as marcas
-  dele.
+- **Definido (06/12):** a Central única é a do motor white label. A RXSync (que continua sendo a RXSync), o salão, a
+  estética automotiva e as próximas áreas dividem a mesma Central, porque são o mesmo motor. As outras empresas (AVX,
+  Toada, Ofício, Maria) têm cada uma a sua Central, no mesmo padrão.
+- **O login virou salada (problema apontado pelo Jean em 06/12):** cada Central entra de um jeito (o Toada pelo
+  e-mail que está num segredo do GitHub, a RXSync de outro, a AVX de outro). Direção: **uma entrada padrão para todas
+  as Centrais** do dono, igual em tudo: as mesmas telas, o mesmo método, a mesma forma de definir quem é o dono, a
+  mesma recuperação de acesso e o mesmo "lembrar este aparelho". Vira um padrão transversal (ADR no saas-standards),
+  com pesquisa antes (o método mais seguro e simples para um dono só no iPad: e-mail com código, senha com segundo
+  fator ou chave de acesso, a passkey). **Em aberto:** quando fazer (na primeira etapa, no fechamento de cada
+  empresa, ou na segunda).
 
 ## 6. Princípios que valem para tudo
 
