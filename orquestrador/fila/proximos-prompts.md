@@ -40,7 +40,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## AVX
 
-- Enviado 06/12, 11h20: #90 a #96 entraram (o topo #96 com a CI verde); as duas sugestões das regras do #91; o próximo: o mordomo de ponta a ponta. O Headscale e o broker na 8883 esperam o Jean.
+- Enviado 06/12, 12h05: #97 a #102 entraram; Q-213 = a Evolution da AVX não grava mensagens (DATABASE_SAVE_DATA_NEW_MESSAGE, _CHATS, _MESSAGE_UPDATE = false) e a limpeza fica só como rede; as linhas do plano da Maria que são da AVX; o fechamento. O Headscale e o broker esperam o Jean.
 
 ## Toada
 
