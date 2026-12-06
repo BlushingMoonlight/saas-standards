@@ -95,6 +95,20 @@ Atualizado em 06/12/2026.
 - **Segurança:** cada ação nasce desligada e o Jean liga uma por uma (touch point); dinheiro e apagar dado pedem o
   "pode" dele; tudo fica registrado. A Maria age como representante do Jean, nunca acima dele.
 
+### 6.2 A Maria só conversa (06/12)
+
+- **Sem botões nem comandos para o Jean:** ele fala do jeito dele e ela traduz para o mecanismo (os touch points e a
+  lista de comandos ficam por dentro, invisíveis). O dia a dia ela faz direto; só pede um "sim", em frase normal, para
+  dinheiro, apagar dado e mensagem para muita gente. A aprovação do app do Claude fica só nesses casos (os comandos
+  separados em dois grupos no conector). Mexe nas travas: segunda etapa.
+- **Quando não sabe fazer:** ela diz, registra o pedido sozinha e, se precisar de código, o pedido entra sozinho na fila
+  do orquestrador, que manda o prompt à sessão dela; o Jean só fica sabendo quando estiver pronto ou quando tiver de
+  decidir.
+- **Responder qualquer pergunta, sem programar cada uma:** uma consulta livre, só de leitura, sobre visões preparadas
+  do banco (um usuário que só lê, sem o texto de terceiros fora do lugar, com limite de tempo e tamanho); ela escreve a
+  consulta e responde em português. Ela só responde o que está guardado (ex.: o DDD à parte, se for útil). As
+  perguntas sobre as empresas passam pela porta de leitura de cada empresa (6.1).
+
 ## 7. Padronizações para a segunda etapa (sugestões do orquestrador, 06/12)
 
 Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
