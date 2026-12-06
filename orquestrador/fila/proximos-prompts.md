@@ -41,35 +41,11 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## RXSync
 
-- Respostas do Jean (05/12, 22h17), "ok em tudo": os Termos v11 e a Política v29 aprovados (merge feito); SEO: manter
-  fora do índice as páginas de uso, criar o endereço fixo /termos/ e uma página de preços (os preços já são públicos);
-  guias: lembrete e confirmação em dois guias; PUBLICAR os guias 13 a 16 (conferir antes que os links do Planalto
-  abrem); CP-2: as Q-CP2-1 a 8 com as sugestões; o IP por 90 dias na Política entra no CP-3. Depois: o CP-4 antes do
-  CP-3 ir ao ar.
-- Repositórios públicos (decisão do Jean: ficam públicos): tirar dos arquivos ATUAIS (não do histórico) o nome de
-  clientes e ex-clientes: "um ex-cliente"/"um ex-cliente" (cerca de 100 citações: docs/decisoes.md, docs/planos/,
-  docs/projeto-1-gestao-inteligente.md, docs/api.md, o CLAUDE.md e os SQL já aplicados, que não se editam: nesses,
-  nada) e a "um cliente antigo (CLI-903)", trocando por "um cliente antigo" ou o código (CLI-NNN); a CLI-904 pelo código CLI-904; e o
-  e-mail pessoal do Gmail do sql/005 (aplicado: não se edita; só registrar). Um PR só de documentos, com a lista do
-  que trocou; sem reescrever histórico.
-- Cadastro progressivo: quem já começou o cadastro antigo (o Jean citou 2 clínicas reais) segue no conectar.html e
-  no onboarding.html até o CP-5; pedir que o CP-5 diga com nome o que acontece com quem está no meio (continua de onde
-  parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
-  clínicas primeiro.
-- URGENTE, conferir primeiro: num print da CLI-904 (05/12), a Rúbia mandou HOJE, sem o paciente escrever, "Você
-  ainda gostaria de agendar a consulta? Posso verificar as opções para atendimento presencial ou por telemedicina."
-  numa conversa parada desde ontem (a do arquivo que ela não abriu). Isso é a retomada que saiu (DEC-272) ou um
-  lembrete/fila (workflow 11 ou 14). Descobrir pela hora se foi antes ou depois do #373 (15h43) e, se foi depois,
-  conserto urgente: a Rúbia nunca puxa conversa sozinha.
-- A frieza: a mesma conversa mostra a Rúbia fria e repetitiva (a mesma pergunta presencial/telemedicina 3 vezes).
-- A Rúbia (a IA de atendimento das clínicas), pedido do Jean (05/12, 20h25): (1) nunca dizer que não consegue abrir
-  arquivo, PDF, foto ou áudio ("mostra incapacidade"): ao receber um arquivo, agir como uma recepcionista que recebe
-  um papel: agradecer de forma natural ("Recebi, obrigada!"), seguir a conversa e deixar o arquivo para a equipe ver
-  (o "Precisam de você" em Hoje do #373 continua), sem anunciar limitação; (2) a Rúbia está artificial: trazer para
-  ela a naturalidade já construída na Maria (a pesquisa "Conversa humana na venda da Maria" e o caderno de vendas,
-  adaptados a uma recepção de clínica: frases curtas, balões, uma pergunta por vez, sem repetir, tom da clínica),
-  com pesquisa antes (ADR 0004: atendimento humano por WhatsApp em clínicas, com fontes) e respeitando a linguagem
-  do CFM. Não negar ser assistente virtual se perguntarem.
+- A conferência do lastmod do sitemap no verificar_site.mjs nunca funciona (o comando do git falha por um espaço mal
+  escapado e o erro passa calado): consertar.
+- O painel está a 57 bytes do limite de 400 KB: o próximo PR que crescer o painel tira algo para um arquivo à parte.
+- As Q-RN-1 a 3 (#387) e as Q-CP4-1 a 5 (#388): o Jean ficou com as sugestões.
+- Depois do CP-4: o CP-3, empilhado.
 
 ## AVX
 
