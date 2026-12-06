@@ -117,6 +117,16 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Toada (pausado por escolha do Jean em 05/12; prioridade agora é Maria e RXSync)
 
+- O SITE DO TOADA (pedido do Jean, 05/12, 21h22): um site público de apresentação no repositório `toada` (GitHub
+  Pages), no MESMO padrão dos sites do RXSync e da AVX: SEO e GEO (robots.txt com os robôs de IA nomeados e liberados,
+  FAQPage e Organization/SoftwareApplication em JSON-LD, sitemap com lastmod, guias práticos em páginas próprias no
+  formato do rxsync, um PR por guia), página que explica direito o que o Toada é, para quem, como funciona e por quê,
+  tudo pesquisado (fontes e datas; ADR 0004), com as exceções e os limites ditos (dado de saúde, 14 a 17 anos, a Dani
+  não é nutricionista nem profissional de educação física e não promete resultado: docs/pesquisa/regulacao.md e
+  linguagem do CONFEF/CFN). Por enquanto só no endereço do GitHub Pages, sem domínio. O app (fechado até o PR 20)
+  continua fora do índice; o site e o app convivem no mesmo repositório sem se misturar. Fluxo primeiro (a árvore e
+  os toques do site), depois o protótipo em HTML para o Jean aprovar, depois o código.
+
 - Entraram o #115, o toada#37, o toada#33 a #36 (o toada#36 entrou antes da pilha do sistema por engano do
   orquestrador: o app segue fechado, sem efeito). A pilha do sistema (#118 a #126 e o topo #128) espera: o Merge do
   #128 parou porque o orçamento de Actions acabou (as conferências não rodaram). Quando voltar: Merge do #128.
