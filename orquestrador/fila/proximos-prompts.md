@@ -4,6 +4,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Todas as sessões
 
+- O ADR 0017 (tokens sem desperdício, 05/12): uma linha no próximo prompt de cada sessão.
+
 - Desde 05/12/2026, 16h20, TODOS os repositórios estão públicos, por decisão do Jean, temporariamente (até
   terminar as etapas), para as Actions não custarem. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
   senha, token ou endereço que não seja público em commit, PR, Issue ou documento; exemplos sempre inventados. Os
