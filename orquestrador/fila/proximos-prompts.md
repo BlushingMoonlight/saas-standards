@@ -126,6 +126,10 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   linguagem do CONFEF/CFN). Por enquanto só no endereço do GitHub Pages, sem domínio. O app (fechado até o PR 20)
   continua fora do índice; o site e o app convivem no mesmo repositório sem se misturar. Fluxo primeiro (a árvore e
   os toques do site), depois o protótipo em HTML para o Jean aprovar, depois o código.
+  O design do site segue o método do Toada inteiro (o CLAUDE.md, a Fase 2, DEC-039): o fluxo manda; os tokens de
+  `assets/design/tokens.css` como única fonte de cor, fonte, espaço e tempo; o `verificar_design.mjs`; uma ação
+  principal por tela; capturas em 390 e 820 px, claro e escuro, com os estados; pesquisa de design de sites de apps de
+  treino e saúde (os melhores do mercado, com fontes) antes do protótipo; o layout pensado para o que o Toada é.
 
 - Entraram o #115, o toada#37, o toada#33 a #36 (o toada#36 entrou antes da pilha do sistema por engano do
   orquestrador: o app segue fechado, sem efeito). A pilha do sistema (#118 a #126 e o topo #128) espera: o Merge do
