@@ -30,7 +30,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- Enviado 06/12, 11h05: #157 e #158 entraram; Q-140 e Q-131 = as sugestões (DEC e o PR só de testes). Depois: a primeira cerca e o "bora trabalhar", com o passo a passo do orquestrador, depois da chave do Claude (07/12, 16h30); a Q-132 na segunda às 16h.
+- Enviado 06/12, 11h25: #159 entrou; o "só testar" no 79 e no 80 (PR travado), a abertura sem "Boa tarde" fixo, o passo a passo final curto. Segunda 07/12, 17h: a primeira vez da empresa, com o Jean (agenda e #2).
 
 ## RXSync
 
