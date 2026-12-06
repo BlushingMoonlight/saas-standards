@@ -168,6 +168,18 @@ Para não reabrir: estas já valem e estão escritas no lugar certo.
 - **A agenda do Jean:** o que está no passado foi feito; o que não foi é remarcado para a frente; tarefas com "[Tarefa]".
 - **Tudo que o Jean copia** vai numa caixa própria, com o botão de copiar.
 
+## 7.2 Os repositórios como projeto aberto (06/12)
+
+Decisão do Jean: partir do princípio de que **todos os repositórios são públicos para sempre**, como projetos open
+source, com tudo o que isso pede de segurança e de documentação.
+- **Agora (já estão públicos):** a varredura de segredos e a proteção no push ligadas em todos (em 06/12 estavam
+  desligadas no saas-standards, no rxsync-sistema, no marialuisa-sistema, no marialuisa-painel, no toada-sistema e no
+  avxautomacao-sistema; o proxy não deixa o orquestrador mudar, então é passo do Jean).
+- **Segunda etapa:** a licença de cada repositório (ou "todos os direitos reservados", que também é uma escolha), o
+  SECURITY.md (como avisar uma falha), um README para quem chega de fora em cada repositório, a proteção da `main` por
+  regra do GitHub, o Dependabot, a revisão das Actions para PR de fork (a rodada diária já trata), a varredura do
+  histórico inteiro e a regra de que nenhum documento diz algo interno que não possa ser lido por qualquer pessoa.
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
