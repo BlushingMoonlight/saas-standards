@@ -40,7 +40,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## AVX
 
-- Enviado 06/12, 10h40: o GEO e o portão entraram (#84 a #86, site #39 a #52); o ADR 0013 item 4 mudou (saas-standards#42); as Todas as sessões; o próximo da ordem. O Headscale espera o Jean querer montar.
+- Enviado 06/12, 11h20: #90 a #96 entraram (o topo #96 com a CI verde); as duas sugestões das regras do #91; o próximo: o mordomo de ponta a ponta. O Headscale e o broker na 8883 esperam o Jean.
 
 ## Toada
 
