@@ -30,8 +30,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- Enviado 06/12, 9h30: as 3 credenciais criadas (ids no prompt), o PR "as credenciais", as Todas as sessões. Depois do
-  Merge: o Jean manda "liga geral.painel", "liga avx.saida" e "liga rxsync.saida". Pendente: a rodada diária (PR 21).
+- Enviado 06/12, 10h10: o #155 entrou; ir com o PR 21 (a rodada diária) como a sessão desenhou. Esperando: o Jean liga o painel e as duas saídas; o resultado vai no próximo prompt.
 
 ## RXSync
 
