@@ -44,6 +44,6 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 - Enviado 06/12, 10h: o resumo do e-mail com chave secreta, a Política (pedido de acesso e tempo de uso), a Q-210 (sem domínio por enquanto), os PRs 15 e 16. Esperando o Jean: o protótipo do site e as Q-207 a Q-214 (exceto a 210).
 
-## Ideias para depois (não é prompt agora)
+## Segunda etapa (não é prompt agora)
 
-- Motor white label (Jean, 06/12): um motor neutro de agenda e atendimento por WhatsApp, com marcas por área (salão, estética automotiva...), uma Central única e a RXSync como mais uma marca; caminho: copiar a RXSync, neutralizar a cópia, virar a RXSync para ela e apagar a antiga. Primeiro um Claude Code novo faz só a análise de viabilidade e tamanho (prompt dado ao Jean em 06/12). Semana de 14/12, depois de a RXSync e a Maria fecharem.
+- O motor white label e o Ofício: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as quatro; revisão em 14/12/2026.

@@ -140,6 +140,13 @@ Toda fase fecha com revisão independente (ADR 0008); sem o Fable desde 03/12/20
 | avxautomacao-sistema | v6 ✅ (#2) |
 | marialuisa-sistema | v6 ✅ (#2) |
 
+## Segunda etapa (depois de fechar a RXSync, a Maria, o Toada e a AVX; decisão do Jean, 06/12/2026)
+
+Só começa quando as quatro estiverem fechadas. Revisão marcada na agenda do Jean para 14/12/2026, 10h10.
+
+1. **O motor white label:** um motor neutro de agenda e atendimento por WhatsApp com IA, com marcas por área (salão, estética automotiva e outras), uma Central única de administração e a RXSync como mais uma marca. Caminho: copiar a RXSync, neutralizar a cópia, virar a RXSync para ela e apagar a antiga, sem deixar código velho (como na Fase 4). Os nomes internos atuais podem ficar. Primeiro passo: um Claude Code novo faz só a análise de viabilidade e tamanho (o prompt foi dado ao Jean em 06/12). Pede um ADR novo, porque muda a independência entre projetos (ADR 0011).
+2. **O Ofício** (agentes de IA por cargo para escritórios de contabilidade; o código existe em outro repositório, fora do GitHub principal, e só entra aqui se aparecer cliente): a Maria prospecta o Ofício como mais uma frente da empresa de agentes. Antes: o manual do negócio (`negocio_oficio.md`, dos fatos do resumo do Jean de 06/12, que o Jean confere), o teste de legítimo interesse do nicho "escritórios de contabilidade" (DEC-218, aprovação do Jean), a abertura aprovada por ele e o limite escrito da garantia da multa. Demonstração: o Jean roda do outro repositório. O agente de Atendimento é candidato a área do motor white label.
+
 ## Ideias registradas (sem prazo)
 - RXSync: os cenários `10_agenda_*` usam datas de 2030 de propósito (testam algo a mais de 3 anos); revisar antes de 2030.
 - RXSync site (PR de limpeza): as constantes `SO` e `GRAVAR` sem uso no `painel_revisitar.mjs` e o estilo `.demo` sem uso no `index.html`.
