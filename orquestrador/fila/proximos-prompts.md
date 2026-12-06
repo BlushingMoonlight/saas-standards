@@ -30,52 +30,22 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-
 - A saída da AVX (avxautomacao-sistema#83, entrou em 05/12): host `avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io`,
   `POST /webhook/maria/saida`, credencial Header Auth `x-ml-chave` (pelo nome e pelo id); a linha da AVX em
   scripts/saida_destinos.json, o 94 gravado e o SQL que marca avx.saida como construído; o portão espera mais de 15 s.
   O telefone_hmac não serve para a AVX achar a pessoa (é com a chave da Maria): ela acha pelo ref_externa.
-- Q-133, resposta do Jean (05/12, 16h): o protótipo do painel de TV NÃO foi aprovado: "muito simples, feinho". O que ele
-  quer, para um protótipo novo em HTML (pesquisa → protótipo → aprovação, ADR 0004):
-  1. mais tridimensional: não seis quadrados num retângulo; uma cena 3D que gira sozinha na TV e se mexe o tempo todo;
-  2. o fluxo de informação entre os agentes em tempo real, visível: de onde vem, para onde vai, a cadeia inteira (sem
-     o conteúdo, só o movimento);
-  3. o que cada agente está fazendo agora (o tipo de atividade, sem nome de contato nem dado de terceiro, trava 70);
-  4. além dos números, gráficos (barra, linha, área, medidor; nunca pizza) e as metas de cada frente (quem pôs, a
-     meta, onde está), bem esmiuçados;
-  5. referência dele: "parece um Power BI": pesquisar painéis de centro de comando, Power BI, Grafana, painéis 3D de
-     operação (Three.js, partículas de fluxo), com fontes e datas, antes do protótipo.
-  O que continua: só leitura, sem nada para tocar, só totais e tipos (trava 70), dados inventados no protótipo.
-  Pesquisa adiantada pelo orquestrador (05/12), para a sessão aprofundar:
-  - o padrão do mercado para agentes: um mapa dos agentes em que cada chamada de um ao outro vira uma ligação na
-    hora (New Relic, "Agents Service Map", fev/2026); a cadeia de ações como grafo vivo, não lista (Gravitee); o fluxo
-    da esquerda para a direita com os totais no cabeçalho (Redpanda, ago/2026); o grafo que cresce enquanto os
-    agentes trabalham (GitKraken, out/2026);
-  - o 3D: Three.js com nós que pulsam e partículas andando pelas ligações (NeuAIs Observatory); a 3d-force-graph
-    (Three.js + d3-force-3d) para o grafo; partículas proporcionais ao volume (sFlow-RT particle, jt-gelflow);
-  - a TV: número grande, barra e linha (Geckoboard); versão só para a TV, sem excesso (Klipfolio); fonte e
-    tamanho pela distância (digitalsignage.com, Extron); 1920×1080, atualização em menos de 30 s.
+- A saída da RXSync (rxsync-sistema#381, entrou em 05/12): host `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`,
+  `POST /webhook/maria/saida`, credencial Header Auth `x-ml-chave` chamada "Saída para o RXSync (x-ml-chave)"; a chave
+  sai de `SELECT rx_maria_saida_chave_nova();` no Postgres do RXSync (passo do Jean, quando ligar).
+- Os eventos das clínicas (PR 17, rxsync-sistema#382) entraram, desligados.
 
 ## RXSync
 
-- Contratos da Maria (marialuisa-sistema, relatório de 05/12, 16h28), para a próxima rodada:
-  A. o webhook `/webhook/maria/saida` (POST, cabeçalho `x-ml-chave`; corpo só com versao, evento_id, tipo
-     "pessoa.saiu", ocorrido_em, ref_externa = CLI-NNN, pessoa.telefone_hmac, dados.motivo "pare" ou "esquecer";
-     respostas 2xx / 401 / 400 / 409; repetido pelo evento_id é ignorado; acha pela ref ou pelo HMAC, tira da fila
-     maria_saida e para de mandar eventos dela, sem apagar o cadastro);
-  B. o PR 17: os eventos das clínicas pela maria_saida, desligados na maria_eventos (onboarding.parado 21/22: etapa,
-     dias_parado; teste.acabando 25: termina_em, plano; whatsapp.caiu/voltou 23; cliente.golive 23: golive_em, plano;
-     cliente.cancelamento 29: motivo_escolhido; cliente.parou rotina nova: dias_sem_uso; cobranca.atrasada 31: dias,
-     link_pagamento oficial), pessoa = o dono, nunca a assistente nem paciente; a Política v30 e os Termos v12 pedem o
-     ok do Jean.
-
-- SEO (Search Console, 05/12): quase todo clique é da busca "rxsync" (gente que ouviu falar, provavelmente pelo
-  ChatGPT); as buscas genéricas já aparecem na posição ~10 sem clique: "lembrete de consulta", "mensagem de
-  confirmação de consulta", "agenda de pacientes", "painel de consultas", "cfm whatsapp", "rxsync preço". Pedir:
-  pesquisa e guias/textos para essas buscas (um PR por guia); descobrir por que 8 páginas estão fora do índice; o
-  Search Console dizia "No referring sitemaps detected" (o Jean enviou o sitemap.xml e pediu a indexação dos 6 guias
-  novos e de /guias/ em 05/12); conferir robots.txt, canonical e o sitemap com os guias.
-
+- Respostas do Jean (05/12, 22h17), "ok em tudo": os Termos v11 e a Política v29 aprovados (merge feito); SEO: manter
+  fora do índice as páginas de uso, criar o endereço fixo /termos/ e uma página de preços (os preços já são públicos);
+  guias: lembrete e confirmação em dois guias; PUBLICAR os guias 13 a 16 (conferir antes que os links do Planalto
+  abrem); CP-2: as Q-CP2-1 a 8 com as sugestões; o IP por 90 dias na Política entra no CP-3. Depois: o CP-4 antes do
+  CP-3 ir ao ar.
 - Repositórios públicos (decisão do Jean: ficam públicos): tirar dos arquivos ATUAIS (não do histórico) o nome de
   clientes e ex-clientes: "Dr. André"/"Dr. André Pontes" (cerca de 100 citações: docs/decisoes.md, docs/planos/,
   docs/projeto-1-gestao-inteligente.md, docs/api.md, o CLAUDE.md e os SQL já aplicados, que não se editam: nesses,
@@ -86,7 +56,6 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   no onboarding.html até o CP-5; pedir que o CP-5 diga com nome o que acontece com quem está no meio (continua de onde
   parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
   clínicas primeiro.
-
 - URGENTE, conferir primeiro: num print da Dra. Regina (05/12), a Rúbia mandou HOJE, sem o paciente escrever, "Você
   ainda gostaria de agendar a consulta? Posso verificar as opções para atendimento presencial ou por telemedicina."
   numa conversa parada desde ontem (a do arquivo que ela não abriu). Isso é a retomada que saiu (DEC-272) ou um
