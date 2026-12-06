@@ -52,4 +52,4 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Toada
 
-- (enviado em 05/12, 21h45: o site; SEM assinatura nem preço: acesso só por convite, a pessoa pede e o Jean aceita no painel, de graça; o ADR 0017; as Q-205 e Q-206)
+- Enviado 06/12, 10h: o resumo do e-mail com chave secreta, a Política (pedido de acesso e tempo de uso), a Q-210 (sem domínio por enquanto), os PRs 15 e 16. Esperando o Jean: o protótipo do site e as Q-207 a Q-214 (exceto a 210).
