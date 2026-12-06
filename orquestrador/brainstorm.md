@@ -37,6 +37,7 @@ Atualizado em 06/12/2026.
 - **Cada área tem o seu site,** criado separadamente a partir de um modelo, no padrão de SEO e GEO da RXSync, com
   domínio, Termos e Política próprios.
 - **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
+- **Meta:** com o motor pronto, uma área nova sai em um dia (o site do modelo, a configuração da marca e as ligações).
 - **Primeiro passo:** um Claude Code novo faz só a análise de viabilidade e tamanho (o prompt foi dado em 06/12).
 - **Pede um ADR novo,** porque muda a independência entre projetos (ADR 0011).
 
@@ -69,7 +70,7 @@ Atualizado em 06/12/2026.
   SQL, no `saas-standards` (`templates/`), e um SaaS novo copia em vez de escrever do zero. Mesmo método, mesma
   recuperação de acesso, mesmo "lembrar este aparelho", mesmo jeito de definir quem é o dono (nada de e-mail
   escondido num segredo do GitHub). Vira um ADR, com pesquisa antes (e-mail com código, senha com segundo fator ou
-  passkey). Cada empresa adota os kits depois, na segunda etapa. Polido ao máximo.
+  passkey). Cada empresa adota os kits depois, na segunda etapa. Polido ao máximo. Vale também para a AVX: a Central dela (o painel técnico) e o painel do morador (o App AVX) trocam a entrada de hoje pelos kits.
 
 ## 6. A hierarquia das IAs (06/12)
 
