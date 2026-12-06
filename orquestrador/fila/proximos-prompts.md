@@ -30,7 +30,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- Enviado 06/12, 10h40: o #156 entrou; a tarefa agendada "Maria: rodada diária" criada (trig_0186K8w1eiszyyRWAM8XtShL, 10h41, só com o texto novo do prompt.md); consertar o docs/rodada/prompt.md (a versão antiga repetida depois do "--- fim ---"); o aviso da ia_reserva sai do WhatsApp do Jean (só e-mail e registro técnico, decisão de 05/12); o fechamento do plano.
+- Enviado 06/12, 11h05: #157 e #158 entraram; Q-140 e Q-131 = as sugestões (DEC e o PR só de testes). Depois: a primeira cerca e o "bora trabalhar", com o passo a passo do orquestrador, depois da chave do Claude (07/12, 16h30); a Q-132 na segunda às 16h.
 
 ## RXSync
 
