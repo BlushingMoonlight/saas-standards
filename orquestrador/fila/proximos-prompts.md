@@ -115,29 +115,6 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 - O mesmo webhook `/webhook/maria/saida` do contrato A (ref_externa = o id do contato da AVX), junto com o resto
   guardado acima.
 
-## Toada (pausado por escolha do Jean em 05/12; prioridade agora é Maria e RXSync)
+## Toada
 
-- O SITE DO TOADA (pedido do Jean, 05/12, 21h22): um site público de apresentação no repositório `toada` (GitHub
-  Pages), no MESMO padrão dos sites do RXSync e da AVX: SEO e GEO (robots.txt com os robôs de IA nomeados e liberados,
-  FAQPage e Organization/SoftwareApplication em JSON-LD, sitemap com lastmod, guias práticos em páginas próprias no
-  formato do rxsync, um PR por guia), página que explica direito o que o Toada é, para quem, como funciona e por quê,
-  tudo pesquisado (fontes e datas; ADR 0004), com as exceções e os limites ditos (dado de saúde, 14 a 17 anos, a Dani
-  não é nutricionista nem profissional de educação física e não promete resultado: docs/pesquisa/regulacao.md e
-  linguagem do CONFEF/CFN). Por enquanto só no endereço do GitHub Pages, sem domínio. O app (fechado até o PR 20)
-  continua fora do índice; o site e o app convivem no mesmo repositório sem se misturar. Fluxo primeiro (a árvore e
-  os toques do site), depois o protótipo em HTML para o Jean aprovar, depois o código.
-  O design do site segue o método do Toada inteiro (o CLAUDE.md, a Fase 2, DEC-039): o fluxo manda; os tokens de
-  `assets/design/tokens.css` como única fonte de cor, fonte, espaço e tempo; o `verificar_design.mjs`; uma ação
-  principal por tela; capturas em 390 e 820 px, claro e escuro, com os estados; pesquisa de design de sites de apps de
-  treino e saúde (os melhores do mercado, com fontes) antes do protótipo; o layout pensado para o que o Toada é.
-  O site leva à conta no mesmo padrão que já existe (a entrada pelo e-mail e o código, o cadastro do Começo); a
-  assinatura pelo Asaas (o plano já previsto na Fase 3); e o painel do administrador (o do Jean, PRs 12 a 16).
-  DECISÃO do Jean (05/12): UM PLANO SÓ, que libera tudo de uma vez (sem níveis nem recursos por plano); registrar como
-  DEC e conferir se algum documento previa mais de um plano.
-
-- Entraram o #115, o toada#37, o toada#33 a #36 (o toada#36 entrou antes da pilha do sistema por engano do
-  orquestrador: o app segue fechado, sem efeito). A pilha do sistema (#118 a #126 e o topo #128) espera: o Merge do
-  #128 parou porque o orçamento de Actions acabou (as conferências não rodaram). Quando voltar: Merge do #128.
-- O conector do n8n do Toada não aparece na sessão: ver se precisa religar.
-- Q-196 e Q-197 com o Jean (lista dele). O PR 11a só depois delas.
-- O próximo: o administrador (PRs 12 a 16), empilhado em cima do #128.
+- (enviado em 05/12, 21h40: o site, o plano único, o ADR 0017, as Q-205 e Q-206 com as sugestões)
