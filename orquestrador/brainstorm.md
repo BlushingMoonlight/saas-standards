@@ -71,7 +71,35 @@ Atualizado em 06/12/2026.
   escondido num segredo do GitHub). Vira um ADR, com pesquisa antes (e-mail com código, senha com segundo fator ou
   passkey). Cada empresa adota os kits depois, na segunda etapa. Polido ao máximo.
 
-## 6. Princípios que valem para tudo
+## 6. A hierarquia das IAs (06/12)
+
+- **O Jean** decide os limites de tudo.
+- **Duas IAs:** a **Maria Luísa** (prospecção e gestão, para todas as empresas) e o **motor de atendimento** (a IA que
+  conversa com os clientes de cada marca do motor white label: a RXSync, o salão, a estética automotiva...).
+- **A Maria não manda no motor:** trabalha para ele pela API, só no que o Jean liga (touch points) e na lista fechada de
+  comandos. Se a IA da Maria errar, o atendimento das marcas continua de pé.
+- **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro (a saúde
+  talvez num banco à parte, pela LGPD; a análise decide). Uma Central para todas as marcas dele.
+- A AVX, o Toada e o Ofício ficam fora do motor, cada um com a sua Central.
+
+## 7. Padronizações para a segunda etapa (sugestões do orquestrador, 06/12)
+
+Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
+1. **Credencial sempre com id** em todo workflow e uma lista `scripts/credenciais.json` em todo repositório, com a
+   regra de cada credencial só no serviço dela (a lição do incidente do Toada de 06/12).
+2. **Conferidores que comparam conteúdo, não texto** (a lição da cópia diária da Maria de 06/12), num módulo comum.
+3. **Termos e Política com versão automática:** sem chave de ligar na Central, o e-mail de 30 dias sai sozinho e o
+   envio fica registrado (o que a RXSync está fazendo agora vira o padrão de todas).
+4. **Alarmes iguais:** falha de sistema só por e-mail e na Central; WhatsApp só o que vem de pessoa; mesma tela de
+   Falhas e o mesmo jeito de marcar como resolvida.
+5. **E-mails com o mesmo molde** (cabeçalho, rodapé, tom), cada empresa com a sua marca.
+6. **Telas comuns da Central iguais:** entrar, Falhas, Pedidos, Ajustes, Aparelhos, Registro.
+7. **O modelo de site** (SEO, GEO, os 13 guias, FAQPage, robots.txt, sitemap) num template para copiar.
+8. **O registro do aceite e a exclusão de conta (LGPD)** no mesmo desenho em todas.
+9. **O painel de custo de IA** igual em todas as Centrais (o Toada já tem um).
+10. **A conferência de que o n8n está no ar** e a cópia diária iguais em todos os repositórios.
+
+## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
 - Pesquisa sempre antes, com fontes; nunca inventar do zero.
