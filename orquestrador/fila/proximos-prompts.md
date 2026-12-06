@@ -35,11 +35,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## RXSync
 
-- A conferência do lastmod do sitemap no verificar_site.mjs nunca funciona (o comando do git falha por um espaço mal
-  escapado e o erro passa calado): consertar.
-- O painel está a 57 bytes do limite de 400 KB: o próximo PR que crescer o painel tira algo para um arquivo à parte.
-- As Q-RN-1 a 3 (#387) e as Q-CP4-1 a 5 (#388): o Jean ficou com as sugestões.
-- Depois do CP-4: o CP-3, empilhado.
+- Enviado 06/12, 9h45: o lastmod, o limite do painel, as Q-RN e Q-CP4 como DEC, o CP-3 e as Todas as sessões.
 
 ## AVX
 
