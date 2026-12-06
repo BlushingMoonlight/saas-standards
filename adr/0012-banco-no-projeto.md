@@ -16,7 +16,7 @@ O ADR 0002 fez do Supabase o banco dos SaaS na nuvem, com o Toada como piloto. E
 6. **AVX:** nada muda. A casa usa o Postgres local no Raspberry (DEC-004 da AVX); o servidor da AVX segue esta regra.
 
 ## O RXSync (Fase 4)
-Não há mais migração para o Supabase. A Fase 4 passa a ser: o n8n do RXSync no modelo "n8n with Postgres", e os dados de produção vão do Postgres dedicado para o banco `rxsync` desse Postgres, **com a limpeza** (só o necessário, a começar pela Dra. Regina). O Postgres dedicado e o Adminer saem só depois, com o ok do Jean e o snapshot da Hostinger do dia. A hospedagem continua a mesma (a VPS em São Paulo), então a Política de Privacidade não muda de lugar de hospedagem.
+Não há mais migração para o Supabase. A Fase 4 passa a ser: o n8n do RXSync no modelo "n8n with Postgres", e os dados de produção vão do Postgres dedicado para o banco `rxsync` desse Postgres, **com a limpeza** (só o necessário, a começar pela CLI-904). O Postgres dedicado e o Adminer saem só depois, com o ok do Jean e o snapshot da Hostinger do dia. A hospedagem continua a mesma (a VPS em São Paulo), então a Política de Privacidade não muda de lugar de hospedagem.
 
 ## Consequências
 - + Nenhum limite de plano nem pausa; nenhum custo novo; tudo no mesmo servidor de cada projeto.

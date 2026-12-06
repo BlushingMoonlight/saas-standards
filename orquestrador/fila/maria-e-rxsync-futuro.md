@@ -283,7 +283,7 @@ São os mesmos eventos pela mesma API: cada um é só um tipo de evento a mais e
    a Maria ajuda a terminar.
 2. **RXSync, o teste grátis acabando.** Hoje o 25 avisa 2 dias antes: a Maria conversa para converter.
 3. **RXSync, o WhatsApp da clínica que caiu** (o 23, a vigia): a Maria fala com a clínica e explica como reconectar
-   com 1 toque. É o caso da Dra. Regina.
+   com 1 toque. É o caso da CLI-904.
 4. **RXSync, o check-in depois do go-live** (dia 3 e dia 30): "tá tudo certo?" e, depois, pedir indicação.
 5. **RXSync, o pedido de cancelar ou a clínica que parou de usar:** uma conversa de retenção, sem desconto (o desconto
    continua com o Jean).

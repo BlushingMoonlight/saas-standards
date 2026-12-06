@@ -21,7 +21,7 @@ Confirme o **nome do projeto** (nunca o do RXSync) antes de remover.
 
 ## Casos concluídos
 - **Central (projeto pessoal/Pepper), 30/11/2026:** backup pessoal no Google Drive; projeto removido no Dokploy; token "Central n8n" apagado; repos `central`, `central-sistema` e `central-backup` apagados direto (sem os 30 dias, decisão do Jean), o que derrubou junto o Pages do `central`; **sem resíduos fora do Dokploy** (não tinha número na Evolution, caixa no Chatwoot nem domínio próprio, confirmado pelo Jean).
-- **Projeto do Dr. André (RXSync), 30/11/2026:** Issue #267 / DEC-221 do `rxsync-sistema`; repo `rxsync-enterprise-evoluir` apagado direto.
+- **Projeto de um ex-cliente (RXSync), 30/11/2026:** Issue #267 / DEC-221 do `rxsync-sistema`; repo `rxsync-enterprise-evoluir` apagado direto.
 
 ## NÃO confundir: "Central RXSync" FICA
 A "Central RXSync" (`rxsync.com.br/central/`, workflows 04/05/06, tabelas `central_*`, Action `central.yml`) é o painel admin **dentro** do RXSync e **fica**.

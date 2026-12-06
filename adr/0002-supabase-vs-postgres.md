@@ -15,11 +15,11 @@
 - **Toada é o piloto** (servidor novo, começa direto no Supabase).
 
 ## O que "zerar" quer dizer
-**Zerar = o banco novo (Supabase) nasce só com o necessário** (ex.: a Dra. Regina), **sem arrastar o lixo do banco antigo**. Começar organizado e revisado. **Não é apagar o banco antigo** — é não migrar o desnecessário.
+**Zerar = o banco novo (Supabase) nasce só com o necessário** (ex.: a CLI-904), **sem arrastar o lixo do banco antigo**. Começar organizado e revisado. **Não é apagar o banco antigo** — é não migrar o desnecessário.
 
-## Projeto do Dr. André: removido (NÃO o plano Enterprise)
+## Projeto de um ex-cliente: removido (NÃO o plano Enterprise)
 **Executado em 30/11/2026** (DEC-221 do RXSync, Issue #267, PRs rxsync#140 e rxsync-sistema#286 a #288): saiu a demonstração do site, o workflow 42 e as 5 tabelas e 8 funções `demo_*` (`sql/107`), sem exportar os dados; o repo `rxsync-enterprise-evoluir` foi apagado.
-- **O plano Enterprise e a API FICAM** (workflows 26-28, `api_chaves`, `rx_plano_enterprise`, Central › API). **"Enterprise" ≠ "Dr. André".**
+- **O plano Enterprise e a API FICAM** (workflows 26-28, `api_chaves`, `rx_plano_enterprise`, Central › API). **"Enterprise" ≠ "um ex-cliente".**
 - O histórico (SQL aplicado, DECs, auditorias) não se edita: some o funcional, o registro fica.
 
 ## Atenção — migração não é só trocar o banco
