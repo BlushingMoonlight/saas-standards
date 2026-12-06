@@ -60,13 +60,15 @@ Atualizado em 06/12/2026.
 - **Definido (06/12):** a Central única é a do motor white label. A RXSync (que continua sendo a RXSync), o salão, a
   estética automotiva e as próximas áreas dividem a mesma Central, porque são o mesmo motor. As outras empresas (AVX,
   Toada, Ofício, Maria) têm cada uma a sua Central, no mesmo padrão.
-- **O login virou salada (problema apontado pelo Jean em 06/12):** cada Central entra de um jeito (o Toada pelo
-  e-mail que está num segredo do GitHub, a RXSync de outro, a AVX de outro). Direção: **uma entrada padrão para todas
-  as Centrais** do dono, igual em tudo: as mesmas telas, o mesmo método, a mesma forma de definir quem é o dono, a
-  mesma recuperação de acesso e o mesmo "lembrar este aparelho". Vira um padrão transversal (ADR no saas-standards),
-  com pesquisa antes (o método mais seguro e simples para um dono só no iPad: e-mail com código, senha com segundo
-  fator ou chave de acesso, a passkey). **Em aberto:** quando fazer (na primeira etapa, no fechamento de cada
-  empresa, ou na segunda).
+- **Vocabulário fixo:** **Central** é a do dono e dos administradores; **painel** é o do cliente ou usuário (a clínica
+  no RXSync, o usuário no Toada, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
+- **A entrada padrão (decidido pelo Jean em 06/12, primeira etapa):** as telas e o método de entrar são exatamente
+  iguais em todas as Centrais e em todos os painéis, com dois kits prontos para copiar: o **kit da Central** (dono e
+  administradores) e o **kit do painel** (clientes e usuários). Cada kit tem as telas em HTML, o workflow do n8n e o
+  SQL, no `saas-standards` (`templates/`), e um SaaS novo copia em vez de escrever do zero. Mesmo método, mesma
+  recuperação de acesso, mesmo "lembrar este aparelho", mesmo jeito de definir quem é o dono (nada de e-mail
+  escondido num segredo do GitHub). Vira um ADR, com pesquisa antes (e-mail com código, senha com segundo fator ou
+  passkey). Cada empresa adota os kits no próprio fechamento. Polido ao máximo.
 
 ## 6. Princípios que valem para tudo
 
