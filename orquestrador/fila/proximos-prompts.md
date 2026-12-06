@@ -117,4 +117,4 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Toada
 
-- (enviado em 05/12, 21h40: o site, o plano único, o ADR 0017, as Q-205 e Q-206 com as sugestões)
+- (enviado em 05/12, 21h45: o site; SEM assinatura nem preço: acesso só por convite, a pessoa pede e o Jean aceita no painel, de graça; o ADR 0017; as Q-205 e Q-206)
