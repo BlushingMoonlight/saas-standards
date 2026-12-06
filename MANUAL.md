@@ -14,7 +14,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | AVX | `avxautomacao`, `avxautomacao-sistema` | o site no ar; o sistema (privado, criado em 01/12/2026) começa pelo fluxograma na Fase 3 |
 | Maria Luísa (agente secretária, uso pessoal) | `marialuisa-sistema` | criado em 01/12/2026; a parte do papel (Fase 5 adiantada) |
 
-Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto do Dr. André, DEC-221 do RXSync).
+Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto de um ex-cliente, DEC-221 do RXSync).
 
 ## Quem decide o quê
 - **Transversal** (vários SaaS/plataforma): vira ADR em `adr/`. ADR vence DEC (ADR 0001).
@@ -28,7 +28,7 @@ Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `centr
 **Fluxograma → pesquisa de design → protótipo em HTML → código** (`standards/fluxograma.md`). Tudo por PR; o Merge é do orquestrador, depois do revisor e com a CI verde (PR que apaga dado em produção espera o ok do Jean) (`standards/workflow.md`, ADR 0008). Integração por MCP, leitura em produção; o Dokploy fica sem MCP e a infra é feita pelo Jean no painel, com passo a passo do orquestrador (`standards/mcp-first.md`, ADR 0005). Docs em markdown padronizado (`standards/markdown.md`).
 
 ## Produtos
-- **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **Dra. Regina**. O projeto do Dr. André saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
+- **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **a CLI-904**. O projeto de um ex-cliente saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
 - **Toada** — app de academia com IA personal trainer ("Dani"). Servidor na Fase 3.
 - **AVX Automação** — automação residencial, **local-first** (Raspberry por cliente). Produto na Fase 3.
 

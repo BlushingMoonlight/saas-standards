@@ -47,16 +47,16 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   abrem); CP-2: as Q-CP2-1 a 8 com as sugestões; o IP por 90 dias na Política entra no CP-3. Depois: o CP-4 antes do
   CP-3 ir ao ar.
 - Repositórios públicos (decisão do Jean: ficam públicos): tirar dos arquivos ATUAIS (não do histórico) o nome de
-  clientes e ex-clientes: "Dr. André"/"Dr. André Pontes" (cerca de 100 citações: docs/decisoes.md, docs/planos/,
+  clientes e ex-clientes: "um ex-cliente"/"um ex-cliente" (cerca de 100 citações: docs/decisoes.md, docs/planos/,
   docs/projeto-1-gestao-inteligente.md, docs/api.md, o CLAUDE.md e os SQL já aplicados, que não se editam: nesses,
-  nada) e a "Tudech", trocando por "um cliente antigo" ou o código (CLI-NNN); a Dra. Regina pelo código CLI-904; e o
+  nada) e a "um cliente antigo (CLI-903)", trocando por "um cliente antigo" ou o código (CLI-NNN); a CLI-904 pelo código CLI-904; e o
   e-mail pessoal do Gmail do sql/005 (aplicado: não se edita; só registrar). Um PR só de documentos, com a lista do
   que trocou; sem reescrever histórico.
 - Cadastro progressivo: quem já começou o cadastro antigo (o Jean citou 2 clínicas reais) segue no conectar.html e
   no onboarding.html até o CP-5; pedir que o CP-5 diga com nome o que acontece com quem está no meio (continua de onde
   parou, sem pedir de novo o que já deu, sem perder nada), com um teste para isso, e que a retomada (CP-6) trate essas
   clínicas primeiro.
-- URGENTE, conferir primeiro: num print da Dra. Regina (05/12), a Rúbia mandou HOJE, sem o paciente escrever, "Você
+- URGENTE, conferir primeiro: num print da CLI-904 (05/12), a Rúbia mandou HOJE, sem o paciente escrever, "Você
   ainda gostaria de agendar a consulta? Posso verificar as opções para atendimento presencial ou por telemedicina."
   numa conversa parada desde ontem (a do arquivo que ela não abriu). Isso é a retomada que saiu (DEC-272) ou um
   lembrete/fila (workflow 11 ou 14). Descobrir pela hora se foi antes ou depois do #373 (15h43) e, se foi depois,
