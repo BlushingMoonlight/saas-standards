@@ -30,7 +30,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- Enviado 06/12, 10h10: o #155 entrou; ir com o PR 21 (a rodada diária) como a sessão desenhou. Esperando: o Jean liga o painel e as duas saídas; o resultado vai no próximo prompt.
+- Enviado 06/12, 10h40: o #156 entrou; a tarefa agendada "Maria: rodada diária" criada (trig_0186K8w1eiszyyRWAM8XtShL, 10h41, só com o texto novo do prompt.md); consertar o docs/rodada/prompt.md (a versão antiga repetida depois do "--- fim ---"); o aviso da ia_reserva sai do WhatsApp do Jean (só e-mail e registro técnico, decisão de 05/12); o fechamento do plano.
 
 ## RXSync
 
