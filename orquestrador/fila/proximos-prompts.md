@@ -34,9 +34,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## RXSync
 
-- Enviado 06/12, 9h45: o lastmod, o limite do painel, as Q-RN e Q-CP4 como DEC, o CP-3 e as Todas as sessões.
-
-- Faxina final (pedido do Jean, 06/12): quando a Maria assumir o chat do site (o passo 16 do plano da Maria), o último PR tira tudo do chat antigo do Chatwoot no site, sem rastro: o código no assets/consentimento.js, no index.html e no teste.html, as entradas da CSP (csp.mjs, conectar_csp.mjs), o texto da Política (versão nova), os testes e o verificar_site.mjs; e o passo do Jean de apagar a caixa "site" no Chatwoot. O Chatwoot das clínicas (o atendimento da Rúbia) FICA. No fechamento: um pente fino de código morto, config e documento velho em todos os repositórios.
+- Enviado 06/12, 12h50: #389, #390, #194 e #195 entraram; Q-CP3-10 = Termos v12 em cima do #196, entram juntos, aviso de 30 dias às clínicas com conta; depois as linhas do plano da Maria do lado do RXSync, a faxina do chat antigo do Chatwoot no site (o Chatwoot das clínicas fica) e o fechamento. O Jean lê os Termos v12.
 
 ## AVX
 
