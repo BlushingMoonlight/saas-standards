@@ -4,7 +4,6 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Todas as sessões
 
-- A entrada padrão (Jean, 06/12): no próximo prompt de cada sessão (RXSync, Toada, AVX, Maria), pedir o inventário curto do login de hoje: como se entra na Central (ou administrador) e no painel, as telas, o método, a recuperação, o "lembrar aparelho", como o sistema sabe quem é o dono e os arquivos (SQL, workflows, páginas). Só a lista, sem mudar nada. Com os quatro, o orquestrador escreve o ADR e os dois kits (Central e painel) no saas-standards; depois cada sessão adota no fechamento.
 
 - O ADR 0017 (tokens sem desperdício, 05/12): uma linha no próximo prompt de cada sessão.
 
