@@ -9,7 +9,8 @@ Atualizado em 06/12/2026.
 ## 1. A ordem do trabalho
 
 - **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa, o Toada e a AVX, bem feitos, no padrão.
-- **Segunda etapa (depois):** o motor white label e o Ofício (seções 3 e 4). Revisão marcada para 14/12/2026, 10h10,
+- **Regra do Jean (06/12):** o que é brainstorm (mudança pesada, empresa nova, padrão novo que mexe nos projetos em andamento) fica para a segunda etapa; agora só o que fecha a primeira.
+- **Segunda etapa (depois):** o motor white label, o Ofício e a entrada padrão (seções 3, 4 e 5). Revisão marcada para 14/12/2026, 10h10,
   e só começa se a primeira etapa tiver fechado. Também no `BACKLOG.md`, seção "Segunda etapa".
 
 ## 2. O ecossistema (a holding)
@@ -62,13 +63,13 @@ Atualizado em 06/12/2026.
   Toada, Ofício, Maria) têm cada uma a sua Central, no mesmo padrão.
 - **Vocabulário fixo:** **Central** é a do dono e dos administradores; **painel** é o do cliente ou usuário (a clínica
   no RXSync, o usuário no Toada, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
-- **A entrada padrão (decidido pelo Jean em 06/12, primeira etapa):** as telas e o método de entrar são exatamente
+- **A entrada padrão (decidido pelo Jean em 06/12; feito na segunda etapa, a partir de 14/12):** as telas e o método de entrar são exatamente
   iguais em todas as Centrais e em todos os painéis, com dois kits prontos para copiar: o **kit da Central** (dono e
   administradores) e o **kit do painel** (clientes e usuários). Cada kit tem as telas em HTML, o workflow do n8n e o
   SQL, no `saas-standards` (`templates/`), e um SaaS novo copia em vez de escrever do zero. Mesmo método, mesma
   recuperação de acesso, mesmo "lembrar este aparelho", mesmo jeito de definir quem é o dono (nada de e-mail
   escondido num segredo do GitHub). Vira um ADR, com pesquisa antes (e-mail com código, senha com segundo fator ou
-  passkey). Cada empresa adota os kits no próprio fechamento. Polido ao máximo.
+  passkey). Cada empresa adota os kits depois, na segunda etapa. Polido ao máximo.
 
 ## 6. Princípios que valem para tudo
 
