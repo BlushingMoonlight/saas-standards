@@ -36,6 +36,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 - Enviado 06/12, 9h45: o lastmod, o limite do painel, as Q-RN e Q-CP4 como DEC, o CP-3 e as Todas as sessões.
 
+- Faxina final (pedido do Jean, 06/12): quando a Maria assumir o chat do site (o passo 16 do plano da Maria), o último PR tira tudo do chat antigo do Chatwoot no site, sem rastro: o código no assets/consentimento.js, no index.html e no teste.html, as entradas da CSP (csp.mjs, conectar_csp.mjs), o texto da Política (versão nova), os testes e o verificar_site.mjs; e o passo do Jean de apagar a caixa "site" no Chatwoot. O Chatwoot das clínicas (o atendimento da Rúbia) FICA. No fechamento: um pente fino de código morto, config e documento velho em todos os repositórios.
+
 ## AVX
 
 - Enviado 06/12, 10h40: o GEO e o portão entraram (#84 a #86, site #39 a #52); o ADR 0013 item 4 mudou (saas-standards#42); as Todas as sessões; o próximo da ordem. O Headscale espera o Jean querer montar.
