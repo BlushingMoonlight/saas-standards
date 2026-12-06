@@ -30,14 +30,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Maria
 
-- A saída da AVX (avxautomacao-sistema#83, entrou em 05/12): host `avx-n8nwithpostgres-dbf537-187-127-49-110.sslip.io`,
-  `POST /webhook/maria/saida`, credencial Header Auth `x-ml-chave` (pelo nome e pelo id); a linha da AVX em
-  scripts/saida_destinos.json, o 94 gravado e o SQL que marca avx.saida como construído; o portão espera mais de 15 s.
-  O telefone_hmac não serve para a AVX achar a pessoa (é com a chave da Maria): ela acha pelo ref_externa.
-- A saída da RXSync (rxsync-sistema#381, entrou em 05/12): host `rxsync-n8nwithpostgres-a30144-187-127-49-110.sslip.io`,
-  `POST /webhook/maria/saida`, credencial Header Auth `x-ml-chave` chamada "Saída para o RXSync (x-ml-chave)"; a chave
-  sai de `SELECT rx_maria_saida_chave_nova();` no Postgres do RXSync (passo do Jean, quando ligar).
-- Os eventos das clínicas (PR 17, rxsync-sistema#382) entraram, desligados.
+- Enviado 06/12, 9h30: as 3 credenciais criadas (ids no prompt), o PR "as credenciais", as Todas as sessões. Depois do
+  Merge: o Jean manda "liga geral.painel", "liga avx.saida" e "liga rxsync.saida". Pendente: a rodada diária (PR 21).
 
 ## RXSync
 
