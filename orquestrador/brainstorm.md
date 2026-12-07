@@ -188,6 +188,11 @@ source, com tudo o que isso pede de segurança e de documentação.
   referências primeiro (ADR 0004), protótipo em HTML para o Jean aprovar no iPad, e só então o código; o visual Âncora
   e as regras do site valem (tokens, sem sombra de cartão, leve no celular, texto alternativo, sem foto de pessoa real
   sem licença, "Imagem ilustrativa" quando for banco de imagens).
+- **RXSync, mostrar o painel da clínica como software:** a página de venda mostrar o painel de verdade (as telas de
+  Hoje, Agenda, Pacientes, o "Precisa de você"), como os softwares de mercado fazem: capturas reais com dados
+  inventados, um tour curto ou uma demonstração interativa sem servidor, para a clínica ver o que vai usar no dia a
+  dia, e não só a conversa no WhatsApp. Junto com o item das imagens: pesquisa de referências de páginas de SaaS
+  (como mostram o produto), protótipo em HTML e só então o código.
 - **Maria, a agenda de papel pela foto:** a Maria receber a foto da agenda de papel de uma clínica e montar sozinha a
   planilha da importação (o caso da PneumoSono, 07/12).
 
