@@ -180,6 +180,17 @@ source, com tudo o que isso pede de segurança e de documentação.
   regra do GitHub, o Dependabot, a revisão das Actions para PR de fork (a rodada diária já trata), a varredura do
   histórico inteiro e a regra de que nenhum documento diz algo interno que não possa ser lido por qualquer pessoa.
 
+## 7.3 Upgrades futuros (anotados em 07/12)
+
+- **RXSync, imagens na página inicial do site:** pôr imagens com bom gosto, dentro da estrutura e participando do
+  layout (não enfeite solto), em lugares estratégicos; cada imagem com um porquê escrito (o que ela prova ou explica
+  naquele ponto da página de venda: promessa, prova, como funciona, preço, perguntas, chamada final). Pesquisa de
+  referências primeiro (ADR 0004), protótipo em HTML para o Jean aprovar no iPad, e só então o código; o visual Âncora
+  e as regras do site valem (tokens, sem sombra de cartão, leve no celular, texto alternativo, sem foto de pessoa real
+  sem licença, "Imagem ilustrativa" quando for banco de imagens).
+- **Maria, a agenda de papel pela foto:** a Maria receber a foto da agenda de papel de uma clínica e montar sozinha a
+  planilha da importação (o caso da PneumoSono, 07/12).
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
