@@ -193,6 +193,20 @@ source, com tudo o que isso pede de segurança e de documentação.
   inventados, um tour curto ou uma demonstração interativa sem servidor, para a clínica ver o que vai usar no dia a
   dia, e não só a conversa no WhatsApp. Junto com o item das imagens: pesquisa de referências de páginas de SaaS
   (como mostram o produto), protótipo em HTML e só então o código.
+- **Maria, os avisos ao Jean como uma pessoa contando (08/12):** o Jean não tem o banco de dados na cabeça, então
+  todo aviso traz o contexto: quem é a pessoa, de onde ele a conhece ou o que já aconteceu (a última conversa numa
+  frase), só então a novidade, o que ela vai fazer e o que ele precisa decidir; sem fórmula de sistema ("como a pessoa
+  escreveu", "(ficha)", "do jeito da marca"). Caso que confundiu o Jean: o aviso de 08/12 às 13h40 sobre a Larissa, da
+  Dermatovet, que refez o cadastro com outro número (o certo: "A Larissa, da Dermatovet, aquela da semana passada,
+  voltou no site agora e começou o cadastro, desta vez com outro número... Não vou mandar nada, deixo ela terminar.").
+- **Maria, a mesma pessoa com outro número (08/12):** a trava do #174 compara só pelo número; procurar também pelo
+  e-mail e pelo nome com a empresa, juntar o número novo ao contato existente, não abrir conversa nova e responder com o
+  histórico de antes.
+- **Maria, não incomodar (08/12, regra do Jean):** cadastro no site sem mensagem na hora, só uma 24 horas depois se
+  não terminou, e nada mais sem resposta; quem já é lead, terminou ou conversou nas últimas 2 semanas não recebe
+  abordagem nova; missão encerrada só responde. Na prospecção: nada mais onde só um robô respondeu; depois de "não é
+  comigo" ou "sem interesse", no máximo um pedido de encaminhamento; sem resposta, uma retomada só. O prompt pronto está
+  na conversa do orquestrador de 08/12, 14h.
 - **Maria, a agenda de papel pela foto:** a Maria receber a foto da agenda de papel de uma clínica e montar sozinha a
   planilha da importação (o caso da PneumoSono, 07/12).
 
