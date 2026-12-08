@@ -209,6 +209,18 @@ source, com tudo o que isso pede de segurança e de documentação.
   na conversa do orquestrador de 08/12, 14h.
 - **Maria, a agenda de papel pela foto:** a Maria receber a foto da agenda de papel de uma clínica e montar sozinha a
   planilha da importação (o caso da PneumoSono, 07/12).
+- **RXSync e Maria, os leads em sincronia (08/12):** a Central › Leads não fica sabendo quando a Maria fala com o
+  lead. O IGO diagnóstico, a Clínica Morada e o HUB MEDICAL ficaram em "Sem resposta" com o alerta de 24 horas depois
+  do contato dela, e o IGO já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
+  ganhou) muda o lead na Central sozinho ("Em conversa", "Encerrados" com o motivo), e "Já respondi" fica só para o
+  contato que o Jean faz por fora. O resumo da Maria também não conta como "deixou o telefone" quem ela já contatou.
+- **RXSync, o Google Agenda (08/12, pedido da Larissa, Dermatovet):** ligar o Google Agenda da clínica como o
+  Reservio (ler os ocupados e gravar as consultas). Antes, a ponte só de leitura pelo endereço secreto da agenda.
+  Pedir cedo a verificação do Google (a permissão da agenda é sensível; sem ela, a conexão cai a cada 7 dias) e usar a
+  régua do #417 na sincronia.
+- **RXSync, a IA das clínicas no Claude (08/12):** trocar a OpenAI pela API do Claude, com a OpenAI de reserva, como
+  na Maria. Um agente compara antes o Sonnet, o Opus e a OpenAI nas respostas e no consumo (o Sonnet por padrão); entra
+  primeiro na clínica interna; a Política e tudo o que cita a OpenAI no mesmo padrão.
 
 ## 8. Princípios que valem para tudo
 

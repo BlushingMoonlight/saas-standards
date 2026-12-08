@@ -21,6 +21,16 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
   #413 e rxsync#211 (CP-7, depois do #412).
 - **Esperando data:** o Chatwoot fora do site (#394 e rxsync#200) em 21/12; o Asaas em produção (#323) quando sair o
   token de produção (apaga dado: o ok do Jean e o snapshot do dia).
+- **Próximo trabalho, depois da fila e do #417 (decidido em 08/12):** a IA das clínicas passa da OpenAI para a API do
+  Claude (os créditos do Ultra), com a OpenAI de reserva, como na Maria. O Sonnet por padrão; um agente compara o
+  consumo e as respostas do Sonnet, do Opus e da OpenAI antes. Entra primeiro na clínica interna. A Política e tudo o
+  que cita a OpenAI ficam no mesmo padrão. A OpenAI tem uns US$ 2, que dão umas 2 semanas.
+- **Pedido de cliente (08/12, a Larissa, Dermatovet):** ligar o Google Agenda como o Reservio (hoje só existe exportar o
+  arquivo, em Agenda › ⋯ Mais). Fluxo primeiro e pesquisa (a verificação do Google para o acesso à agenda), depois
+  da fila e do #417, junto com a troca para o Claude.
+- **Erro visto em 08/12:** a Central › Leads não sabe que a Maria já falou com o lead (o IGO, a Clínica Morada e o HUB
+  MEDICAL ficaram "Sem resposta" depois do contato dela, e o IGO já tinha dito não). O evento da Maria precisa mudar o lead
+  na Central sozinho; e o resumo da Maria conta esses como "deixou o telefone". Entra no prompt da RXSync e da Maria.
 - **Para o Jean decidir:** a #265 (o padrão dos nomes e as Q-NOM-1 a 3, sugestões: deixar, sim, sim).
 - **Clientes:** a Dra. Regina (o incidente acima); a Nayana (PneumoSono) criou a conta e vai conectar o número da
   clínica; a Larissa (Dermatovet) está terminando o cadastro sozinha (sem mensagem da Maria).
