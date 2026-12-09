@@ -10,7 +10,7 @@ Atualizado em 06/12/2026.
 
 - **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa, o Toada e a AVX, bem feitos, no padrão.
 - **Regra do Jean (06/12):** o que é brainstorm (mudança pesada, empresa nova, padrão novo que mexe nos projetos em andamento) fica para a segunda etapa; agora só o que fecha a primeira.
-- **Segunda etapa (depois):** o motor white label, o Ofício e a entrada padrão (seções 3, 4 e 5). Revisão marcada para 14/12/2026, 10h10,
+- **Segunda etapa (depois):** o motor white label e a entrada padrão (seções 3 e 5). Revisão marcada para 14/12/2026, 10h10,
   e só começa se a primeira etapa tiver fechado. Também no `BACKLOG.md`, seção "Segunda etapa".
 
 ## 2. O ecossistema (a holding)
@@ -22,7 +22,6 @@ Atualizado em 06/12/2026.
   - **RXSync:** atendimento com IA para clínicas (e, no futuro, o motor white label de agendamento e atendimento);
   - **AVX:** automação residencial, no mundo físico;
   - **Toada:** app experimental, só para amigos, de graça e por convite; fica fora da Maria;
-  - **Ofício:** agentes de IA por cargo para escritórios de contabilidade (segunda etapa).
 - **Cada negócio novo** nasce ligado à API da Maria e pode virar frente da empresa de agentes.
 
 ## 3. O motor white label (segunda etapa)
@@ -41,27 +40,18 @@ Atualizado em 06/12/2026.
 - **Primeiro passo:** um Claude Code novo faz só a análise de viabilidade e tamanho (o prompt foi dado em 06/12).
 - **Pede um ADR novo,** porque muda a independência entre projetos (ADR 0011).
 
-## 4. O Ofício (segunda etapa)
-
-- O código existe, em outro repositório, fora do GitHub principal. Só vem para cá se aparecer cliente.
-- A Maria prospecta o Ofício como produto pronto, a partir dos fatos do resumo do Jean de 06/12 (o Jean confere).
-- Antes: o manual do negócio (`negocio_oficio.md`), o teste de legítimo interesse do nicho "escritórios de
-  contabilidade" (DEC-218), a abertura e o **limite escrito da garantia da multa** (em aberto).
-- Demonstração: o Jean roda do outro repositório.
-- O agente de Atendimento é candidato a área do motor white label.
-
 ## 5. Painel e Central (o vocabulário de todas as empresas)
 
 - **O painel é do cliente.** É onde o cliente de cada empresa usa o produto (a clínica, o morador, o usuário do Toada,
   o escritório).
 - **A Central é do dono.** É onde o Jean administra a empresa: clientes, pedidos, falhas, cobrança, ajustes.
 - **Cada empresa tem a sua Central,** no mesmo padrão: a do RXSync (a "Central RXSync", que já existe), a do Toada (o
-  administrador), a da AVX (o painel técnico), a do Ofício e a da Maria (hoje o Projeto, a leitura e o painel de TV).
+  administrador), a da AVX (o painel técnico) e a da Maria (hoje o Projeto, a leitura e o painel de TV).
 - **Tudo o mais padronizado possível:** os mesmos nomes, a mesma organização, as mesmas telas onde a função é a mesma
   (entrar, falhas, pedidos, ajustes, aparelhos), para o Jean nunca se perder entre uma e outra.
 - **Definido (06/12):** a Central única é a do motor white label. A RXSync (que continua sendo a RXSync), o salão, a
   estética automotiva e as próximas áreas dividem a mesma Central, porque são o mesmo motor. As outras empresas (AVX,
-  Toada, Ofício, Maria) têm cada uma a sua Central, no mesmo padrão.
+  Toada, Maria) têm cada uma a sua Central, no mesmo padrão.
 - **Vocabulário fixo:** **Central** é a do dono e dos administradores; **painel** é o do cliente ou usuário (a clínica
   no RXSync, o usuário no Toada, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
 - **A entrada padrão (decidido pelo Jean em 06/12; feito na segunda etapa, a partir de 14/12):** as telas e o método de entrar são exatamente
@@ -104,7 +94,7 @@ Atualizado em 06/12/2026.
   comandos. Se a IA da Maria errar, o atendimento das marcas continua de pé.
 - **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro (a saúde
   talvez num banco à parte, pela LGPD; a análise decide). Uma Central para todas as marcas dele.
-- A AVX, o Toada e o Ofício ficam fora do motor, cada um com a sua Central.
+- A AVX e o Toada ficam fora do motor, cada um com a sua Central.
 
 ### 6.1 As portas entre a Maria e as empresas (06/12)
 
@@ -115,7 +105,7 @@ Atualizado em 06/12/2026.
   comunicação que já existe.
 - **A API de cada empresa para a Maria (uma por empresa, no mesmo padrão):** por onde a Maria age dentro da empresa
   (liberar teste, marcar reunião, corrigir cadastro, responder um cliente pelo Jean). Hoje só existe o começo (o
-  "pare" e o "esquecer"). A RXSync (o motor), a AVX, o Ofício e as próximas têm; o Toada não (é independente).
+  "pare" e o "esquecer"). A RXSync (o motor), a AVX e as próximas têm; o Toada não (é independente).
 - **Segurança:** cada ação nasce desligada e o Jean liga uma por uma (touch point); dinheiro e apagar dado pedem o
   "pode" dele; tudo fica registrado. A Maria age como representante do Jean, nunca acima dele.
 

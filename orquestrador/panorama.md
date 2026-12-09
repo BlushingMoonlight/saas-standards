@@ -113,7 +113,7 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 - 08/12, 14h10: Dokploy e GitHub com o orquestrador (o fuso do Toada, a Central no iPad, o MCP do Dokploy, a
   verificação em dois passos, a proteção da main, a selfie do Asaas; e a credencial da OpenAI do Toada).
 - Todo dia, 10h41: a rodada diária da Maria (tarefa agendada).
-- 14/12, 10h10: a segunda etapa (o motor white label, o Ofício, a entrada padrão e o brainstorm).
+- 14/12, 10h10: a segunda etapa (os upgrades, o motor white label e a entrada padrão).
 - 21/12, 10h10: o Chatwoot fora do site da RXSync.
 - 30/12, 11h30: barbearia.
 - Sem data, depende de evento: a primeira rodada da Maria (quando chegar "O Claude voltou"); o Asaas em produção

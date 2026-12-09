@@ -47,4 +47,4 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Segunda etapa (não é prompt agora)
 
-- O motor white label e o Ofício: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as quatro; revisão em 14/12/2026.
+- O motor white label: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as quatro; revisão em 14/12/2026.
