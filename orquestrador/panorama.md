@@ -131,5 +131,6 @@ O Jean precisa do Toada inteiro com os amigos usando na sexta (base, musculaçã
 | Toada B | 2. Musculação | 230 a 249 | 045 a 052 | 280 a 284 | 40, 41, 44 |
 | Toada C | 3. Corrida, caminhada e bike (a Polar por último) | 250 a 269 | 053 a 060 | 285 a 289 | 42, 43, 45, 47, 48, 49, 63 |
 | Toada D | 4. Evolução | 270 a 289 | 061 a 068 | 290 a 294 | 60, 61, 62, 64, 65, 66 |
+| Toada E | O site de apresentação (3D, conceitual; DEC-151) | 290 a 299 | nenhum | 295 a 299 | nenhum |
 
-As tarefas do Jean para isso estão na #2 e na agenda (a seção 7 da Dani em 09/12, o fuso e as chaves VAPID em 10/12, a Polar, o teste no iPhone e o convite em 11/12).
+As tarefas do Jean para isso estão na #2 e na agenda (a seção 7 da Dani em 09/12, o fuso e as chaves VAPID em 10/12, a Polar, o teste no iPhone e no iPad em 10/12 à noite, o convite em 11/12 de manhã). A entrega é sexta de manhã, no celular de cada amigo, marcada há um mês: não desmarca.
