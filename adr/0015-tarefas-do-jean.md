@@ -31,6 +31,14 @@ cabeça.
 7. O bloco do `saas-standards` (`templates/CLAUDE.md`, v10) ganha a linha "Tarefas do Jean", e todos os repositórios
    recebem o bloco v10.
 
+8. **Conferência (Jean, 09/12/2026, depois de a aprovação do site novo da AVX ficar parada sem aviso):** entra na
+   lista também o que espera o Jean nos planos e nas questões dos projetos (aprovar uma prancheta, responder uma
+   Q-NNN, um ok de texto), não só o que as sessões mandam no "O que o Jean faz à mão". Quando o Jean pergunta o que
+   falta, o orquestrador relê a lista e os planos (`docs/planos/` e as questões abertas de cada projeto) antes de
+   responder. Todo dia de trabalho começa com a lista conferida contra os planos: o que acabou sai, o que mudou de
+   projeto (como o fechamento da AVX) sai ou muda no mesmo dia, e a lista fica só com o que está aberto, em quatro
+   partes: esta semana, depois, antes de liberar ao público e o que se repete.
+
 ```mermaid
 flowchart TD
     S[Sessão do Claude Code termina um trabalho] -->|"O que o Jean faz à mão"| O[Orquestrador]
