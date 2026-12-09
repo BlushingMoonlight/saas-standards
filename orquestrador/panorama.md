@@ -4,6 +4,13 @@ O que é: o retrato de onde está cada projeto, para nenhuma ponta ficar solta e
 orquestrador novo) retomar sem ler conversa antiga. Atualizado pelo orquestrador; a lista de tarefas do Jean é a
 saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 
+## Merges de 08/12, 22h40 a 23h10
+
+- Toada: toada-sistema#159 e toada#57 (o código de barras), publicados; a sessão abre o par dos nutrientes e para
+  (continua na conta Pro).
+- Maria: #181 a #186, na ordem da pilha, publicados.
+- AVX: #106 e #54 (o mordomo) fechados sem Merge, pela decisão de 08/12; o #105 e o #53 (os PDFs) esperam o plano.
+
 ## Amanhã cedo, 09/12 (organizado em 08/12, 21h30)
 
 1. **A assistente que não responde (as duas clínicas, o mesmo sintoma).** A Dra. Regina religou no almoço e a Rúbia
