@@ -59,14 +59,23 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 - **Antes do primeiro usuário:** a restauração do backup testada, o e-mail do domínio do Toada, as questões jurídicas
   do Jean, as revisões profissionais (CRN, CREF, médico e advogado), o teste no iPhone e no iPad.
 
-## AVX — 75%
+## AVX — encerrada, fica só o site (decisão do Jean, 08/12, 21h28)
 
-- **No ar:** a Evolution sem gravar as conversas (#103), o fechamento (#104), os 13 guias, o portão, o painel técnico.
-- **Prontos para o Merge (pares, CI verde):** avxautomacao-sistema#105 e avxautomacao#53 (os 3 PDFs refeitos, pelas
-  respostas do Jean de 07/12), depois avxautomacao-sistema#106 e avxautomacao#54 (a economia de tokens do mordomo e o
-  CLAUDE.md enxuto).
-- **Esperando casa de cliente:** o Headscale, a Evolution da AVX (com as variáveis sem gravar), o DNS, o Asaas PJ, o
-  número do mordomo, a Maria na AVX.
+- **Fica:** o site público (`avxautomacao`), os 13 guias, a Política, os Termos, o Search Console e o Analytics,
+  intactos; a repaginação (o site novo da DEC-161, aprovado e ainda não construído) vira o trabalho que sobra; a Maria
+  atendendo quem chega pelo site.
+- **Sai tudo o resto:** o App AVX, o painel técnico, a Central, o servidor (o portão e o túnel), o mordomo, o banco
+  `avx`, e o projeto da AVX inteiro no Dokploy (o n8n, a Evolution e o Headscale), sem dependência de VPS; a demonstração
+  do App e os protótipos do App e do painel no site; os ADRs 0010 e 0013 ficam sem uso; o #106 e o #54 fechados; as
+  chaves, os segredos e o conector "n8n AVX" apagados; as tarefas da AVX na #2 e na agenda.
+- **A instalação:** quando aparecer cliente, o Jean instala do jeito dele, só o Home Assistant com a Nabu Casa, e um
+  projeto pequeno à parte faz o layout; cada projeto independente, sem nada no servidor.
+- **A ficha do site:** sem o n8n da AVX, vai direto para a Maria (um webhook público no n8n dela, só para a ficha da
+  AVX, com a origem conferida e o limite por hora; exceção ao ADR 0014, que o orquestrador registra), e o pedido do
+  titular fica pelo e-mail de privacidade.
+- **A ordem:** o plano amanhã, depois da fila da RXSync, para o Jean aprovar (apaga dado: o ok dele e o snapshot do
+  dia); primeiro a ficha nova na Maria, depois o site sem o que sai, por último o Dokploy (à mão, com o passo a passo).
+  Os 3 PDFs (#105 e #53) só ficam se não prometerem o App nem o mordomo.
 
 ## Transversal (saas-standards)
 
