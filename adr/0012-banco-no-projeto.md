@@ -1,5 +1,7 @@
 # ADR 0012 — Banco: dentro do projeto de cada um, no Dokploy
 
+> **AVX (09/12/2026, DEC-221 da AVX):** a AVX não tem mais banco; o banco `avx` sai depois de os contatos passarem à Maria. O item 6 (o Postgres local de cada casa) fica sem uso.
+
 - **Status:** aceito
 - **Data:** 2026-12-01
 - **Substitui:** o ADR 0002 (Supabase como padrão)

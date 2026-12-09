@@ -1,5 +1,7 @@
 # ADR 0004 — Design: fluxo → pesquisa → HTML → código
 
+> **AVX (09/12/2026, DEC-221 da AVX):** a AVX tem uma superfície só, o site; o App AVX e o painel técnico saíram.
+
 - **Status:** aceito
 - **Data:** 2026-11-30, reescrito em 2026-12-01 com o Jean
 

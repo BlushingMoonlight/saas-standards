@@ -1,5 +1,7 @@
 # ADR 0014 — A Maria Luísa trabalha para os negócios do Jean
 
+> **Exceção da AVX (09/12/2026, DEC-222 da AVX):** a AVX não tem mais servidor; tudo o que chega pelo site dela (a ficha, o formulário, o contato) vai direto a um endereço próprio no n8n da Maria, com a origem conferida, a armadilha contra robô e o limite por hora, e a Maria é a dona desses contatos. É a única ligação de um site direto com a Maria.
+
 - **Status:** aceito (decisão do Jean, 04/12/2026; o plano é o `docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, marialuisa-sistema#106, DEC-246 a DEC-249)
 - **Data:** 2026-12-04
 

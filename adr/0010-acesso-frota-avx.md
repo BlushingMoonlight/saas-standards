@@ -1,5 +1,7 @@
 # ADR 0010 — AVX: o acesso remoto da AVX às Centrais pelo Headscale
 
+> **Sem uso desde 09/12/2026:** a AVX encerrou o produto e ficou só com o site (DEC-221 da AVX, avxautomacao-sistema#107); não há frota nem Headscale. Fica como registro.
+
 - **Status:** aceito; os itens 3, 4 e 5 e as "atualizações em ondas" do Contexto foram trocados pelo ADR 0013 (03/12/2026)
 - **Data:** 2026-12-01
 

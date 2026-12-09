@@ -1,5 +1,7 @@
 # ADR 0013 — AVX: o servidor no túnel, o portão do App AVX e o painel com HTTPS
 
+> **Sem uso desde 09/12/2026:** a AVX encerrou o produto e ficou só com o site (DEC-221 da AVX, avxautomacao-sistema#107); não há servidor nem túnel. Fica como registro.
+
 - **Status:** aceito
 - **Data:** 2026-12-03
 
