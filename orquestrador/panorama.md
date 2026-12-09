@@ -119,3 +119,17 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 - 30/12, 11h30: barbearia.
 - Sem data, depende de evento: a primeira rodada da Maria (quando chegar "O Claude voltou"); o Asaas em produção
   (quando sair o token).
+
+
+## Toada até sexta, 11/12/2026 (decidido em 09/12)
+
+O Jean precisa do Toada inteiro com os amigos usando na sexta (base, musculação, corrida/caminhada/bike e evolução; a voz fica fora). Quatro sessões do Claude Code em paralelo, cada uma com a sua faixa de números; o orquestrador mescla um PR por vez e elas rebaseiam o seguinte.
+
+| Sessão | Entrega | DEC | sql | Q | Workflows |
+| --- | --- | --- | --- | --- | --- |
+| Toada (A) | 1. Base (PRs 20 a 26) | 208 a 229 | 037 a 044 | 274 a 279 | os da base |
+| Toada B | 2. Musculação | 230 a 249 | 045 a 052 | 280 a 284 | 40, 41, 44 |
+| Toada C | 3. Corrida, caminhada e bike (a Polar por último) | 250 a 269 | 053 a 060 | 285 a 289 | 42, 43, 45, 47, 48, 49, 63 |
+| Toada D | 4. Evolução | 270 a 289 | 061 a 068 | 290 a 294 | 60, 61, 62, 64, 65, 66 |
+
+As tarefas do Jean para isso estão na #2 e na agenda (a seção 7 da Dani em 09/12, o fuso e as chaves VAPID em 10/12, a Polar, o teste no iPhone e o convite em 11/12).
