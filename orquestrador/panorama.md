@@ -4,6 +4,23 @@ O que é: o retrato de onde está cada projeto, para nenhuma ponta ficar solta e
 orquestrador novo) retomar sem ler conversa antiga. Atualizado pelo orquestrador; a lista de tarefas do Jean é a
 saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 
+## Amanhã cedo, 09/12 (organizado em 08/12, 21h30)
+
+1. **A assistente que não responde (as duas clínicas, o mesmo sintoma).** A Dra. Regina religou no almoço e a Rúbia
+   não age; a Larissa (Dermatovet, em teste) fez o teste e a conversa conta no painel, sem resposta. O workflow 10 não
+   tem erro desde 05/12 (ele só guarda as execuções com erro): ele não está sendo chamado ou escolhe não responder
+   (a pausa, as 12 horas depois de a clínica responder, o número, o saldo da OpenAI). Primeiro da lista.
+2. **O Reservio da Dra. Regina:** o #417 (o rebase e o N1 da outra conta), a revisão do orquestrador e o Merge;
+   depois, o critério de religar com ela. Saber quantos pacientes receberam confirmação de consulta que não existia
+   mais (a Elaine e a Amanda, em 07/12) e se ela quer mandar um aviso a eles; a consulta desmarcada no Reservio tem de
+   cancelar a confirmação que ainda vai sair.
+3. **A conversa da Rúbia (a queixa da Dra. Regina de 07/12):** apresentar-se primeiro, responder em sequência, não
+   repetir "A equipe foi avisada" nem responder "Entendi" a um bom-dia; o caso das receitas e do link da Memed passa à
+   clínica com o contexto. Conferir que o #403 cobre tudo, ou acrescentar.
+4. **A Larissa:** a resposta do Google Agenda (a tela era a do Reservio) e o resultado do item 1.
+5. **A Nayana:** as fotos da agenda de papel, quando ela mandar (a planilha da importação), e o e-mail dela.
+6. Depois: a fila da RXSync, os 12 PRs prontos, o Dokploy às 9h40, a Maria de volta ao Claude e o plano da AVX.
+
 ## RXSync — 96%
 
 - **No ar:** o painel, a Central, o cadastro progressivo até o CP-4, o chat do site ligado à Maria, os Termos v12, o
