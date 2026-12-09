@@ -92,6 +92,7 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
   `avx`, e o projeto da AVX inteiro no Dokploy (o n8n, a Evolution e o Headscale), sem dependência de VPS; a demonstração
   do App e os protótipos do App e do painel no site; os ADRs 0010 e 0013 ficam sem uso; o #106 e o #54 fechados; as
   chaves, os segredos e o conector "n8n AVX" apagados; as tarefas da AVX na #2 e na agenda.
+- **Encerramento da AVX (09/12/2026):** os passos 4 a 6 entraram (avxautomacao-sistema#114 a #116, avxautomacao#58); a remessa terminou sem envio (nenhum contato guardado); a Maria publica o conhecimento pelo site, com a chave nova; o Jean fez o passo 5 às 15h02 (o projeto `avx` do Dokploy, o conector "n8n AVX" e o resto, sem mexer em nada fora dele). Falta só apagar o avxautomacao-sistema.
 - **A instalação:** quando aparecer cliente, o Jean instala do jeito dele, só o Home Assistant com a Nabu Casa, e um
   projeto pequeno à parte faz o layout; cada projeto independente, sem nada no servidor.
 - **A ficha do site:** sem o n8n da AVX, vai direto para a Maria (um webhook público no n8n dela, só para a ficha da
