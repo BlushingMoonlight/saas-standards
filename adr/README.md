@@ -21,3 +21,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points)
 - 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2)
 - 0016 — GitHub Actions econômico (as regras de todo workflow)
+| [0018](0018-ia-claude-principal.md) | A IA dos produtos é o Claude | 09/12/2026 |
