@@ -208,6 +208,9 @@ source, com tudo o que isso pede de segurança e de documentação.
   Reservio (ler os ocupados e gravar as consultas). Antes, a ponte só de leitura pelo endereço secreto da agenda.
   Pedir cedo a verificação do Google (a permissão da agenda é sensível; sem ela, a conexão cai a cada 7 dias) e usar a
   régua do #417 na sincronia.
+- **AVX, o site novo em código (aprovado em 09/12, sem o App AVX):** mantém a pasta `material/` com os mesmos
+  endereços (os links vão aos instaladores pelo WhatsApp, como o `material/instalador/` do AVX-CamLift, 10/12); só o
+  visual pode mudar. O AVX-CamLift entra no catálogo público depois do vídeo próprio, decisão do Jean.
 - **RXSync, a IA das clínicas no Claude (08/12):** trocar a OpenAI pela API do Claude, com a OpenAI de reserva, como
   na Maria. Um agente compara antes o Sonnet, o Opus e a OpenAI nas respostas e no consumo (o Sonnet por padrão); entra
   primeiro na clínica interna; a Política e tudo o que cita a OpenAI no mesmo padrão.
