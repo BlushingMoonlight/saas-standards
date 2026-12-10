@@ -67,6 +67,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   > código (ADR 0004); 390, 820 e 1024 px; o balão não pode cobrir a ação principal da tela nem as ações rápidas; alvos
   > de 44 px; animação até 250 ms. Par de PRs (rxsync-sistema e rxsync), com a ordem do Merge. Abra e pare.
 
+- **Na fila (10/12, 12h20), no próximo prompt da sessão da RXSync:** a importação da agenda aceita o `.ics` do Google
+  Agenda (e do Outlook e do iPhone), padrão para todas as clínicas, no molde da DEC-093 (lido no aparelho, prévia, sem
+  duplicar, desfazer em 7 dias; sem telefone entra sem lembrete e a prévia diz isso); nenhuma integração com o Google
+  Agenda (decisão do Jean). Pelo método: fluxo, encaixe na tela de importação, código. No mesmo par, o
+  `maria/conhecimento.md` ganha a novidade. É para hoje, antes da mensagem da Maria à Larissa.
+
 ## AVX
 
 - Enviado 06/12, 12h05: #97 a #102 entraram; Q-213 = a Evolution da AVX não grava mensagens (DATABASE_SAVE_DATA_NEW_MESSAGE, _CHATS, _MESSAGE_UPDATE = false) e a limpeza fica só como rede; as linhas do plano da Maria que são da AVX; o fechamento. O Headscale e o broker esperam o Jean.
