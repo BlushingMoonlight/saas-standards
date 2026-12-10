@@ -91,3 +91,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 ## Segunda etapa (não é prompt agora)
 
 - O motor white label: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as quatro; revisão em 14/12/2026.
+
+## RXSync, para o próximo prompt (anotado em 10/12, 15h46)
+- **Todas as clínicas no Claude agora (decisão do Jean, 15h45, ciente do risco):** tirar a `rx_ia_claude_termos_ok` do caminho da `rx_ia_escolher` (SQL novo); a `ia_claude_todas` ligada (o Jean ligou às 15h44) basta; a OpenAI só de reserva; DEC nova com a decisão e o risco; a Política em vigor cita a Anthropic (ajustar se não citar, sem aviso extra); testes; revisor Opus.
+- **A Regina (CLI-904):** o WhatsApp desconectou às 14h20 ("desconectado pelo WhatsApp"); conferir se as mensagens do intervalo foram respondidas depois da reconexão.
