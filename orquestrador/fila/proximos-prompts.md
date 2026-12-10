@@ -73,6 +73,13 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   Agenda (decisão do Jean). Pelo método: fluxo, encaixe na tela de importação, código. No mesmo par, o
   `maria/conhecimento.md` ganha a novidade. É para hoje, antes da mensagem da Maria à Larissa.
 
+- **Na fila (10/12, 13h40), no próximo prompt da sessão da RXSync:** a revisão independente do #429 (comentário
+  7566952931): o bloqueio (o `docs/decisoes-indice.md` sem a DEC-323; e a descrição) e as sugestões 3 a 6 (o cenário do
+  25 que não prova o aviso à clínica de depois, os dois casos que faltam no teste, a proteção contra rodar de novo e o
+  texto da descrição). Decisão do Jean (10/12): durante o teste, a Larissa recebe o resumo do teste uma vez por semana,
+  não todo dia; fazer do jeito padrão (um ajuste da clínica ou da Central, a frequência do resumo do teste, com o
+  diário como padrão para as outras), nunca o código de uma clínica no workflow. O #429 entra até 24/12.
+
 ## AVX
 
 - Enviado 06/12, 12h05: #97 a #102 entraram; Q-213 = a Evolution da AVX não grava mensagens (DATABASE_SAVE_DATA_NEW_MESSAGE, _CHATS, _MESSAGE_UPDATE = false) e a limpeza fica só como rede; as linhas do plano da Maria que são da AVX; o fechamento. O Headscale e o broker esperam o Jean.
