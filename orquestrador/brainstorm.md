@@ -204,10 +204,13 @@ source, com tudo o que isso pede de segurança e de documentação.
   do contato dela, e o IGO já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
   ganhou) muda o lead na Central sozinho ("Em conversa", "Encerrados" com o motivo), e "Já respondi" fica só para o
   contato que o Jean faz por fora. O resumo da Maria também não conta como "deixou o telefone" quem ela já contatou.
-- **RXSync, o Google Agenda (08/12, pedido da Larissa, Dermatovet):** ligar o Google Agenda da clínica como o
-  Reservio (ler os ocupados e gravar as consultas). Antes, a ponte só de leitura pelo endereço secreto da agenda.
-  Pedir cedo a verificação do Google (a permissão da agenda é sensível; sem ela, a conexão cai a cada 7 dias) e usar a
-  régua do #417 na sincronia.
+- **RXSync, o Google Agenda (08/12, pedido da Larissa, Dermatovet; simplificado pelo Jean em 10/12):** sem pedir
+  autorização ao Google (nada de OAuth nem da revisão da permissão sensível). Três peças: (1) a agenda mora na RXSync,
+  onde a assistente marca; (2) a RXSync gera um link de agenda (iCal, secreto, só leitura) que a clínica assina no
+  Google Agenda, para ver as consultas no celular, sempre atualizadas; (3) a importação da agenda passa a aceitar o
+  arquivo `.ics` que o Google exporta, para trazer as consultas de uma vez (as sem telefone entram sem lembrete, e a
+  prévia diz isso). Se precisar na transição, a RXSync lê o endereço secreto da agenda do Google só para os horários
+  ocupados (também sem autorização). Para oferecer à Larissa e fazer a partir de 14/12.
 - **AVX, o site novo em código (aprovado em 09/12, sem o App AVX):** mantém a pasta `material/` com os mesmos
   endereços (os links vão aos instaladores pelo WhatsApp, como o `material/instalador/` do AVX-CamLift, 10/12); só o
   visual pode mudar. Desde 10/12: o código do site novo nasce já com a área do instalador (`/instaladores/`) e a página do
