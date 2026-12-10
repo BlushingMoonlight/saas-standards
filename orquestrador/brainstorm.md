@@ -218,6 +218,11 @@ source, com tudo o que isso pede de segurança e de documentação.
 - **RXSync, a IA das clínicas no Claude (08/12):** trocar a OpenAI pela API do Claude, com a OpenAI de reserva, como
   na Maria. Um agente compara antes o Sonnet, o Opus e a OpenAI nas respostas e no consumo (o Sonnet por padrão); entra
   primeiro na clínica interna; a Política e tudo o que cita a OpenAI no mesmo padrão.
+- **RXSync, ligar o programa de indicação (10/12):** já está desenhado, aprovado e feito, mas desligado (chave
+  `indicacao_ligada`, DEC-287, DEC-297 a DEC-299): o link e o código de cada clínica em Conta › Indicar uma clínica, a
+  conta criada pelo link, 15% na primeira mensalidade de quem chega e o mês grátis sozinho para quem indicou, só depois
+  dos 7 dias e do pagamento confirmado. Em 14/12: conferir de ponta a ponta no Asaas de testes, conferir se o caminho no
+  painel está fácil de achar e ligar a chave. Os Termos v13 (Anexo V) já cobrem.
 
 ## 7.4 Toada para triatletas e ultras (10/12)
 
