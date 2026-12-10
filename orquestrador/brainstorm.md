@@ -232,6 +232,38 @@ source, com tudo o que isso pede de segurança e de documentação.
   plano individual longo só no Modo profissional; teto de corrida de 21,1 km.
 - Tudo (os 3 relatórios, as notas e as decisões): [fila/toada-triathlon/](fila/toada-triathlon/LEIA-ME.md).
 
+## 7.5 O que ficou de 10/12 para 14/12
+
+O detalhe de cada item está em `orquestrador/fila/proximos-prompts.md`. Regra de 10/12 (ADR 0018 e a preferência do
+Jean): começo, meio e fim; no máximo 3 itens por prompt; prompt para a Maria usa só o roteiro e o conhecimento testados.
+
+- **Maria, a correção grande** (mais de 20 defeitos vistos com a Lívia, a Thaísa e a Larissa), em ordem de custo para o
+  Jean: (1) o lead do site vira conversa e CRM sozinho, com o número, um aviso só; (2) as travas de aprovação (a marca
+  "precisa do Jean" que não sai e não tem comando, a revisão que segura resposta certa, a aprovação por número de
+  lote, a resposta descartada sem aviso, a resposta em dobro); (3) a autonomia (responde o que sabe sem "vou
+  confirmar", responde a pergunta feita, diz com clareza o que não faz, conduz pelo roteiro sem esperar ordem); (4) o
+  ritmo (resposta imediata, só o tempo de digitar entre balões; a fila lê a resposta do contato); (5) os comandos
+  (soltar diferente de pausar, trocar o roteiro de missão em andamento, saída para o Jean em toda trava que não
+  protege terceiro). Teste de aceite: um lead do site chega ao link do teste grátis sem nenhuma mensagem do Jean.
+- **Maria, o aviso de IA sai inteiro** (decisão do Jean): o balão "assistente virtual" e a medição; fica só não negar
+  ser IA quando perguntada a sério.
+- **Maria, já feito em 10/12:** a trava dos 6 meses saiu (DEC-342, marialuisa-sistema#198); a rodada diária recriada
+  pela tela "Scheduled" (sem os conectores do n8n, que a tela não oferece: o Merge de risco alto fica com o
+  orquestrador).
+- **RXSync, o próximo prompt** (3 itens): todas as clínicas no Claude já, sem esperar o aceite (decisão do Jean, ciente
+  do risco); a clínica de teste do zero (a lista do que é de teste, a clínica nova com o dono jean@rxsync.com.br; o
+  apagar só depois do ok e do snapshot); a varredura de sobras no repositório (só a lista).
+- **RXSync, a Regina:** o WhatsApp dela desconectou às 14h20 de 10/12; conferir a reconexão e as mensagens do
+  intervalo. O contador do assistente (bug do #436) conferido às 17h40.
+- **RXSync, a Larissa:** o #429 entra quando ela disser sim (até 24/12).
+- **RXSync, ligar a indicação** (seção 7.3).
+- **SEO e GEO:** reenviar o sitemap no Bing (22 páginas); olhar o Search Console e o Bing na segunda; os títulos dos
+  guias só em janeiro, com mais dados; o IndexNow na fila. Google Ads: o volume de compra do nicho RXSync é pequeno
+  (centenas por mês), canal secundário.
+- **AVX:** o mercado de automação no Google (Brasil): o alto padrão existe e é disputado (clique até R$ 100), Balneário
+  Camboriú tem busca própria, o arquiteto não busca no Google; falta rodar por Santa Catarina.
+- **saas-standards:** o bloco v12 (ADR 0018) entra em cada repositório no próximo PR dele.
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
