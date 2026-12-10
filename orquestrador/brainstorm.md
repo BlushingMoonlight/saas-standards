@@ -264,6 +264,55 @@ Jean): começo, meio e fim; no máximo 3 itens por prompt; prompt para a Maria u
   Camboriú tem busca própria, o arquiteto não busca no Google; falta rodar por Santa Catarina.
 - **saas-standards:** o bloco v12 (ADR 0018) entra em cada repositório no próximo PR dele.
 
+## 7.5 O que ficou de 10/12 para o dia 14 (ADR 0018: começo, meio e fim)
+
+**Maria (o maior bloco; a lista completa, item por item, está em `orquestrador/fila/proximos-prompts.md`, "As falhas
+da Maria vistas em 10/12", de (a) a (s5)):** o dia mostrou que ela tem proteção demais e autonomia de menos. O
+conserto, num prompt só, na ordem do que mais custa ao Jean:
+1. **A entrada:** lead dos sites (chat, formulário, criar conta, mini teste) entra no CRM com o número e a conversa
+   abre na hora, um aviso só.
+2. **As travas de aprovação:** a marca "precisa do Jean" sai sozinha quando ele já respondeu (e ganha um comando); a
+   revisão não segura resposta que está no conhecimento; aprovar é um "pode", nunca "aprovo o lote N"; nada de
+   resposta em dobro nem descartada sem aviso.
+3. **A autonomia:** responde direto o que está no conhecimento (nada de "vou confirmar"), responde a última coisa
+   que o contato escreveu e diz com clareza o que o produto não faz.
+4. **O ritmo (regra do Jean):** resposta imediata; entre balões, só o tempo de digitar a linha; a fila antiga é
+   cancelada quando o contato responde.
+5. **Os comandos:** soltar e pausar separados; trocar o briefing de uma missão em andamento; travas com saída para
+   o Jean (menos as que protegem o terceiro).
+6. **O aviso de IA sai inteiro** (decisão do Jean: o balão "assistente virtual" e a medição, DEC-306); fica só o
+   limite fixo de nunca negar ser IA quando perguntada a sério.
+- **Teste de aceite:** um lead do site chega ao link do teste grátis numa conversa boa, sem nenhuma mensagem do Jean.
+- **Antes do prompt:** ler com o Jean os prints das conversas de 10/12 (Lívia, Thaísa, Larissa, madeireiras) e
+  decidir, pelos fatos, se a conversa fica no Opus 5.5 ou volta ao Sonnet.
+- **Já feito em 10/12:** a trava dos 6 meses saiu (marialuisa-sistema#198, DEC-342); a rodada diária foi recriada pela
+  tela "Scheduled" (só o `marialuisa-sistema`; sem os conectores do n8n, o Merge de risco alto fica com o
+  orquestrador).
+
+**RXSync:**
+- O próximo prompt (3 itens): todas as clínicas no Claude sem esperar o aceite (decisão do Jean, ciente do risco); a
+  clínica de teste do zero (a lista do que é de teste, a clínica nova com o dono jean@rxsync.com.br; apagar só depois
+  do ok e do snapshot); a varredura de sobras (o Gmail desconhecido do `sql/005`).
+- A Larissa (CLI-914): o #429 entra quando ela disser sim (até 24/12); a missão dela abriu em 10/12, 18h05.
+- A Regina (CLI-904): conferir o contador (o lembrete das 17h40) e as mensagens depois que ela reconectar o WhatsApp
+  (desconectou em 10/12, 14h20).
+- Ligar o programa de indicação (seção 7.3).
+- Já feito em 10/12: o bug do limite do assistente (#436), a importação .ics (#437, rxsync#220) com as 3 respostas do
+  Jean (#439, rxsync#222), o resumo semanal (#438, rxsync#221), a página da v15 (rxsync#219), o aceite da Regina
+  (#427), o Claude ligado nas duas chaves.
+
+**Site e mercado (RXSync e AVX):**
+- Bing: o sitemap reenviado e os 20 endereços pedidos; olhar o Desempenho na segunda; IndexNow na fila.
+- Google: os guias já na primeira página; os títulos dos guias que aparecem sem clique, só em janeiro, com mais dados.
+- Palavras-chave: as buscas de compra da RXSync são poucas (algumas centenas por mês); o canal é a Maria e os guias, e
+  o Google Ads só pequeno, em "confirmação de consulta pelo whatsapp". Na AVX, rodar de novo só Santa Catarina e
+  Balneário Camboriú/Itajaí (o Brasil inteiro mostrou o mercado de alto padrão disputado e nenhuma busca de arquiteto).
+
+**O jeito de trabalhar (ADR 0018, já em vigor):** prompt com o fim escrito, no máximo 3 itens; achado novo vai para
+a fila; cliente esperando vem antes; a sessão abre o PR e para; prompt para a Maria só com o objetivo e os fatos, pelo
+roteiro testado, nunca para onde já tem coisa rodando. O bloco do `CLAUDE.md` passa à v12 no próximo PR de cada
+repositório.
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
