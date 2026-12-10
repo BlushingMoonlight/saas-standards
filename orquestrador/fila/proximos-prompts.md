@@ -44,11 +44,21 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   > Do orquestrador: decisão do Jean (10/12). (1) O ícone de conversa no alto do painel e da Central é discreto demais:
   > um botão flutuante (balão) no canto inferior, que abre a conversa, com uma apresentação curta na primeira vez
   > (o que ela faz, os exemplos, como desfazer), que a pessoa pode pular e rever depois. Os exemplos vão do simples ao
-  > mais complexo e mostram a ideia central: o que a pessoa teria de achar nos Ajustes, ela só pede (por exemplo,
-  > "não responda mais o número final 1234", "muda o valor da consulta para R$ 250", "fecha a agenda na sexta à
-  > tarde"). Só entram exemplos que a assistente de gestão faz de verdade (o scripts/ajustes_assistente.json e a
-  > proposta confirmada do sql/094); se o "números que a IA não responde" ou outro ajuste pedido não estiver na
-  > lista, diga ao Jean, porque a lista só muda por decisão dele. (2) A assistente de
+  > mais complexo e mostram a ideia central: o que a pessoa teria de achar nos Ajustes, ela só pede. Os exemplos do
+  > Jean (todos na lista do scripts/ajustes_assistente.json; confira cada um e ajuste a frase ao dicionário):
+  > simples: "Não responda mais o número que termina em 4455, é do meu marido." (Números que ela não responde);
+  > "Sábado agora é das 8h às 12h." (Horário de funcionamento); "A consulta particular passou para R$ 280."
+  > (Preços); "Liga a pesquisa de satisfação depois das consultas." médios: "Fecha a agenda no dia 24 e no 31 à
+  > tarde." (Feriados); "Quero os lembretes 1 dia antes e 2 horas antes." (Lembretes de consulta); "Deixa 15 minutos
+  > entre as consultas e só marca com 4 horas de antecedência." (Regras da agenda); "Coloca nas perguntas frequentes
+  > que aceitamos Pix e cartão em até 3 vezes." complexos: "A Dra. Ana agora atende terça e quinta, das 14h às 18h,
+  > só retorno de 30 minutos." (Médicos e tipos); "Antes de marcar a primeira consulta, pergunta se tem convênio e o
+  > motivo da consulta." (Perguntas antes de agendar); "Se alguém falar em sangramento ou dor forte, chama a equipe na
+  > hora." (Urgência e equipe); "Convida para voltar quem não aparece há 6 meses, no máximo 10 por dia." (Convidar
+  > quem sumiu). Mostre só os exemplos do que o plano da clínica tem (rx_recursos: médicos, perguntas antes de
+  > agendar e relacionamento dependem do plano), e diga em cada exemplo que ela mostra a mudança e só grava com o
+  > "sim" da pessoa, com "Desfazer". O que não está na lista (o link de pagamento, o telefone de urgência, a equipe,
+  > o plano) não entra nos exemplos. (2) A assistente de
   > gestão liberada em todos os planos, inclusive no teste de 7 dias: pela rx_recursos (nunca o nome do plano num
   > workflow, DEC-063/102), com SQL novo, DEC, Termos/Política se o texto citar o plano, o catálogo
   > (docs/mapa/funcionalidades.md) e os preços/página de planos do site se mencionarem o recurso. Siga o método
