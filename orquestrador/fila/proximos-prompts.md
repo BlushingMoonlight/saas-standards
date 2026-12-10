@@ -43,7 +43,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
   > Do orquestrador: decisão do Jean (10/12). (1) O ícone de conversa no alto do painel e da Central é discreto demais:
   > um botão flutuante (balão) no canto inferior, que abre a conversa, com uma apresentação curta na primeira vez
-  > (o que ela faz, 2 ou 3 exemplos de pedido, como desfazer), que a pessoa pode rever depois. (2) A assistente de
+  > (o que ela faz, os exemplos, como desfazer), que a pessoa pode pular e rever depois. Os exemplos vão do simples ao
+  > mais complexo e mostram a ideia central: o que a pessoa teria de achar nos Ajustes, ela só pede (por exemplo,
+  > "não responda mais o número final 1234", "muda o valor da consulta para R$ 250", "fecha a agenda na sexta à
+  > tarde"). Só entram exemplos que a assistente de gestão faz de verdade (o scripts/ajustes_assistente.json e a
+  > proposta confirmada do sql/094); se o "números que a IA não responde" ou outro ajuste pedido não estiver na
+  > lista, diga ao Jean, porque a lista só muda por decisão dele. (2) A assistente de
   > gestão liberada em todos os planos, inclusive no teste de 7 dias: pela rx_recursos (nunca o nome do plano num
   > workflow, DEC-063/102), com SQL novo, DEC, Termos/Política se o texto citar o plano, o catálogo
   > (docs/mapa/funcionalidades.md) e os preços/página de planos do site se mencionarem o recurso. Siga o método
