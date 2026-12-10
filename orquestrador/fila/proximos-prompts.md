@@ -108,3 +108,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## RXSync, PRIMEIRO no próximo prompt (decisão do Jean, 10/12, 18h35; cliente perdido por isso)
 - **O WhatsApp conectado é a assistente funcionando.** Conectou: a assistente responde, sem outro botão (go-live, "Retomar a assistente", ativar em configuração). Desconectou: para. Conectou de novo: volta sozinha. Tirar todo passo extra entre conectar e funcionar, para todas as clínicas; o painel só diz "Conectado, a assistente está respondendo" ou "Desconectado, a assistente parou". Provável causa de a Dermatovet (CLI-914) não ter respondido pacientes na terça (08/12): conferir no banco e no registro. Este item passa à frente da varredura de sobras.
+
+### Maria: do revisor do #200 (10/12, sem bloqueio, para a fila)
+- Intervalo 0 na prospecção: com o 22 de 20 em 20 s, sai até 3 a frio por minuto. O Projeto não aceita 0, ou a `ml.validar_ritmo` exige no mínimo 1 minuto.
+- A janela de quem está saindo na `ml.ritmo_segura`: de 2 para 5 minutos.
+- Áudio longo seguido de texto: a resposta ao texto pode sair antes de o áudio transcrito entrar no banco.
