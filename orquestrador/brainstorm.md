@@ -212,6 +212,14 @@ source, com tudo o que isso pede de segurança e de documentação.
   na Maria. Um agente compara antes o Sonnet, o Opus e a OpenAI nas respostas e no consumo (o Sonnet por padrão); entra
   primeiro na clínica interna; a Política e tudo o que cita a OpenAI no mesmo padrão.
 
+## 7.4 Toada para triatletas e ultras (10/12)
+
+- **Em aberto, para depois de 14/12:** o tipo de carga "triathlon, foco no Ironman", a trilha que sobe aos poucos do
+  treino normal ao Ironman, a Dani com os mecanismos para esses atletas e a pesquisa também na página de apresentação.
+- Já decidido pelo Jean: só a Polar; faixas com fonte no modo geral; mensagens fixas do coração e da hiponatremia;
+  plano individual longo só no Modo profissional; teto de corrida de 21,1 km.
+- Tudo (os 3 relatórios, as notas e as decisões): [fila/toada-triathlon/](fila/toada-triathlon/LEIA-ME.md).
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
