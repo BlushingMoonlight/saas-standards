@@ -37,8 +37,7 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 - Enviado 06/12, 12h50: #389, #390, #194 e #195 entraram; Q-CP3-10 = Termos v12 em cima do #196, entram juntos, aviso de 30 dias às clínicas com conta; depois as linhas do plano da Maria do lado do RXSync, a faxina do chat antigo do Chatwoot no site (o Chatwoot das clínicas fica) e o fechamento. O Jean lê os Termos v12.
 
-- **Na fila (10/12, 09h15), mandar depois que a sessão entregar os 3 pedidos de hoje (o sql/168 com a v14, o lead do
-  mini teste e o aplicar_sql.mjs):** a assistente que ajuda (a de gestão, no painel, e a IA da Central) mais fácil de
+- **Enviado 10/12, 09h35** (junto com a origem pelo domínio, sim do Jean): a assistente que ajuda (a de gestão, no painel, e a IA da Central) mais fácil de
   achar, e liberada em todos os planos, inclusive no teste de 7 dias. Texto do prompt:
 
   > Do orquestrador: decisão do Jean (10/12). (1) O ícone de conversa no alto do painel e da Central é discreto demais:
