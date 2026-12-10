@@ -204,13 +204,12 @@ source, com tudo o que isso pede de segurança e de documentação.
   do contato dela, e o IGO já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
   ganhou) muda o lead na Central sozinho ("Em conversa", "Encerrados" com o motivo), e "Já respondi" fica só para o
   contato que o Jean faz por fora. O resumo da Maria também não conta como "deixou o telefone" quem ela já contatou.
-- **RXSync, o Google Agenda (08/12, pedido da Larissa, Dermatovet; simplificado pelo Jean em 10/12):** sem pedir
-  autorização ao Google (nada de OAuth nem da revisão da permissão sensível). Três peças: (1) a agenda mora na RXSync,
-  onde a assistente marca; (2) a RXSync gera um link de agenda (iCal, secreto, só leitura) que a clínica assina no
-  Google Agenda, para ver as consultas no celular, sempre atualizadas; (3) a importação da agenda passa a aceitar o
-  arquivo `.ics` que o Google exporta, para trazer as consultas de uma vez (as sem telefone entram sem lembrete, e a
-  prévia diz isso). Se precisar na transição, a RXSync lê o endereço secreto da agenda do Google só para os horários
-  ocupados (também sem autorização). Para oferecer à Larissa e fazer a partir de 14/12.
+- **RXSync, trazer a agenda do Google (08/12, pedido da Larissa, Dermatovet; decidido pelo Jean em 10/12):** sem
+  integração com o Google Agenda (nada de marcar nem ler lá, nada de autorização do Google). Só a migração, padrão para
+  todas as clínicas: a importação da agenda (Agenda › Ajustes da agenda › Integração e planilhas) passa a aceitar o
+  arquivo `.ics` que o Google Agenda exporta (e o do Outlook e do iPhone, que é o mesmo formato), no molde da DEC-093
+  (lido no aparelho, prévia, sem duplicar, desfazer em 7 dias); as consultas sem telefone entram sem lembrete, e a
+  prévia diz isso. Depois, a agenda mora só na RXSync. A partir de 14/12; para oferecer à Larissa.
 - **AVX, o site novo em código (aprovado em 09/12, sem o App AVX):** mantém a pasta `material/` com os mesmos
   endereços (os links vão aos instaladores pelo WhatsApp, como o `material/instalador/` do AVX-CamLift, 10/12); só o
   visual pode mudar. Desde 10/12: o código do site novo nasce já com a área do instalador (`/instaladores/`) e a página do
