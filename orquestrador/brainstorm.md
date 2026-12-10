@@ -282,6 +282,11 @@ conserto, num prompt só, na ordem do que mais custa ao Jean:
    o Jean (menos as que protegem o terceiro).
 6. **O aviso de IA sai inteiro** (decisão do Jean: o balão "assistente virtual" e a medição, DEC-306); fica só o
    limite fixo de nunca negar ser IA quando perguntada a sério.
+- **Decisão do Jean (10/12, 18h09): a Maria é autônoma, e o Jean manda sem trava.** O que o Jean ordena ela faz, sem
+  pedir aprovação a cada passo e sem trava contra ele; com o cliente, ela segue o roteiro testado sozinha. Revisar no
+  dia 14: a aprovação a cada uso do Projeto (ADR 0009), as aprovações de lote, as travas que barram ordens do Jean e a
+  revisão que segura respostas. Ficam só os limites que protegem o terceiro por lei (quem pediu para sair, não negar
+  ser IA quando perguntada a sério), apresentados ao Jean para ele confirmar um por um.
 - **Teste de aceite:** um lead do site chega ao link do teste grátis numa conversa boa, sem nenhuma mensagem do Jean.
 - **Antes do prompt:** ler com o Jean os prints das conversas de 10/12 (Lívia, Thaísa, Larissa, madeireiras) e
   decidir, pelos fatos, se a conversa fica no Opus 5.5 ou volta ao Sonnet.
