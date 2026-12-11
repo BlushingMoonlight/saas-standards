@@ -4,6 +4,9 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## Todas as sessões
 
+- O bloco do CLAUDE.md v15 (ADR 0019, 11/12): no próximo programador de cada repositório, trocar o bloco do topo do
+  CLAUDE.md pelo de `templates/CLAUDE.md` (a variante pública no `rxsync` e no `avxautomacao`). O Toada só quando voltar.
+
 
 - O ADR 0017 (tokens sem desperdício, 05/12): uma linha no próximo prompt de cada sessão.
 
