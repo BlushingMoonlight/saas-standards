@@ -2,6 +2,19 @@
 
 O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando mandar.
 
+## A ordem até 100% (decisão do Jean, 11/12/2026, 11h05)
+
+A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; depois das duas, a AVX.
+
+- **Maria**, depois da limpeza em andamento: (1) o envio do que ela fez com cada lead à Central pelo contrato do
+  rxsync-sistema#447 (`POST /webhook/maria/lead`, `lead.atualizado`), nascendo desligado, mais o lembrete de indicação no
+  retorno do 30º dia e o bloco v15; (2) os ajustes do teste de aceite. Ligar o painel, o chat do site, o acompanhamento
+  das clínicas e a ficha da AVX é comando com o "pode" do Jean, não programador.
+- **RXSync**, depois dos Termos v16, do #447 e do rxsync#226: (1) a Política nova (o andamento do contato com a
+  assistente e os 90 dias), antes do SQL que liga a entrada; (2) o Chatwoot fora do site e o chat da Maria (#394 e
+  rxsync#200); (3) apagar os dados de teste, com o ok do Jean e o snapshot do dia; (4) o Asaas (#323), quando o token
+  existir; o #429 entra com o sim da Larissa.
+
 ## Todas as sessões
 
 - O bloco do CLAUDE.md v15 (ADR 0019, 11/12): no próximo programador de cada repositório, trocar o bloco do topo do
