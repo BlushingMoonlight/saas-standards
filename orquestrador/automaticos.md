@@ -9,7 +9,6 @@ Brasília.
 
 | Nome | Quando | O que faz | Pode mudar algo? | Onde está decidido |
 | --- | --- | --- | --- | --- |
-| Maria: rodada diária (apagada em 10/12; nunca rodou, por causa do repositório `avxautomacao-sistema` apagado; o Jean recria pela tela "Scheduled") | todo dia, 10h41 | No `marialuisa-sistema`: confere a saúde, fecha os PRs que o Jean recusou, dá o Merge dos PRs dela prontos (risco baixo sozinho, alto só com o "pode" do Jean no WhatsApp, no máximo 3 por dia) e transforma os pedidos da Maria em PRs com revisor | Sim, só no `marialuisa-sistema`, só nos caminhos permitidos, nunca testes, travas, banco ou regras | marialuisa-sistema DEC-299 e trava 88; ADR 0008 ("A rodada diária e o Merge por risco") |
 
 Nenhuma outra tarefa agendada existe. Os lembretes de uma vez só (o "me avise às 9h25") somem depois de disparar.
 
