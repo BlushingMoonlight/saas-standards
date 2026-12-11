@@ -14,7 +14,8 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
 - **RXSync**, depois dos Termos v16, do #447 e do rxsync#226: (1) a Política nova (o andamento do contato com a
   assistente e os 90 dias), antes do SQL que liga a entrada; (2) o Chatwoot fora do site e o chat da Maria (#394 e
   rxsync#200); (3) apagar os dados de teste, com o ok do Jean e o snapshot do dia; (4) o Asaas (#323), quando o token
-  existir; o #429 entra com o sim da Larissa.
+  existir; o #429 entra com o sim da Larissa. (5) O botão para tirar uma clínica do programa de indicação, na Central
+  (ok do Jean, 11/12, 14h45): entra no #450, que segue em rascunho até o Asaas.
 
 ## Todas as sessões
 
