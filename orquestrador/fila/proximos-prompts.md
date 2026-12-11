@@ -30,8 +30,11 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
   preservando o SEO e o GEO; o MCP do Dokploy só de leitura.
 - **Saíram:** os Termos e a Política com envio automático (o Jean manda o aviso ele mesmo); o modelo de site (7.7: o
   site não muda); as telas comuns de várias Centrais (7.6: só existe a Central da RXSync).
-- **Esperam o Jean entender:** a Maria só conversa (6.2), a consulta livre aos dados dela (6.2), os alarmes iguais
-  (7.4) e mostrar à clínica a assistente calada (7.3).
+- **Também entram (Jean, 11/12, 15h49):** a Maria só conversa, sem comando exato (6.2); a consulta livre só de
+  leitura aos dados dela (6.2); a API da RXSync para a Maria (6.1, só a RXSync); os alarmes iguais na Maria e na
+  RXSync (7.4); o painel da clínica mostra quando a assistente está pausada numa conversa (7.3; só no painel, nunca na
+  conversa). Saiu: o pedido de código da Maria entrar sozinho na fila (já existe: ela comenta numa Issue).
+- **Ordem:** começam já, um programador por repositório, na ordem da fila, conforme cada um fica livre; sem data.
 
 ## Todas as sessões
 
