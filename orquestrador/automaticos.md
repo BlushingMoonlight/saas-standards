@@ -32,8 +32,6 @@ no ADR 0017, item 11.
 | marialuisa-sistema | Testes completos do dia | 6h20 | Os testes na `main`; falhou, abre Issue (a #164) |
 | marialuisa-sistema | Conferir se o n8n está no ar | 7h10 a 20h40, de meia em meia hora | Confere que o n8n da Maria responde |
 | marialuisa-sistema | Vigiar o n8n | de hora em hora, aos 17 min | Vigia o n8n da Maria |
-| toada-sistema | Cópia diária do n8n | 6h00 | Grava os workflows do n8n no repositório |
-| toada-sistema | Conferir a Fase 2 | 6h30 | A conferência da Fase 2 na `main` |
 
 Fora do horário, em todo repositório: a CI de cada PR e a publicação no Merge (os workflows e os SQL vão ao n8n e ao
 banco; o site vai ao Pages). As regras: ADR 0016.
@@ -54,8 +52,6 @@ hora); 41 Vigiar prazos (de hora em hora); 52 Lembrar o Jean (1 min); 61 Retorno
 (dias úteis, 9h40); 71, 75, 76, 78, 83, 85 e 86, a empresa de agentes (de 1 min a 1 hora; o 85, as melhorias, também
 às 7h); 80 Testar o modelo (5 min); 93 e 94, a API (1 min).
 
-**Toada:** 02 Limpeza (3h30); 77 Custo de IA (4h10).
-
 **AVX:** nada roda (só o site).
 
-O detalhe de cada workflow está no mapa de cada projeto (`docs/mapa/` na RXSync, `docs/fluxo/` na Maria e no Toada).
+O detalhe de cada workflow está no mapa de cada projeto (`docs/mapa/` na RXSync, `docs/fluxo/` na Maria). O Toada foi encerrado em 11/12/2026 (ADR 0020): nada dele roda.

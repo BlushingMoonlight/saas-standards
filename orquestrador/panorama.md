@@ -2,12 +2,11 @@
 
 O que é: o retrato de onde está cada projeto, para nenhuma ponta ficar solta e para qualquer sessão (ou um
 orquestrador novo) retomar sem ler conversa antiga. Atualizado pelo orquestrador; a lista de tarefas do Jean é a
-saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
+saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`. O Toada foi encerrado em
+11/12/2026 (ADR 0020) e saiu deste panorama.
 
 ## Merges de 08/12, 22h40 a 23h10
 
-- Toada: toada-sistema#159 e toada#57 (o código de barras), publicados; a sessão abre o par dos nutrientes e para
-  (continua na conta Pro).
 - Maria: #181 a #186, na ordem da pilha, publicados.
 - AVX: #106 e #54 (o mordomo) fechados sem Merge, pela decisão de 08/12; o #105 e o #53 (os PDFs) esperam o plano.
 
@@ -73,16 +72,6 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 - **Segunda etapa (14/12, no brainstorm):** os avisos com contexto, a mesma pessoa com outro número, a regra de não
   incomodar (com a prospecção) e a agenda de papel pela foto.
 
-## Toada — 90%
-
-- **Sessão nova, na outra conta Claude Pro** (a antiga fica parada). Entraram até o PR 22.
-- **Prontos para o Merge:** toada-sistema#159 e toada#57 (o PR 21b, o código de barras).
-- **Próximos, sem depender do Jean:** os PRs 23 e 24 (as ideias e os nutrientes) e as pendências pequenas.
-- **Parados até o Jean:** o 19b (a credencial "OpenAI (Toada)" no n8n e as J3, J8, J10 e J11, sugestões no relatório
-  de 07/12), o 20 (as Q-016 e Q-064), o workflow 31 (a mesma credencial), os 25 e 26 (as chaves VAPID e o fuso do n8n).
-- **Antes do primeiro usuário:** a restauração do backup testada, o e-mail do domínio do Toada, as questões jurídicas
-  do Jean, as revisões profissionais (CRN, CREF, médico e advogado), o teste no iPhone e no iPad.
-
 ## AVX — encerrada, fica só o site (decisão do Jean, 08/12, 21h28)
 
 - **Fica:** o site público (`avxautomacao`), os 13 guias, a Política, os Termos, o Search Console e o Analytics,
@@ -111,28 +100,11 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 
 ## Agenda
 
-- 08/12, 14h10: Dokploy e GitHub com o orquestrador (o fuso do Toada, a Central no iPad, o MCP do Dokploy, a
-  verificação em dois passos, a proteção da main, a selfie do Asaas; e a credencial da OpenAI do Toada).
+- 08/12, 14h10: Dokploy e GitHub com o orquestrador (a Central no iPad, o MCP do Dokploy, a
+  verificação em dois passos, a proteção da main, a selfie do Asaas).
 - Todo dia, 10h41: a rodada diária da Maria (tarefa agendada).
 - 14/12, 10h10: a segunda etapa (os upgrades, o motor white label e a entrada padrão).
 - 21/12, 10h10: o Chatwoot fora do site da RXSync.
 - 30/12, 11h30: barbearia.
 - Sem data, depende de evento: a primeira rodada da Maria (quando chegar "O Claude voltou"); o Asaas em produção
   (quando sair o token).
-
-
-## Toada até sexta, 11/12/2026 (decidido em 09/12)
-
-O Jean precisa do Toada inteiro com os amigos usando na sexta (base, musculação, corrida/caminhada/bike e evolução; a voz fica fora). Quatro sessões do Claude Code em paralelo, cada uma com a sua faixa de números; o orquestrador mescla um PR por vez e elas rebaseiam o seguinte.
-
-| Sessão | Entrega | DEC | sql | Q | Workflows |
-| --- | --- | --- | --- | --- | --- |
-| Toada (A) | 1. Base (PRs 20 a 26) | 208 a 229 | 037 a 044 | 274 a 279 | os da base |
-| Toada B | 2. Musculação | 230 a 249 | 045 a 052 | 280 a 284 | 40, 41, 44 |
-| Toada C | 3. Corrida, caminhada e bike (a Polar por último) | 250 a 269 | 053 a 060 | 285 a 289 | 42, 43, 45, 47, 48, 49, 63 |
-| Toada D | 4. Evolução | 270 a 289 | 061 a 068 | 290 a 294 | 60, 61, 62, 64, 65, 66 |
-| Toada E | O site de apresentação (3D, conceitual; DEC-151) | 290 a 299 | nenhum | 295 a 299 | nenhum |
-| Toada F | A Polar (saiu da C) | 300 a 309 | 069 a 072 | 300 a 304 | 43, 45, 47, 48, 49 (a C fica com 42 e 63) |
-| Toada G | Os testes de ponta a ponta e o roteiro do Jean | 310 a 314 | nenhum | 305 a 309 | nenhum |
-
-As tarefas do Jean para isso estão na #2 e na agenda (a seção 7 da Dani em 09/12, o fuso e as chaves VAPID em 10/12, a Polar, o teste no iPhone e no iPad em 10/12 à noite, o convite em 11/12 de manhã). A entrega é sexta de manhã, no celular de cada amigo, marcada há um mês: não desmarca.

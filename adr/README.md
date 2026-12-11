@@ -22,6 +22,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2)
 - 0016 — GitHub Actions econômico (as regras de todo workflow)
 - 0017 — Tokens de IA sem desperdício
-- 0018 — A IA dos produtos é o Claude (Maria e RXSync com a OpenAI de reserva; Toada só o Claude)
+- 0018 — A IA dos produtos é o Claude (Maria e RXSync com a OpenAI de reserva; o Toada foi encerrado em 11/12/2026, ADR 0020)
 - 0018 — Começo, meio e fim: o teto de 1 hora e no máximo 3 itens por prompt (`0018-comeco-meio-e-fim.md`; o número repetido fica, porque os CLAUDE.md citam "ADR 0018" por este)
 - 0019 — O programador aberto pelo orquestrador: um agente por tarefa, o orquestrador revisa, mergeia e notifica
+- 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga

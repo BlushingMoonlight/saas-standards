@@ -7,7 +7,6 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 | github-main | `Claude_Outlook` (nesta sessão) | repos da operação | escrita via PR | — | conectado |
 | resend | `Resend` | e-mails (cobre a conta) | leitura/escrita (exceção, ADR 0005) | prod | conectado |
 | n8n-rxsync | `n8n RXSync` (conector personalizado, OAuth; ferramentas `n8n_RXSync`) | automações RXSync | leitura (nenhum workflow com "Available in MCP"; execuções não são abertas: têm mensagens de pacientes) | prod | conectado em 30/11/2026, leitura testada (32 workflows, nenhum exposto) |
-| n8n-toada | `n8n Toada` (conector personalizado, OAuth; ferramentas `n8n_Toada`) | automações Toada | leitura (nenhum workflow exposto) | prod (teste, dados inventados) | conectado em 01/12/2026, leitura testada (vazio: 0 workflows, 0 credenciais) |
 | n8n-marialuisa | `n8n Maria Luísa` (conector personalizado, OAuth; ferramentas `n8n_Maria_Lu_sa`) | agente Maria Luísa | leitura; comandos só a lista fechada de 6 do ADR 0009, quando existirem | prod | conectado em 01/12/2026, leitura testada (vazio: 0 workflows, 0 credenciais) |
 | dokploy-prod | — | infra/containers | não conectar | prod | **descartado** (Jean, 30/11/2026): o MCP oficial não tem login e exporia a VPS inteira; infra pelo painel do Dokploy, com passo a passo do orquestrador |
 
@@ -15,4 +14,4 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 
 Só entra aqui o que **existe de verdade** — nada de `supabase-rxsync` ou `postgres-avx-cliente` antes de a infra existir. Decisão de banco: ADR 0012.
 
-Saíram: o conector de design, em 01/12/2026 (ADR 0004: o design é em HTML); o conector do Supabase, em 01/12/2026 (ADR 0012): o Jean apagou os projetos `toada` e `marialuisa` e a conta.
+Saíram: o conector de design, em 01/12/2026 (ADR 0004: o design é em HTML); o conector do Supabase, em 01/12/2026 (ADR 0012): o Jean apagou os dois projetos de lá e a conta; o conector `n8n Toada`, em 11/12/2026 (ADR 0020: o Toada foi encerrado, e o Jean o remove no Claude).

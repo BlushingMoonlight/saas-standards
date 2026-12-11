@@ -11,8 +11,7 @@ Data: 09/12/2026. Decisão do Jean: todos os projetos usam a API do Claude (Anth
      mês acaba ou a API falha (já era assim).
    - **RXSync:** a IA das clínicas passa ao Claude, com a OpenAI de reserva automática, no padrão da Maria; entra
      primeiro na clínica interna e a Política muda junto (o trabalho está na fila da RXSync).
-   - **Toada:** só o Claude, sem a OpenAI nem de reserva (a Dani e a foto da refeição); na falha, o app segue sem IA
-     e avisa a pessoa (DEC-186 e DEC-187 do Toada).
+   - **Toada:** saiu (o Toada foi encerrado em 11/12/2026, ADR 0020); a regra dele (só o Claude, sem a OpenAI) não vale para mais nada.
    - **AVX:** sem IA própria; ficou só o site, e quem atende é a Maria (DEC-221 da AVX).
 3. **O modelo pelo risco e pelo custo:** o Sonnet na conversa, o Haiku no que é simples (classificar, resumir), o Opus
    só onde o ensaio mostrar que vale; a troca de modelo passa por um ensaio antes.
