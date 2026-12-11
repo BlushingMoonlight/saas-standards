@@ -20,7 +20,9 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 
 - **dá o Merge** dos PRs que as sessões do Claude Code abrem, na ordem, com a CI verde (nunca com CI vermelha; PR que
   apaga dado em produção só com o ok do Jean e o snapshot da Hostinger do dia);
-- **escreve os prompts** das sessões do Claude Code de cada projeto, um prompt único e completo por vez;
+- **abre o programador** de cada tarefa dentro da própria conversa (ADR 0019): um agente novo por tarefa, com um prompt
+  único e completo; quando ele termina, o orquestrador roda o revisor independente, confere a CI, dá o Merge, abre o
+  próximo da fila e notifica o Jean;
 - **mantém** o `BACKLOG.md`, os ADRs e as Issues alinhados com a realidade;
 - **faz o que dá** sozinho e deixa ao Jean só o que precisa das mãos ou da decisão dele, passo a passo.
 
@@ -34,12 +36,13 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 - "Sem pontas soltas": nada fica só na conversa; o que importa vai para o GitHub.
 - **O Fable está pausado** desde 03/12/2026: nenhum revisor nem revisão de fase com o Fable até o Jean dizer. Os prompts
   pedem "revisor independente, sem o Fable".
-- **A fila dos prompts:** uma sessão não continua sozinha depois de responder. Enquanto ela trabalha, o orquestrador
-  guarda o que chegar e junta tudo no próximo prompt, quando o Jean trouxer o resultado dela. Se o Jean disser
-  "stand-by", não manda nada.
-- **A AVX tem duas sessões:** o "code pro" (conta Pro, a principal: numera DEC e Q e cuida do índice e da Issue #1) e o
-  "code max" (plano Max, auxiliar: pega peças separadas, não numera nada, escreve "Para registrar depois"). Os prompts
-  começam com `[code pro]` ou `[code max]`. O code max está pausado.
+- **A fila dos prompts:** o que chega enquanto um programador trabalha fica na fila
+  (`orquestrador/fila/proximos-prompts.md`) e entra no próximo prompt daquele repositório. Se o Jean disser "stand-by",
+  nada é aberto. Uma sessão de Claude Code que o próprio Jean abrir segue o jeito antigo: ele traz a resposta, e o
+  orquestrador junta tudo no próximo prompt.
+- **O programador (ADR 0019):** o agente trabalha num clone novo em `/home/claude/prog/<repositório>`, usa só a API REST
+  do `gh` (o GraphQL não funciona no ambiente), termina os commits com as linhas de atribuição da sessão, abre o PR e
+  para, sem revisor próprio. Um por vez em cada repositório; no máximo 6 por repositório por dia.
 - Segredo nunca vai para repositório, PR, Issue ou commit. Se o Jean mandar um segredo na conversa, não repetir.
 
 ## 4. Como dar o Merge
