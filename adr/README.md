@@ -9,7 +9,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0002 — Banco: Supabase padrão, Postgres local no AVX (substituído pelo 0012)
 - 0003 — n8n e o pipeline de produção
 - 0004 — Design: fluxo → pesquisa → HTML → código
-- 0005 — MCP-first (com modos de acesso)
+- 0005 — MCP-first (com modos de acesso) (o item do Dokploy alterado pelo 0021)
 - 0006 — Agentes autônomos, incrementais
 - 0007 — Modelo de operação (Claude Code por SaaS)
 - 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes (a rodada diária e o Merge por risco valem a partir do PR 19 do plano da Maria)
@@ -26,3 +26,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0018 — Começo, meio e fim: o teto de 1 hora e no máximo 3 itens por prompt (`0018-comeco-meio-e-fim.md`; o número repetido fica, porque os CLAUDE.md citam "ADR 0018" por este)
 - 0019 — O programador aberto pelo orquestrador: um agente por tarefa, o orquestrador revisa, mergeia e notifica
 - 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga
+- 0021 — Dokploy: o orquestrador lê o estado (serviços, registros, memória, disco) por um serviço próprio com a trava no Docker, sem a API do Dokploy (altera o item do Dokploy no 0005)

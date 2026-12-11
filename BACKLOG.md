@@ -162,5 +162,5 @@ As tarefas do Jean ficam só na Issue [Tarefas do Jean](https://github.com/Blush
 - **Design em HTML (ADR 0004):** desconectar o conector de design, apagar o `FIGMA_TOKEN` e revogar o token: na lista do Jean. Os repositórios já não citam a ferramenta.
 - **Branches mergeados** do `rxsync-sistema`: só o Jean apaga, pelo GitHub (na lista dele).
 - **Proteção da `main`** (ADR 0007): decidir antes da Fase 6 (na lista do Jean).
-- **MCP do Dokploy para o orquestrador:** decidido em 04/12 (link com segredo, usuário limitado, grupos perigosos desligados); falta o ADR e a montagem com o Jean (na lista dele).
-- **O workflow de diagnóstico só leitura** em cada n8n (banco, Evolution, Redis), para o orquestrador ler sem terminal: a planejar, junto do ADR do MCP do Dokploy.
+- **Leitura do Dokploy para o orquestrador (ADR 0021, 11/12):** o desenho de 04/12 (usuário limitado na API) saiu, porque o Dokploy gratuito não tem papel só de leitura (o membro faz deploy e lê e muda variáveis). Fica um serviço próprio no projeto `leitura`, com o porteiro do Docker que só aceita leitura e 6 ferramentas. Falta o PR do código (`infra/dokploy-leitura/`, programador do orquestrador) e a montagem com o Jean (na lista dele).
+- **O workflow de diagnóstico só leitura** em cada n8n (banco, Evolution, Redis), para o orquestrador ler sem terminal: a planejar, à parte (o ADR 0021 cobre só o Docker da VPS).
