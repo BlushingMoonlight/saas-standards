@@ -11,25 +11,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
   11/12/2026), como projetos abertos. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
   senha, token ou endereço que não seja público em commit, PR, Issue ou documento; exemplos sempre inventados. Os
   CLAUDE.md e os documentos que ainda dizem "privado" são corrigidos: o saas-standards neste PR; o toada-sistema
-  e o toada na primeira tarefa do Duet; o rxsync-sistema, o rxsync e o marialuisa-sistema numa linha do próximo
+  e o toada quando o Toada voltar (o Jean não quer nada do Toada por enquanto, 11/12); o rxsync-sistema, o rxsync e o marialuisa-sistema numa linha do próximo
   prompt de cada sessão.
 
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
 - O item 14 do ADR 0016 (05/12, 16h34): enquanto públicos, uso normal das Actions; o rascunho na pilha e os testes só
   no topo ficam opcionais (os testes podem voltar a rodar em todo PR); o item 12 continua. Vai uma vez para cada sessão.
-
-## AVX (decisões do Jean, 05/12/2026)
-
-1. O teste na casa do Jean não é etapa do projeto nem código: ele testa como testa a Maria. A sessão diz "pode
-   testar X" quando uma parte estiver pronta, e o retorno dele vira PR. Sai de etapas, planos e Issues tudo o que trata
-   a "casa de teste" como entrega (o contrato e o termo de entrega a si mesmo pelo gov.br, DEC-126; montar a Central e
-   fazer a entrega a si mesmo; a lista de compras como etapa). DEC nova.
-2. No teste dele não entra Raspberry Pi: o Home Assistant num container no projeto `avx` do Dokploy. O produto dos
-   clientes não muda (a Central local, DEC-004). A sessão escreve como o HA no Dokploy fala com as peças da casa dele
-   (os Shelly por MQTT ou websocket de saída, broker no projeto `avx`; o que só funciona na rede local precisa de quê;
-   sem porta aberta no roteador), o passo a passo para o Jean montar pelo iPad e o que o código precisa para rodar
-   igual nos dois.
-3. Os nomes AVX são famílias de produto (já no prompt de 05/12, 12h22): se a sessão ainda não recebeu, vai junto.
 
 ## Maria
 
@@ -84,7 +71,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## AVX
 
-- Enviado 06/12, 12h05: #97 a #102 entraram; Q-213 = a Evolution da AVX não grava mensagens (DATABASE_SAVE_DATA_NEW_MESSAGE, _CHATS, _MESSAGE_UPDATE = false) e a limpeza fica só como rede; as linhas do plano da Maria que são da AVX; o fechamento. O Headscale e o broker esperam o Jean.
+- Só o site (DEC-221; o `avxautomacao-sistema` já foi apagado). O produto, o projeto `avx` do Dokploy, a Evolution, o
+  Headscale e o broker saíram: nada disso volta à fila.
+- **14/12 (DEC-231 a 233):** o site novo vira código, já com `/instaladores/` e `/instaladores/camera-retratil/`
+  (o AVX-CamLift), pela prancheta aprovada; nada de código antes.
+- No mesmo prompt de 14/12: o `CLAUDE.md` com o bloco v14 (sem "repositório privado do sistema": ele não existe mais,
+  DEC-229) e o "nome de repositório privado" da regra da `maria/` trocado por "nome de repositório de sistema".
 
 ## Toada
 
