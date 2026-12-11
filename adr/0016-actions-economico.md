@@ -56,12 +56,12 @@ num PR de economia uma vez por projeto; o orquestrador cobra no Merge.
     de baixo como entregues. Um PR que precisa entrar sozinho antes (o ok do Jean, um SQL que apaga dado) sai do
     rascunho só quando for a vez dele.
 
-14. **Enquanto os repositórios estiverem públicos** (desde 05/12/2026, decisão do Jean, temporária), as Actions não
+14. **Os repositórios são públicos para sempre** (desde 05/12/2026; para sempre por decisão do Jean de 11/12/2026), e as Actions não
     custam: a economia extrema fica suspensa. Continuam valendo o item 12 (conferir antes de empurrar: evita o e-mail
     de falha ao Jean), o `concurrency`, o `timeout-minutes` e o cache. Ficam opcionais o rascunho na pilha e os testes
     só no topo (item 13): os testes pesados podem voltar a rodar em todo PR, e as rotinas agendadas podem voltar à
-    frequência que for útil. O Merge no topo da pilha continua (é mais rápido). Quando os repositórios voltarem a
-    privados, os itens 1 a 13 voltam inteiros.
+    frequência que for útil. O Merge no topo da pilha continua (é mais rápido). Se um repositório
+    voltar a privado um dia, os itens 1 a 13 voltam inteiros para ele.
 
 ## Consequências
 

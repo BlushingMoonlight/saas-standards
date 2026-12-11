@@ -1,6 +1,6 @@
 # CLAUDE.md — {saas}
 
-<!-- bloco-saas-standards v13 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
+<!-- bloco-saas-standards v14 — início (copiado do saas-standards; não editar à mão). ADICIONADO no topo do CLAUDE.md do repo; o conteúdo local continua abaixo. -->
 Este repositório segue os padrões de `saas-standards` (fonte única da verdade).
 **Em conflito entre este bloco e o conteúdo local abaixo, o bloco vence** (ex.: fluxo, PR, revisão, merge).
 
@@ -14,7 +14,7 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 - **GitHub Actions econômico (ADR 0016):** todo workflow de PR com `concurrency` e `cancel-in-progress` (a publicação e a cópia não cancelam), `timeout-minutes`, `paths` nos testes pesados (os de tela só quando mexe em tela; PR só de `docs/` roda só a conferência leve), o leve antes do pesado, cache, só `ubuntu-latest` e rotina agendada no mínimo necessário.
 - **Começo, meio e fim (ADR 0018):** todo prompt diz quando está pronto; chegou lá, pare e responda. Achado novo que não impede o fim vai para as Pendências do PR, não vira trabalho agora (só segurança, dado de terceiro, cliente parado ou dinheiro entram na hora). No máximo 3 itens por prompt e teto duro de 1 hora: perto disso, abra o PR com o que está pronto, liste o que faltou e pare; uma rodada de revisor por PR e só os testes do que mudou; o cliente esperando vem antes da melhoria; abra o PR e pare, sem esperar a CI longa.
 - **Recurso compartilhado: pare e pergunte.** A VPS da Hostinger e o Dokploy são de todos os projetos (ADR 0011); dentro deles, cada projeto tem o seu n8n, banco e Evolution, sem nada dividido entre projetos. A "Central RXSync" é o painel admin do RXSync e **fica**.
-<!-- bloco-saas-standards v13 — fim -->
+<!-- bloco-saas-standards v14 — fim -->
 
 ## Específico deste SaaS
 (o conteúdo local do repo continua aqui, sem ser substituído)
@@ -22,8 +22,8 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
 ---
 
 ## Variante para repo PÚBLICO
-Repo público com GitHub Pages publica o próprio `CLAUDE.md`. Nele, use o mesmo bloco v12 trocando **só** a última linha por:
+Repo público com GitHub Pages publica o próprio `CLAUDE.md`. Nele, use o mesmo bloco v14 trocando **só** a última linha por:
 
-- **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório privado do sistema antes de mexer.
+- **Recurso compartilhado: pare e pergunte.** Qualquer coisa que não seja só deste site (servidor, automações, banco, formulários que chamam o sistema) é transversal; confira no repositório do sistema (o `-sistema`) antes de mexer.
 
 (Sem descrever a infraestrutura; o resto igual.)

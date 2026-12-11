@@ -1,6 +1,6 @@
 <!--
 Modelo do arquivo padrão da Maria em cada repositório de negócio (ADR 0014). Para quem cria o arquivo
-`maria/conhecimento.md` no repositório privado de um negócio: copie a partir de "# Conhecimento da Maria" e preencha.
+`maria/conhecimento.md` no repositório de sistema de um negócio: copie a partir de "# Conhecimento da Maria" e preencha.
 Só entra o que pode ser dito ao cliente.
 
 Regras do arquivo, conferidas pela CI do negócio:

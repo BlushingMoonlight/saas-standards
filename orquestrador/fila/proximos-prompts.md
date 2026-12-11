@@ -7,10 +7,12 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 - O ADR 0017 (tokens sem desperdício, 05/12): uma linha no próximo prompt de cada sessão.
 
-- Desde 05/12/2026, 16h20, TODOS os repositórios estão públicos, por decisão do Jean, temporariamente (até
-  terminar as etapas), para as Actions não custarem. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
+- Desde 05/12/2026, 16h20, TODOS os repositórios estão públicos, e ficam assim para sempre (decisão do Jean de
+  11/12/2026), como projetos abertos. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
   senha, token ou endereço que não seja público em commit, PR, Issue ou documento; exemplos sempre inventados. Os
-  CLAUDE.md que dizem "privado" ficam como estão (a volta é prevista).
+  CLAUDE.md e os documentos que ainda dizem "privado" são corrigidos: o saas-standards neste PR; o toada-sistema
+  e o toada na primeira tarefa do Duet; o rxsync-sistema, o rxsync e o marialuisa-sistema numa linha do próximo
+  prompt de cada sessão.
 
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
 - O item 14 do ADR 0016 (05/12, 16h34): enquanto públicos, uso normal das Actions; o rascunho na pilha e os testes só
