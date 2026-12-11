@@ -8,7 +8,8 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
 
 - **Maria**, depois da limpeza em andamento: (1) o envio do que ela fez com cada lead à Central pelo contrato do
   rxsync-sistema#447 (`POST /webhook/maria/lead`, `lead.atualizado`), nascendo desligado, mais o lembrete de indicação no
-  retorno do 30º dia e o bloco v15; (2) os ajustes do teste de aceite. Ligar o painel, o chat do site, o acompanhamento
+  retorno do 30º dia e o bloco v15; (2) os ajustes do teste de aceite. (3) Tirar o valor `ok_do_jean` da lista de comandos de `ml.ordens_pendentes`,
+  apagando as ordens velhas com esse comando: ok do Jean de 11/12/2026, 13h11; precisa do snapshot do dia do Merge. Ligar o painel, o chat do site, o acompanhamento
   das clínicas e a ficha da AVX é comando com o "pode" do Jean, não programador.
 - **RXSync**, depois dos Termos v16, do #447 e do rxsync#226: (1) a Política nova (o andamento do contato com a
   assistente e os 90 dias), antes do SQL que liga a entrada; (2) o Chatwoot fora do site e o chat da Maria (#394 e
