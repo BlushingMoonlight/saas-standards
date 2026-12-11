@@ -113,3 +113,28 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 - Intervalo 0 na prospecção: com o 22 de 20 em 20 s, sai até 3 a frio por minuto. O Projeto não aceita 0, ou a `ml.validar_ritmo` exige no mínimo 1 minuto.
 - A janela de quem está saindo na `ml.ritmo_segura`: de 2 para 5 minutos.
 - Áudio longo seguido de texto: a resposta ao texto pode sair antes de o áudio transcrito entrar no banco.
+
+### Maria: do revisor do #201 (10/12, sem bloqueio, para o PR 2 do conserto)
+- O escopo do desconto: "50% off no setup" do Jean autoriza "desconto de 50%" em qualquer coisa.
+- A negação no preço: um valor no objetivo ou no "pode dizer" vale como preço mesmo numa frase com negação ("nunca por R$ 199").
+- O texto do "roteiro testado das retomadas" só existe no banco: comparar com o da missão de retomada (missões 22 e 23 já sem "confirmar com a equipe", conferido após o Merge).
+
+### Decisões do Jean (10/12, 19h34)
+- Sai da lista do dia 14 a revisão "Maria autônoma" (o conserto em curso já cobre).
+- A conversa da Maria fica só no Opus por enquanto (verba de US$ 200; o gasto de 10/12 ficou abaixo de US$ 5). Sai a comparação Opus x Sonnet.
+- Cadastro do site que parou: a Maria chama poucas horas depois (não 24 h), porque no dia seguinte a pessoa já pode ter fechado com outro.
+- RXSync: a agenda de papel pela foto vira recurso dentro do painel da clínica (tirar a foto e converter na importação). Fila da RXSync.
+- Maria em sessões paralelas (10/12): sessão 1 = conserto (PRs 2 e 3), sql 134–139 e DEC 346–349; sessão 2 = a entrada dos leads, sql 140–144 e DEC 350–354; sessão 3 = mesma pessoa com outro número, os pontos do #200, o Opus, sql 145–149 e DEC 355–359.
+- #207 (revisor): falta no testes/banco/150 o caso da pergunta repetida com resposta; da relação que sai se perdem campos próprios (contato da conversa, retornos, próximo passo).
+- #204 (revisor): o soltar responde ok para quem já saiu; o cabeçalho do 'Montar o aviso' do 30 ainda diz que nunca leva texto de conversa.
+
+### Maria, decisões do Jean (11/12, 00h54), para o próximo prompt da sessão principal
+- Robô seguido: fica como está, para na segunda mensagem automática seguida (DEC-373 confirmada).
+- Gênero nos avisos: usar o artigo pelo nome ("aquela da semana passada"), substituindo em parte a DEC-316 nos avisos ao Jean; nome ambíguo continua neutro.
+- As colunas mensagens.aviso_ia e aviso_ia_antigo: apagar (ok do Jean dado; PR que apaga dado, com o snapshot do dia antes do Merge).
+
+### Maria, para 14/12 (o que sobrou de 10/12)
+- Teste de aceite com lead real do site até o link do teste grátis, sem o Jean.
+- A publicação no n8n da Maria esgota o tempo na primeira tentativa (ConnectTimeout no publicar_n8n.mjs); achar a causa.
+- O gasto do Opus na conversa contra o teto (DEC-358).
+- Pendências dos revisores: a empresa no aviso se a relação da AVX sumir (precisa de plano de banco); o retorno que não volta no número sem ficha; a ficha juntada sem a data do robô; o "parar retornos" reconhecido pelo texto exato; o "não é comigo" sem o número de quem decide; o "esquecer" ainda encerra a permanente vazia (reabre sozinha).
