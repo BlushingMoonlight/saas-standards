@@ -26,3 +26,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0018 — Começo, meio e fim: o teto de 1 hora e no máximo 3 itens por prompt (`0018-comeco-meio-e-fim.md`; o número repetido fica, porque os CLAUDE.md citam "ADR 0018" por este)
 - 0019 — O programador aberto pelo orquestrador: um agente por tarefa, o orquestrador revisa, mergeia e notifica
 - 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga
+- 0021 — Dokploy: sem MCP por enquanto (o gratuito não tem papel só de leitura); a leitura do banco é por projeto, pelo n8n, no molde da Maria

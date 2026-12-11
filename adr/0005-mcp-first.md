@@ -1,6 +1,6 @@
 # ADR 0005 — MCP-first (com modos de acesso)
 
-- **Status:** aceito
+- **Status:** aceito (o item "Dokploy fica sem MCP" reconfirmado pelo ADR 0021, 11/12/2026, com a pesquisa)
 - **Data:** 2026-11-30 (revisado após ler os repos)
 
 ## Contexto
