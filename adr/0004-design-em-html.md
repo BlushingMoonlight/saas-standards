@@ -6,7 +6,7 @@
 - **Data:** 2026-11-30, reescrito em 2026-12-01 com o Jean
 
 ## Contexto
-Os SaaS seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Toada). O design mora em código: o `tokens.css` é a fonte única dos valores e os protótipos em HTML, com capturas do Playwright, mostram as telas no iPad. O que o Jean quer evitar é gastar muitos tokens a cada ajuste de visual.
+Os SaaS seguem "primeiro o fluxo, depois o design" (RXSync DEC-192; o Toada também seguia, até ser encerrado em 11/12/2026, ADR 0020). O design mora em código: o `tokens.css` é a fonte única dos valores e os protótipos em HTML, com capturas do Playwright, mostram as telas no iPad. O que o Jean quer evitar é gastar muitos tokens a cada ajuste de visual.
 
 ## Decisão — o caminho de toda tela ou mudança visual
 1. **Fluxograma** das telas, ações e toques (sem visual), como já é.
@@ -14,7 +14,7 @@ Os SaaS seguem "primeiro o fluxo, depois o design" (RXSync DEC-192, Toada). O de
 3. **Protótipo em HTML**, onde acontecem as idas e vindas até ficar redondo, com capturas para o Jean aprovar no iPad.
 4. **Só então o código de verdade.**
 
-Escopo: tudo passa pelo padrão, inclusive o que já existe. **Toada:** as telas do protótipo passam pela pesquisa e pelo protótipo antes das telas reais. **RXSync:** o site e o painel são redesenhados por inteiro. **AVX:** o site novo, o App AVX e o painel técnico nascem no padrão, depois do fluxograma da Fase 1. **Maria Luísa:** a única tela é o painel de TV, só de leitura (`marialuisa-painel`, 03/12/2026, ADR 0009 item 6), que passa pela pesquisa, pelo protótipo e pelo código como qualquer outra.
+Escopo: tudo passa pelo padrão, inclusive o que já existe (o Toada foi encerrado em 11/12/2026, ADR 0020). **RXSync:** o site e o painel são redesenhados por inteiro. **AVX:** o site novo, o App AVX e o painel técnico nascem no padrão, depois do fluxograma da Fase 1. **Maria Luísa:** a única tela é o painel de TV, só de leitura (`marialuisa-painel`, 03/12/2026, ADR 0009 item 6), que passa pela pesquisa, pelo protótipo e pelo código como qualquer outra.
 
 ## A pesquisa vem sempre antes (05/12/2026, pedido do Jean)
 

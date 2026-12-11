@@ -19,7 +19,7 @@ cabeça.
    cada resultado, escrevem "O que o Jean faz à mão" (só o obrigatório, passo a passo), e o orquestrador põe na lista.
 3. **Os detalhes ficam no projeto.** A tarefa na lista é curta e aponta para o PR, a Issue ou o documento do projeto,
    onde está o passo a passo. As Issues de projeto que já guardavam tarefas do Jean (a rxsync-sistema#167, os índices
-   como a toada-sistema#85) continuam como o detalhe daquele projeto, escritas pela sessão dele, e não são a lista: toda
+   de cada projeto (o Toada foi encerrado em 11/12/2026, ADR 0020)) continuam como o detalhe daquele projeto, escritas pela sessão dele, e não são a lista: toda
    tarefa que estiver nelas entra também na saas-standards#2. O "não mantém lista própria" do item 2 quer dizer isto:
    nenhuma lista nova, e nenhuma tarefa do Jean só no projeto.
    A lista agrupa por quando; o passo a passo dentro de cada tarefa segue agrupado por lugar (ADR 0008).

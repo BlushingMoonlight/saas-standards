@@ -4,11 +4,11 @@ Para o orquestrador e para o Jean. Guarda as ideias e as definições das conver
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
 
-Atualizado em 06/12/2026.
+Atualizado em 06/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
 
 ## 1. A ordem do trabalho
 
-- **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa, o Toada e a AVX, bem feitos, no padrão.
+- **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa e a AVX, bem feitos, no padrão.
 - **Regra do Jean (06/12):** o que é brainstorm (mudança pesada, empresa nova, padrão novo que mexe nos projetos em andamento) fica para a segunda etapa; agora só o que fecha a primeira.
 - **Segunda etapa (depois):** o motor white label e a entrada padrão (seções 3 e 5). Revisão marcada para 14/12/2026, 10h10,
   e só começa se a primeira etapa tiver fechado. Também no `BACKLOG.md`, seção "Segunda etapa".
@@ -21,7 +21,6 @@ Atualizado em 06/12/2026.
 - **As empresas:**
   - **RXSync:** atendimento com IA para clínicas (e, no futuro, o motor white label de agendamento e atendimento);
   - **AVX:** automação residencial, no mundo físico;
-  - **Toada:** app experimental, só para amigos, de graça e por convite; fica fora da Maria;
 - **Cada negócio novo** nasce ligado à API da Maria e pode virar frente da empresa de agentes.
 
 ## 3. O motor white label (segunda etapa)
@@ -42,18 +41,16 @@ Atualizado em 06/12/2026.
 
 ## 5. Painel e Central (o vocabulário de todas as empresas)
 
-- **O painel é do cliente.** É onde o cliente de cada empresa usa o produto (a clínica, o morador, o usuário do Toada,
-  o escritório).
+- **O painel é do cliente.** É onde o cliente de cada empresa usa o produto (a clínica, o morador, o escritório).
 - **A Central é do dono.** É onde o Jean administra a empresa: clientes, pedidos, falhas, cobrança, ajustes.
-- **Cada empresa tem a sua Central,** no mesmo padrão: a do RXSync (a "Central RXSync", que já existe), a do Toada (o
-  administrador), a da AVX (o painel técnico) e a da Maria (hoje o Projeto, a leitura e o painel de TV).
+- **Cada empresa tem a sua Central,** no mesmo padrão: a do RXSync (a "Central RXSync", que já existe), a da AVX (o painel técnico) e a da Maria (hoje o Projeto, a leitura e o painel de TV).
 - **Tudo o mais padronizado possível:** os mesmos nomes, a mesma organização, as mesmas telas onde a função é a mesma
   (entrar, falhas, pedidos, ajustes, aparelhos), para o Jean nunca se perder entre uma e outra.
 - **Definido (06/12):** a Central única é a do motor white label. A RXSync (que continua sendo a RXSync), o salão, a
   estética automotiva e as próximas áreas dividem a mesma Central, porque são o mesmo motor. As outras empresas (AVX,
-  Toada, Maria) têm cada uma a sua Central, no mesmo padrão.
+  Maria) têm cada uma a sua Central, no mesmo padrão.
 - **Vocabulário fixo:** **Central** é a do dono e dos administradores; **painel** é o do cliente ou usuário (a clínica
-  no RXSync, o usuário no Toada, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
+  no RXSync, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
 - **A entrada padrão (decidido pelo Jean em 06/12; feito na segunda etapa, a partir de 14/12):** as telas e o método de entrar são exatamente
   iguais em todas as Centrais e em todos os painéis, com dois kits prontos para copiar: o **kit da Central** (dono e
   administradores) e o **kit do painel** (clientes e usuários). Cada kit tem as telas em HTML, o workflow do n8n e o
@@ -69,15 +66,13 @@ Atualizado em 06/12/2026.
   cada empresa.
 - **O modelo é o cadastro progressivo da RXSync** (pesquisado a fundo e aplicado no CP-1 a CP-6): a conta nasce com o
   mínimo (nome, e-mail e WhatsApp, um aceite e um código no e-mail) e o resto é pedido depois, dentro do painel, quando
-  faz sentido. **A conferir na segunda etapa:** se esse modelo serve de fato a todas as empresas (o Toada é por convite
-  e tem a idade de 14 a 17; a AVX é por convite do titular da casa), e o que muda em cada uma.
+  faz sentido. **A conferir na segunda etapa:** se esse modelo serve de fato a todas as empresas (a AVX é por convite do titular da casa), e o que muda em cada uma.
 - **Depois da conta, é uma árvore:** cada plataforma pede os dados dela. As marcas do motor white label variam pouco
-  entre si (a clínica, o salão, a estética automotiva); a AVX é outra coisa (a casa, os moradores, as peças); o Toada
-  outra (o corpo, os objetivos, o responsável).
+  entre si (a clínica, o salão, a estética automotiva); a AVX é outra coisa (a casa, os moradores, as peças).
 
 ### 5.2 Os fluxogramas, os organogramas e a árvore global (06/12)
 
-- Cada empresa já tem a sua árvore e os seus fluxos (`docs/fluxo/arvore.md` e `docs/fluxo/` no Toada, na AVX e na
+- Cada empresa já tem a sua árvore e os seus fluxos (`docs/fluxo/arvore.md` e `docs/fluxo/` na AVX e na
   Maria; `docs/mapa/` na RXSync).
 - **A árvore global do grupo:** um documento no `saas-standards` (`orquestrador/arvore-global.md`, em Mermaid, para
   ver no iPad) que junta tudo: o organograma (o Jean, a Maria e os papéis dela, as empresas, as Centrais e os painéis)
@@ -94,7 +89,7 @@ Atualizado em 06/12/2026.
   comandos. Se a IA da Maria errar, o atendimento das marcas continua de pé.
 - **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro (a saúde
   talvez num banco à parte, pela LGPD; a análise decide). Uma Central para todas as marcas dele.
-- A AVX e o Toada ficam fora do motor, cada um com a sua Central.
+- A AVX fica fora do motor, com a sua Central.
 
 ### 6.1 As portas entre a Maria e as empresas (06/12)
 
@@ -105,7 +100,7 @@ Atualizado em 06/12/2026.
   comunicação que já existe.
 - **A API de cada empresa para a Maria (uma por empresa, no mesmo padrão):** por onde a Maria age dentro da empresa
   (liberar teste, marcar reunião, corrigir cadastro, responder um cliente pelo Jean). Hoje só existe o começo (o
-  "pare" e o "esquecer"). A RXSync (o motor), a AVX e as próximas têm; o Toada não (é independente).
+  "pare" e o "esquecer"). A RXSync (o motor), a AVX e as próximas têm.
 - **Segurança:** cada ação nasce desligada e o Jean liga uma por uma (touch point); dinheiro e apagar dado pedem o
   "pode" dele; tudo fica registrado. A Maria age como representante do Jean, nunca acima dele.
 
@@ -127,7 +122,7 @@ Atualizado em 06/12/2026.
 
 Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
 1. **Credencial sempre com id** em todo workflow e uma lista `scripts/credenciais.json` em todo repositório, com a
-   regra de cada credencial só no serviço dela (a lição do incidente do Toada de 06/12).
+   regra de cada credencial só no serviço dela (a lição de um incidente de credencial de 06/12).
 2. **Conferidores que comparam conteúdo, não texto** (a lição da cópia diária da Maria de 06/12), num módulo comum.
 3. **Termos e Política com versão automática:** sem chave de ligar na Central, o e-mail de 30 dias sai sozinho e o
    envio fica registrado (o que a RXSync está fazendo agora vira o padrão de todas).
@@ -137,7 +132,7 @@ Além da entrada padrão (seção 5), para tudo ficar igual entre as empresas:
 6. **Telas comuns da Central iguais:** entrar, Falhas, Pedidos, Ajustes, Aparelhos, Registro.
 7. **O modelo de site** (SEO, GEO, os 13 guias, FAQPage, robots.txt, sitemap) num template para copiar.
 8. **O registro do aceite e a exclusão de conta (LGPD)** no mesmo desenho em todas.
-9. **O painel de custo de IA** igual em todas as Centrais (o Toada já tem um).
+9. **O painel de custo de IA** igual em todas as Centrais.
 10. **A conferência de que o n8n está no ar** e a cópia diária iguais em todos os repositórios.
 
 ## 7.1 O que virou decisão hoje (06/12) e onde está
@@ -154,7 +149,6 @@ Para não reabrir: estas já valem e estão escritas no lugar certo.
 - **Termos da RXSync sem chave de ligar:** a versão vale sozinha e o e-mail de 30 dias sai sozinho (pedido em 06/12 à
   sessão da RXSync).
 - **A Evolution da AVX não grava as conversas** (a Q-213; pedido em 06/12 à sessão da AVX).
-- **O Toada:** sem domínio por enquanto; contato de privacidade privacidade@duartecavalheiro.com, que chega no Resend.
 - **A agenda do Jean:** o que está no passado foi feito; o que não foi é remarcado para a frente; tarefas com "[Tarefa]".
 - **Tudo que o Jean copia** vai numa caixa própria, com o botão de copiar.
 
@@ -163,7 +157,7 @@ Para não reabrir: estas já valem e estão escritas no lugar certo.
 Decisão do Jean: partir do princípio de que **todos os repositórios são públicos para sempre**, como projetos open
 source, com tudo o que isso pede de segurança e de documentação.
 - **Agora (já estão públicos):** a varredura de segredos e a proteção no push ligadas em todos (em 06/12 estavam
-  desligadas no saas-standards, no rxsync-sistema, no marialuisa-sistema, no marialuisa-painel, no toada-sistema e no
+  desligadas no saas-standards, no rxsync-sistema, no marialuisa-sistema, no marialuisa-painel e no
   avxautomacao-sistema; o proxy não deixa o orquestrador mudar, então é passo do Jean).
 - **Segunda etapa:** a licença de cada repositório (ou "todos os direitos reservados", que também é uma escolha), o
   SECURITY.md (como avisar uma falha), um README para quem chega de fora em cada repositório, a proteção da `main` por
@@ -223,14 +217,6 @@ source, com tudo o que isso pede de segurança e de documentação.
   conta criada pelo link, 15% na primeira mensalidade de quem chega e o mês grátis sozinho para quem indicou, só depois
   dos 7 dias e do pagamento confirmado. Em 14/12: conferir de ponta a ponta no Asaas de testes, conferir se o caminho no
   painel está fácil de achar e ligar a chave. Os Termos v13 (Anexo V) já cobrem.
-
-## 7.4 Toada para triatletas e ultras (10/12)
-
-- **Em aberto, para depois de 14/12:** o tipo de carga "triathlon, foco no Ironman", a trilha que sobe aos poucos do
-  treino normal ao Ironman, a Dani com os mecanismos para esses atletas e a pesquisa também na página de apresentação.
-- Já decidido pelo Jean: só a Polar; faixas com fonte no modo geral; mensagens fixas do coração e da hiponatremia;
-  plano individual longo só no Modo profissional; teto de corrida de 21,1 km.
-- Tudo (os 3 relatórios, as notas e as decisões): [fila/toada-triathlon/](fila/toada-triathlon/LEIA-ME.md).
 
 ## 7.5 O que ficou de 10/12 para 14/12
 

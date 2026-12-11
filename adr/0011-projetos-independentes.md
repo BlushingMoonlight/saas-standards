@@ -13,7 +13,7 @@ risco de um projeto depender do serviço de outro: um problema num atinge o outr
 compartilhado".
 
 ## Decisão
-1. **Nada de ligação entre projetos** (o Jean, 01/12/2026). Cada projeto (RXSync, Toada, AVX, Maria Luísa) tem os
+1. **Nada de ligação entre projetos** (o Jean, 01/12/2026). Cada projeto (RXSync, AVX, Maria Luísa) (o Toada foi encerrado em 11/12/2026, ADR 0020) tem os
    **próprios** serviços, num projeto próprio do Dokploy: o n8n (com o Postgres dele), a Evolution, o banco e as
    credenciais. Nenhum projeto chama um workflow, uma instância, um banco ou uma credencial de outro.
 2. **O que continua sendo um só** é a infraestrutura de baixo: a VPS da Hostinger e o Dokploy. Mexer nelas (fora do
@@ -21,8 +21,8 @@ compartilhado".
 3. **Contas de fora** (OpenAI, Asaas, domínio): cada projeto usa a sua quando ela existir. Onde ainda não existe,
    o projeto registra a dependência como pendência no `BACKLOG.md`, nunca como desenho definitivo. **Exceção, o Resend**
    (o Jean, 01/12/2026): uma conta só, com **uma chave da API por projeto, só de envio e restrita ao domínio dele**.
-   Os domínios: o RXSync usa o `rxsync.com.br` e a AVX o `avxautomacao.com.br`; a **Maria Luísa e o Toada usam o
-   `duartecavalheiro.com`** (o domínio do Jean), cada um com a sua chave. Nenhum projeto usa a chave de outro.
+   Os domínios: o RXSync usa o `rxsync.com.br` e a AVX o `avxautomacao.com.br`; a **Maria Luísa usa o
+   `duartecavalheiro.com`** (o domínio do Jean), com a sua chave (o Toada foi encerrado em 11/12/2026, ADR 0020). Nenhum projeto usa a chave de outro.
 4. **O que sai do jeito antigo**, em ordem:
    - a Maria Luísa: Evolution própria no projeto `ml` (DEC-034 dela) ✅;
    - a AVX: n8n e Evolution próprios no projeto dela do Dokploy; o mordomo nasce neles;

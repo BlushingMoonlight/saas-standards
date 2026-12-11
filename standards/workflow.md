@@ -1,6 +1,6 @@
 # Fluxo de desenvolvimento (nos repos de SaaS)
 
-Baseado no que RXSync e Toada já fazem. Vale pros **repos de SaaS**; o próprio `saas-standards` segue o ADR 0007 (commit direto, aprovação do Jean na conversa).
+Baseado no que RXSync e Maria Luísa já fazem. Vale pros **repos de SaaS**; o próprio `saas-standards` segue o ADR 0007 (commit direto, aprovação do Jean na conversa).
 
 - **Tudo por Pull Request, em português**, pequeno e legível no iPad. Modelo em `.github/pull_request_template.md`.
 - **Nunca push direto na `main`.** Exceção: os commits `[backup]` das Actions e o toque em `.github/backup-agora`.

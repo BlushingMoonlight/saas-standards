@@ -17,7 +17,7 @@ Vale para as sessões de Claude Code de todos os projetos e para o orquestrador:
 5. **Relatórios curtos:** o que entrou, os links em ordem de Merge e o que o Jean faz à mão. Sem narrar cada passo.
 6. **Sem retrabalho por dúvida:** quando faltar uma decisão do Jean, perguntar no relatório em vez de fazer duas
    versões.
-7. **A IA dos produtos** (Maria, Rúbia, Dani, mordomo): o modelo mais barato que faz bem cada tarefa, com o contexto
+7. **A IA dos produtos** (Maria, Rúbia; a Dani saiu com o Toada, encerrado em 11/12/2026, ADR 0020): o modelo mais barato que faz bem cada tarefa, com o contexto
    enxuto (só o que a resposta precisa), e cache de prompt onde o fornecedor oferecer. Trocar de modelo só com teste
    (como o "trocar modelo" da Maria).
 

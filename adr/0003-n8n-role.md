@@ -9,7 +9,7 @@ Uma versão anterior deste ADR mandava "aposentar as GitHub Actions e editar o n
 - `publicar.yml`: publica **só no Merge na `main`** (dado pelo orquestrador, com a CI verde; ADR 0008), com prova OIDC de que roda na `main`, em ordem fixa (workflow 00 → SQL → demais workflows).
 - `backup.yml`: cópia diária do n8n pro git (detecta divergência).
 - `central.yml`: alimenta o painel Central RXSync (feature real).
-O Toada segue o mesmo padrão (DEC-005).
+O Toada seguia o mesmo padrão (DEC-005) (o Toada foi encerrado em 11/12/2026, ADR 0020).
 
 ## Decisão
 1. **Git é a única via de escrita em produção.** PR → conferência → Merge do orquestrador, com a CI verde (ADR 0008) → publicação automática. As Actions **ficam**.

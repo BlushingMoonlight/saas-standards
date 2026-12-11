@@ -4,7 +4,8 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 
 ## A ordem até 100% (decisão do Jean, 11/12/2026, 11h05)
 
-A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; depois das duas, a AVX.
+A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. O Toada foi encerrado em 11/12/2026
+(ADR 0020) e saiu da fila.
 
 - **Maria**, depois da limpeza em andamento: (1) o envio do que ela fez com cada lead à Central pelo contrato do
   rxsync-sistema#447 (`POST /webhook/maria/lead`, `lead.atualizado`), nascendo desligado, mais o lembrete de indicação no
@@ -17,7 +18,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
   existir; o #429 entra com o sim da Larissa. (5) O botão para tirar uma clínica do programa de indicação, na Central
   (ok do Jean, 11/12, 14h45): entra no #450, que segue em rascunho até o Asaas.
 
-## A segunda etapa, decidida pelo Jean (11/12/2026, 15h47; o Toada fica fora de tudo, pausado)
+## A segunda etapa, decidida pelo Jean (11/12/2026, 15h47)
 
 - **Sem data, só no brainstorm:** o motor white label (seção 3) e a árvore global (5.2).
 - **Agora, na fila da RXSync:** todo cadastro é um lead (5.1), só na RXSync (a AVX não tem cadastro).
@@ -39,7 +40,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
 ## Todas as sessões
 
 - O bloco do CLAUDE.md v15 (ADR 0019, 11/12): no próximo programador de cada repositório, trocar o bloco do topo do
-  CLAUDE.md pelo de `templates/CLAUDE.md` (a variante pública no `rxsync` e no `avxautomacao`). O Toada só quando voltar.
+  CLAUDE.md pelo de `templates/CLAUDE.md` (a variante pública no `rxsync` e no `avxautomacao`).
 
 
 - O ADR 0017 (tokens sem desperdício, 05/12): uma linha no próximo prompt de cada sessão.
@@ -47,8 +48,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
 - Desde 05/12/2026, 16h20, TODOS os repositórios estão públicos, e ficam assim para sempre (decisão do Jean de
   11/12/2026), como projetos abertos. Regra mais forte: nunca dado de cliente, telefone, e-mail, CPF,
   senha, token ou endereço que não seja público em commit, PR, Issue ou documento; exemplos sempre inventados. Os
-  CLAUDE.md e os documentos que ainda dizem "privado" são corrigidos: o saas-standards neste PR; o toada-sistema
-  e o toada quando o Toada voltar (o Jean não quer nada do Toada por enquanto, 11/12); o rxsync-sistema, o rxsync e o marialuisa-sistema numa linha do próximo
+  CLAUDE.md e os documentos que ainda dizem "privado" são corrigidos: o saas-standards neste PR; o rxsync-sistema, o rxsync e o marialuisa-sistema numa linha do próximo
   prompt de cada sessão.
 
 - A regra do ADR 0016, item 12 (conferir antes de empurrar), no fim de cada prompt.
@@ -115,13 +115,9 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
 - No mesmo prompt de 14/12: o `CLAUDE.md` com o bloco v14 (sem "repositório privado do sistema": ele não existe mais,
   DEC-229) e o "nome de repositório privado" da regra da `maria/` trocado por "nome de repositório de sistema".
 
-## Toada
-
-- Enviado 06/12, 10h: o resumo do e-mail com chave secreta, a Política (pedido de acesso e tempo de uso), a Q-210 (sem domínio por enquanto), os PRs 15 e 16. Esperando o Jean: o protótipo do site e as Q-207 a Q-214 (exceto a 210).
-
 ## Segunda etapa (não é prompt agora)
 
-- O motor white label: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as quatro; revisão em 14/12/2026.
+- O motor white label: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as três; revisão em 14/12/2026.
 
 ## RXSync, para o próximo prompt (anotado em 10/12, 15h46)
 - **Todas as clínicas no Claude agora (decisão do Jean, 15h45, ciente do risco):** tirar a `rx_ia_claude_termos_ok` do caminho da `rx_ia_escolher` (SQL novo); a `ia_claude_todas` ligada (o Jean ligou às 15h44) basta; a OpenAI só de reserva; DEC nova com a decisão e o risco; a Política em vigor cita a Anthropic (ajustar se não citar, sem aviso extra); testes; revisor Opus.

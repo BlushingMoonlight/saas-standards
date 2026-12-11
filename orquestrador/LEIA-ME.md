@@ -70,7 +70,7 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 
 - `gh` (a API do GitHub) para PRs, Actions e Issues.
 - Os conectores de leitura: "n8n Maria Luísa (leitura)" (Ler estado, Ler conversa, Ler CRM, Buscar empresas, Pesquisar
-  na internet), "n8n RXSync", "n8n Toada" (só leitura; escrita sempre por PR).
+  na internet), "n8n RXSync" (só leitura; escrita sempre por PR).
 - O Google Calendar do Jean, para os eventos das janelas, e os lembretes agendados da própria conversa.
 - As Actions que o orquestrador dispara: a "Fase 4" do `rxsync-sistema` (`fase4.yml`, entradas `acao` e `destino`), a
   "Publicar" de cada `-sistema` (entrada `todos`).

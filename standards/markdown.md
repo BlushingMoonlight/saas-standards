@@ -12,4 +12,4 @@ Os docs markdown (`CLAUDE.md`, `docs/`, ADRs, DECs, PRs) **são** a comunicaçã
 - **Caminhos e nomes de botão** citados entre aspas e conferidos, quando o repo tiver essa checagem (RXSync).
 - **PR** em PT, pequeno, com a seção "Fluxo e design" (árvore + toques) quando mexe em comportamento.
 
-Isto formaliza o que o RXSync e o Toada já fazem — é a base pras IAs lerem todo repo do mesmo jeito.
+Isto formaliza o que o RXSync e a Maria Luísa já fazem — é a base pras IAs lerem todo repo do mesmo jeito.
