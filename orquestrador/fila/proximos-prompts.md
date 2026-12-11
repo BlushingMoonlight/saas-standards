@@ -150,3 +150,4 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 - 22: ligar a ficha da AVX, mas sem reunião logo de cara: primeiro escutar, conversar, mostrar conhecimento; a reunião vem quando fizer sentido.
 - 27: a Maria escolhe o nicho e a cidade na empresa de agentes: fica.
 - 14: dúvida do Jean sobre o papel da Maria na indicação (em aberto).
+- 14 (resposta do Jean, 11/12, 08h52): a Maria só lembra a clínica cliente, na conversa do 30º dia, que ela tem o link de indicação e o ganho (1 mês grátis para quem indica, 15% para a indicada). Nada para a indicada; o resto é do painel da RXSync. Liga junto com a indicação (14/12).
