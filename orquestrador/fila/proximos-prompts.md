@@ -151,3 +151,4 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 - 27: a Maria escolhe o nicho e a cidade na empresa de agentes: fica.
 - 14: dúvida do Jean sobre o papel da Maria na indicação (em aberto).
 - 14 (resposta do Jean, 11/12, 08h52): a Maria só lembra a clínica cliente, na conversa do 30º dia, que ela tem o link de indicação e o ganho (1 mês grátis para quem indica, 15% para a indicada). Nada para a indicada; o resto é do painel da RXSync. Liga junto com a indicação (14/12).
+- Plano do #218 aprovado pelo Jean (11/12, 09h30): guardar o negócio que ligou a empresa à pessoa (a coluna, com o antigo vazio; quem veio dos dois negócios vê em cada aviso só a empresa daquele negócio). Vai para a sessão principal da Maria depois que o PR da sessão nova 2 (prospecção e ficha da AVX) entrar; a nova 2 é encerrada.
