@@ -138,3 +138,15 @@ O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando
 - A publicação no n8n da Maria esgota o tempo na primeira tentativa (ConnectTimeout no publicar_n8n.mjs); achar a causa.
 - O gasto do Opus na conversa contra o teto (DEC-358).
 - Pendências dos revisores: a empresa no aviso se a relação da AVX sumir (precisa de plano de banco); o retorno que não volta no número sem ficha; a ficha juntada sem a data do robô; o "parar retornos" reconhecido pelo texto exato; o "não é comigo" sem o número de quem decide; o "esquecer" ainda encerra a permanente vazia (reabre sozinha).
+
+### Maria, as decisões do Jean sobre o futuro (11/12, 08h42)
+- Ficam: 1 teste de aceite; 2 a 8 ajustes dos revisores; 13 a Central sabe o que a Maria fez com cada lead; 9 o manual de operar a empresa de agentes (o orquestrador escreve); 26 novo: o cliente da AVX ou da RXSync marca reunião vendo os horários livres do Jean.
+- Saem: 15 e 16 os resumos do dia e da semana (nada de mensagem automática; os números ficam no painel); 19 a troca do número (o Jean avisa se bloquear); 23 orçamento a fornecedores da AVX; 25 contas e compras; 29 vender agentes; 30 touch points como ecossistema; 31 estudo do agente da Meta; 11 e 12 já feitos.
+- 10: a missão 6 foi teste: encerrar. Na prospecção nova, quem já recebeu mensagem a frio não recebe de novo (controle no CRM dela).
+- 17 e 24 juntos: a Maria só comenta (Issue com o que ela notou); nada entra sozinho no código; o orquestrador lê e põe no próximo prompt do Claude Code. Sai a rodada diária automática de PR.
+- 18: ligar o painel de TV.
+- 20: ligar o chat do site da RXSync (rxsync.chat); quem responder segue pelo roteiro, levando em conta tudo o que já foi conversado.
+- 21: ligar todo o acompanhamento das clínicas (onboarding, teste acabando, WhatsApp caiu, check-in, retenção, cobrança).
+- 22: ligar a ficha da AVX, mas sem reunião logo de cara: primeiro escutar, conversar, mostrar conhecimento; a reunião vem quando fizer sentido.
+- 27: a Maria escolhe o nicho e a cidade na empresa de agentes: fica.
+- 14: dúvida do Jean sobre o papel da Maria na indicação (em aberto).
