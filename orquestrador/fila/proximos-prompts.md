@@ -17,6 +17,22 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; o Toada fica pausado; de
   existir; o #429 entra com o sim da Larissa. (5) O botão para tirar uma clínica do programa de indicação, na Central
   (ok do Jean, 11/12, 14h45): entra no #450, que segue em rascunho até o Asaas.
 
+## A segunda etapa, decidida pelo Jean (11/12/2026, 15h47; o Toada fica fora de tudo, pausado)
+
+- **Sem data, só no brainstorm:** o motor white label (seção 3) e a árvore global (5.2).
+- **Agora, na fila da RXSync:** todo cadastro é um lead (5.1), só na RXSync (a AVX não tem cadastro).
+- **Fila, só RXSync (e a Maria onde couber):** a entrada padrão, só a Central e o painel da RXSync (5); a API da
+  RXSync para a Maria (6.1); a credencial com id e a lista (7.1); os conferidores que comparam conteúdo (7.2); os
+  e-mails no mesmo molde (7.5); o aceite e a exclusão de conta no mesmo desenho (7.8); o painel de custo de IA na
+  Central da RXSync (7.9); a conferência do n8n e a cópia diária iguais na Maria e na RXSync (7.10); os repositórios
+  abertos (7.2: licença, SECURITY.md, README, proteção da main, Dependabot, varredura do histórico).
+- **Upgrades da RXSync (7.3):** as imagens na página inicial e o painel como software, sem mudança drástica e sempre
+  preservando o SEO e o GEO; o MCP do Dokploy só de leitura.
+- **Saíram:** os Termos e a Política com envio automático (o Jean manda o aviso ele mesmo); o modelo de site (7.7: o
+  site não muda); as telas comuns de várias Centrais (7.6: só existe a Central da RXSync).
+- **Esperam o Jean entender:** a Maria só conversa (6.2), a consulta livre aos dados dela (6.2), os alarmes iguais
+  (7.4) e mostrar à clínica a assistente calada (7.3).
+
 ## Todas as sessões
 
 - O bloco do CLAUDE.md v15 (ADR 0019, 11/12): no próximo programador de cada repositório, trocar o bloco do topo do
