@@ -28,7 +28,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
   Central da RXSync (7.9); a conferência do n8n e a cópia diária iguais na Maria e na RXSync (7.10); os repositórios
   abertos (7.2: licença, SECURITY.md, README, proteção da main, Dependabot, varredura do histórico).
 - **Upgrades da RXSync (7.3):** as imagens na página inicial e o painel como software, sem mudança drástica e sempre
-  preservando o SEO e o GEO; o MCP do Dokploy só de leitura (desenho no ADR 0021; falta o código em `infra/dokploy-leitura/`).
+  preservando o SEO e o GEO; a leitura do banco pelo n8n, no molde da Maria (o MCP do Dokploy não será montado por enquanto, ADR 0021).
 - **Saíram:** os Termos e a Política com envio automático (o Jean manda o aviso ele mesmo); o modelo de site (7.7: o
   site não muda); as telas comuns de várias Centrais (7.6: só existe a Central da RXSync).
 - **Também entram (Jean, 11/12, 15h49):** a Maria só conversa, sem comando exato (6.2); a consulta livre só de

@@ -24,7 +24,7 @@ Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `centr
 **Orquestrador** (este chat): decide e coordena. **Claude Code por SaaS:** executa o código. **Subagentes:** paralelizam e revisam. Paralelo só sem conflito; transversal serializado.
 
 ## Fluxo de desenvolvimento
-**Fluxograma → pesquisa de design → protótipo em HTML → código** (`standards/fluxograma.md`). Tudo por PR; o Merge é do orquestrador, depois do revisor e com a CI verde (PR que apaga dado em produção espera o ok do Jean) (`standards/workflow.md`, ADR 0008). Integração por MCP, leitura em produção; o Dokploy fica sem MCP para mudar e a infra é feita pelo Jean no painel, com passo a passo do orquestrador; o orquestrador só lê o estado pelo conector `Dokploy (leitura)` (`standards/mcp-first.md`, ADR 0005 e 0021). Docs em markdown padronizado (`standards/markdown.md`).
+**Fluxograma → pesquisa de design → protótipo em HTML → código** (`standards/fluxograma.md`). Tudo por PR; o Merge é do orquestrador, depois do revisor e com a CI verde (PR que apaga dado em produção espera o ok do Jean) (`standards/workflow.md`, ADR 0008). Integração por MCP, leitura em produção; o Dokploy fica sem MCP e a infra é feita pelo Jean no painel, com passo a passo do orquestrador (`standards/mcp-first.md`, ADR 0005 e 0021); o banco de cada projeto é lido pelo n8n dele, num conector de leitura no molde da Maria. Docs em markdown padronizado (`standards/markdown.md`).
 
 ## Produtos
 - **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **a CLI-904**. O projeto de um ex-cliente saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
