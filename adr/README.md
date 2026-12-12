@@ -13,7 +13,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0006 — Agentes autônomos, incrementais
 - 0007 — Modelo de operação (Claude Code por SaaS)
 - 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes (a rodada diária e o Merge por risco valem a partir do PR 19 do plano da Maria)
-- 0009 — Maria Luísa: comandos por MCP em lista fechada (alterado pelo 0014)
+- 0009 — Maria Luísa: comandos por MCP em lista fechada (alterado pelo 0014; o grupo direto das ordens e a consulta livre em 12/12/2026)
 - 0010 — AVX: o acesso remoto às Centrais pelo Headscale (itens 3, 4 e 5 trocados pelo 0013)
 - 0011 — Projetos independentes: nenhum serviço é dividido entre projetos (exceção: a API da Maria, 0014)
 - 0012 — Banco: dentro do projeto de cada um, no Dokploy
