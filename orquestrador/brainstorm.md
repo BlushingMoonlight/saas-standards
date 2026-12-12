@@ -4,7 +4,7 @@ Para o orquestrador e para o Jean. Guarda as ideias e as definições das conver
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
 
-Atualizado em 06/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
+Atualizado em 12/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
 
 ## 1. A ordem do trabalho
 
@@ -303,6 +303,70 @@ conserto, num prompt só, na ordem do que mais custa ao Jean:
 a fila; cliente esperando vem antes; a sessão abre o PR e para; prompt para a Maria só com o objetivo e os fatos, pelo
 roteiro testado, nunca para onde já tem coisa rodando. O bloco do `CLAUDE.md` passa à v12 no próximo PR de cada
 repositório.
+
+## 7.6 O refino visual e o método, da RXSync e depois da AVX (12/12)
+
+**O pedido do Jean (12/12):** o site, o painel e a Central da RXSync já são bons, mas ainda têm cara de amador no
+acabamento. O Jean quer o acabamento de um produto de big tech, pensado por meses, que passe confiança, cuidado,
+seriedade médica e simplicidade. **Não é revolução: é ajuste fino do design atual (o Âncora).** Os mesmos textos, as
+mesmas seções, a mesma ordem, os mesmos endereços e as mesmas funções; nada que mude o que o Google, o Analytics ou
+o Ads leem. Tudo a partir de pesquisa, nada deduzido. Depois da RXSync, a AVX do mesmo jeito.
+
+**Junto com a aplicação (12/12):** retrabalhar o método separado em fluxograma, design e layout
+(`docs/front/metodo.md` e o `docs/fluxo/` de cada projeto), conferindo tela por tela se o fluxo segue as diretrizes
+de experiência (simplicidade, quantidade de toques, uma ação principal). O que não seguir vira ajuste no mesmo passo.
+
+**A pesquisa e a proposta saíram em 12/12:** o documento `docs/front/refino-visual.md`
+(rxsync-sistema#477), as pranchetas antes e depois (rxsync#244) e as capturas no ramo `capturas-refino-visual` do
+rxsync-sistema. Nada no ar mudou.
+
+- **O que a pesquisa achou:** a impressão de cuidado vem de simplicidade, consistência e familiaridade; erro pequeno
+  derruba a confiança (Stanford Web Credibility, NN/g, Baymard, Apple HIG, Material, Carbon, WCAG, GOV.UK).
+- **O diagnóstico:** a página inicial é a que mais destoa (24 tamanhos de letra, 14 raios, cores fora do Âncora);
+  o painel e a Central estão quase no ponto.
+- **As cerca de 25 modificações:**
+  - **10 regras do visual,** mudadas uma vez no Âncora: escala de 8 tamanhos de letra; só a Inter; título numa cor
+    só; raios padronizados; selo de estado com canto pequeno; borda suave nas listas; animações mais curtas; sombra
+    só no que flutua; margem para o foco; aviso de cookies em faixa fina no pé.
+  - **5 defeitos de verdade:** na inicial, o cartão "Resposta em segundos" sobre o nome da conversa e o aviso de
+    cookies sobre o botão principal; no painel, o botão flutuante "Assistente de gestão" sobre o conteúdo; na
+    Central, o valor em reais quebrando a 390 px e cinco contadores vermelhos ao mesmo tempo.
+  - **3 pontos fora das diretrizes de fluxo:** 9 botões principais na inicial com 5 nomes; 3 chamadas em cada guia
+    com 2 nomes; o estado do WhatsApp repetido no Hoje.
+  - **7 decisões ou conferências** (as perguntas abaixo e as telas ainda não desenhadas: Agenda, Pacientes, Preços,
+    Contratar e as fichas da Central; a conferência do painel a 1280 px).
+
+**As 10 perguntas para o Jean (em aberto), cada uma com a sugestão:**
+1. A Figtree sai e tudo fica em Inter? Sugestão: sim.
+2. O título da página inicial numa cor só? Sugestão: sim.
+3. Cartão sem sombra, e sombra leve só no que flutua? Sugestão: sim.
+4. Na Central, só o contador do Hoje vermelho? Sugestão: sim.
+5. O aviso de cookies vira faixa fina no pé? Sugestão: sim, depois de conferir o consentimento do Analytics.
+6. Fundo cinza bem claro atrás dos cartões do painel? Sugestão: não, por enquanto.
+7. A seção escura "Segurança" da inicial entra na etapa 1? Sugestão: sim.
+8. Conferência automática de SEO e de velocidade antes de cada página? Sugestão: sim.
+9. Unificar o nome do botão de chamada (hoje são 5)? É mudança de texto, decisão separada. Sugestão: sim.
+10. Conta de demonstração num concorrente para ver o painel por dentro? Sugestão: sim, se for fácil.
+
+**O plano, em claudeadas (sessões de 1 hora), com o quanto cada etapa leva o refino:**
+
+| Etapa | O quê | Claudeadas | O refino chega a |
+|---|---|---|---|
+| 0 | A base: a conferência de SEO e o Âncora refinado | 1 | 8% |
+| 1 | A página inicial | 2 | 25% |
+| 2 | Preços, Contratar e as outras páginas | 2 | 42% |
+| 3 | O modelo dos guias (os 16 de uma vez) | 1 | 50% |
+| 4 | O painel | 3 | 75% |
+| 5 | A Central | 2 | 92% |
+| 6 | A revisão final | 1 | 100% |
+
+São 12 claudeadas (uns 12 a 15 PRs), cada tela com a conferência do fluxo dela. Boas para o Duet, que usa o crédito
+promocional. Depois, a AVX pelo mesmo caminho. Na fila do orquestrador: saas-standards#88.
+
+**Na RXSync inteira, até 100% (estimativa de 12/12):** cerca de 22 a 24 claudeadas: 2 para fechar o que estava
+aberto (o Asaas e a indicação; os pacotes C e D da #265), 8 a 10 das maiores (o código do arrastar para remarcar, o
+Reservio #220, a nota fiscal depois do contador, o pacote E) e as 12 do refino. Cada claudeada vale uns 4 a 5% do que
+falta.
 
 ## 8. Princípios que valem para tudo
 
