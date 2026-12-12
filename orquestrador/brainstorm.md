@@ -316,9 +316,10 @@ o Ads leem. Tudo a partir de pesquisa, nada deduzido. Depois da RXSync, a AVX do
 (`docs/front/metodo.md` e o `docs/fluxo/` de cada projeto), conferindo tela por tela se o fluxo segue as diretrizes
 de experiência (simplicidade, quantidade de toques, uma ação principal). O que não seguir vira ajuste no mesmo passo.
 
-**A pesquisa e a proposta saíram em 12/12:** o documento `docs/front/refino-visual.md`
-(rxsync-sistema#477), as pranchetas antes e depois (rxsync#244) e as capturas no ramo `capturas-refino-visual` do
-rxsync-sistema. Nada no ar mudou.
+**A pesquisa e a proposta ficaram prontas em 12/12, em PRs ainda abertos:** o documento
+`docs/front/refino-visual.md` (rxsync-sistema#477), as pranchetas antes e depois (rxsync#244) e as capturas no ramo
+`capturas-refino-visual` do rxsync-sistema. Os dois PRs entram na etapa 0, com o documento já com as respostas do plano
+enxuto. Nada no ar mudou.
 
 - **O que a pesquisa achou:** a impressão de cuidado vem de simplicidade, consistência e familiaridade; erro pequeno
   derruba a confiança (Stanford Web Credibility, NN/g, Baymard, Apple HIG, Material, Carbon, WCAG, GOV.UK).
@@ -381,6 +382,33 @@ o que é só "encheção" saiu. Sem deixar lixo de programação: o que o refino
 | 2 | As outras páginas e o modelo dos guias (os 16 de uma vez) | 1 | 57% |
 | 3 | O painel (o botão flutuante, o Hoje), depois do código do arrastar para remarcar | 2 | 86% |
 | 4 | A Central, a limpeza final e o método atualizado | 1 | 100% |
+
+**O que cada etapa entrega e quando está pronta** (cada etapa é um PR por repositório, em par quando mexe no site e
+no mapa, com a ordem do Merge escrita; a CI verde e a revisão do orquestrador antes do Merge):
+
+- **Etapa 0 (1 claudeada):**
+  - no rxsync: o conferidor (`scripts/`, chamado pelo `verificar_site.mjs` e pela CI) que guarda, por página, o
+    título, a descrição, o canonical, os dados estruturados, os eventos do Analytics e do Ads, e mede o LCP e o CLS,
+    e recusa o PR que mudar qualquer um deles ou piorar a velocidade além de uma margem fixa;
+  - o `assets/ancora/tokens.css` com as regras que ficam, e a Figtree fora (os arquivos dela, as referências e o
+    `@font-face`);
+  - no rxsync-sistema: o #477 com as respostas do plano enxuto e a decisão nova (DEC), e o mapa;
+  - pronta quando o site no ar não muda nada que o conferidor guarda, e as páginas só ficam com o Âncora novo.
+- **Etapa 1 (2 claudeadas):** a página inicial: a paleta e os tamanhos próprios do `<style>` dela passam para o
+  Âncora; o cartão "Resposta em segundos" e o aviso de cookies sem tapar nada; a seção "Segurança" com as mesmas
+  regras; o fluxo da página conferido contra as diretrizes; o conferidor verde antes e depois.
+- **Etapa 2 (1 claudeada):** as outras páginas (Preços, Contratar e as demais) e o modelo dos guias (os 16 montados
+  de novo pelo montador); o conferidor verde em cada uma.
+- **Etapa 3 (2 claudeadas):** o painel (`painel/fonte/`, montado pelo montador): o botão flutuante sem cobrir
+  conteúdo, o estado do WhatsApp sem repetir no Hoje, o resto pelo Âncora; os testes de tela, o limite de 400 KB e a
+  lista de caminhos; entra **depois** do código do arrastar para remarcar, que também mexe no painel.
+- **Etapa 4 (1 claudeada):** a Central (`central/fonte/`): o valor em reais sem quebrar a 390 px, só o contador do
+  Hoje vermelho, o resto pelo Âncora; a limpeza final: o CSS sem uso, as pranchetas do refino em `_pranchetas/` e o
+  ramo `capturas-refino-visual` fora, o `docs/front/refino-visual.md` e o `docs/front/metodo.md` no estado de depois,
+  o catálogo e o mapa.
+
+**O estado (12/12, 20h40):** a pesquisa pronta e o plano enxuto decidido; nenhuma etapa começou. A próxima é a
+etapa 0, quando o Jean quiser (o prompt sai para o Duet).
 
 São 7 claudeadas (uns 8 PRs), boas para o Duet. Depois, a AVX pelo mesmo caminho, só com o que valer para ela. Na
 fila do orquestrador: saas-standards#88.
