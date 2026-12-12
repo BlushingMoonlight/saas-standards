@@ -336,7 +336,7 @@ rxsync-sistema. Nada no ar mudou.
   - **7 decisões ou conferências** (as perguntas abaixo e as telas ainda não desenhadas: Agenda, Pacientes, Preços,
     Contratar e as fichas da Central; a conferência do painel a 1280 px).
 
-**As 10 perguntas para o Jean (em aberto), cada uma com a sugestão:**
+**As 10 perguntas que a pesquisa trouxe (respondidas no plano enxuto, abaixo):**
 1. A Figtree sai e tudo fica em Inter? Sugestão: sim.
 2. O título da página inicial numa cor só? Sugestão: sim.
 3. Cartão sem sombra, e sombra leve só no que flutua? Sugestão: sim.
@@ -348,25 +348,46 @@ rxsync-sistema. Nada no ar mudou.
 9. Unificar o nome do botão de chamada (hoje são 5)? É mudança de texto, decisão separada. Sugestão: sim.
 10. Conta de demonstração num concorrente para ver o painel por dentro? Sugestão: sim, se for fácil.
 
-**O plano, em claudeadas (sessões de 1 hora), com o quanto cada etapa leva o refino:**
+**O plano enxuto (decidido pelo Jean em 12/12, 20h22):** só os acabamentos necessários, os que são bons e fáceis;
+o que é só "encheção" saiu. Sem deixar lixo de programação: o que o refino substituir sai no mesmo passo.
+
+- **Fica (o Âncora, uma vez, vale para o site, o painel e a Central):** a escala de 8 tamanhos de letra; só a Inter
+  (a Figtree sai, com os arquivos dela); o título da inicial numa cor só; os raios padronizados (o selo de estado
+  junto); a borda suave nas listas; as animações mais curtas; a sombra só no que flutua; a margem para o foco não
+  ficar coberto.
+- **Fica (os defeitos de verdade):** o cartão "Resposta em segundos" sobre o nome da conversa; o aviso de cookies
+  sobre o botão principal (corrige só a sobreposição; o aviso, o texto e o consentimento ficam como estão); o botão
+  flutuante "Assistente de gestão" sobre o conteúdo; o valor em reais quebrando a 390 px na Central; só o contador do
+  Hoje vermelho na Central; o estado do WhatsApp repetido no Hoje.
+- **Fica (a proteção):** um conferidor automático que compara, antes e depois de cada página, o que o Google, o
+  Analytics e o Ads leem (título, descrição, canonical, dados estruturados, eventos) e a velocidade (LCP e CLS). É o
+  que garante o SEO; entra na CI e fica.
+- **Fica (a limpeza):** a paleta e os tamanhos próprios do `<style>` da inicial passam para o Âncora; o CSS que deixar
+  de ser usado sai; no fim, as pranchetas do refino (`_pranchetas/` do rxsync) e o ramo `capturas-refino-visual`
+  saem, e o documento `docs/front/refino-visual.md` fica no estado de depois.
+- **Fica (o método):** em cada etapa, a conferência do fluxo da tela contra as diretrizes (simplicidade, toques, uma
+  ação principal), já dentro da etapa; no fim, o `docs/front/metodo.md` atualizado com o que mudou.
+- **Saiu:** o fundo cinza do painel; a faixa nova do aviso de cookies (mexeria no consentimento e na LGPD); unificar o
+  nome do botão de chamada e as chamadas dos guias (é mudança de texto, fora do refino); a conta de demonstração num
+  concorrente; o teste com 5 pessoas; a linha de base do Analytics à parte (o conferidor já protege); a pesquisa
+  complementar; as pranchetas das telas que faltavam (as regras vêm do Âncora, e cada etapa confere as telas dela).
+- **As perguntas:** respondidas assim (1 sim, 2 sim, 3 sim, 4 sim, 5 só a sobreposição, 6 não, 7 sim, com as mesmas
+  regras, 8 sim, 9 e 10 fora).
 
 | Etapa | O quê | Claudeadas | O refino chega a |
 |---|---|---|---|
-| 0 | A base: a conferência de SEO e o Âncora refinado | 1 | 8% |
-| 1 | A página inicial | 2 | 25% |
-| 2 | Preços, Contratar e as outras páginas | 2 | 42% |
-| 3 | O modelo dos guias (os 16 de uma vez) | 1 | 50% |
-| 4 | O painel | 3 | 75% |
-| 5 | A Central | 2 | 92% |
-| 6 | A revisão final | 1 | 100% |
+| 0 | O conferidor de SEO e velocidade, e o Âncora refinado (a Figtree sai) | 1 | 14% |
+| 1 | A página inicial (os defeitos, a seção "Segurança", a paleta própria para o Âncora) | 2 | 43% |
+| 2 | As outras páginas e o modelo dos guias (os 16 de uma vez) | 1 | 57% |
+| 3 | O painel (o botão flutuante, o Hoje), depois do código do arrastar para remarcar | 2 | 86% |
+| 4 | A Central, a limpeza final e o método atualizado | 1 | 100% |
 
-São 12 claudeadas (uns 12 a 15 PRs), cada tela com a conferência do fluxo dela. Boas para o Duet, que usa o crédito
-promocional. Depois, a AVX pelo mesmo caminho. Na fila do orquestrador: saas-standards#88.
+São 7 claudeadas (uns 8 PRs), boas para o Duet. Depois, a AVX pelo mesmo caminho, só com o que valer para ela. Na
+fila do orquestrador: saas-standards#88.
 
-**Na RXSync inteira, até 100% (estimativa de 12/12):** cerca de 22 a 24 claudeadas: 2 para fechar o que estava
-aberto (o Asaas e a indicação; os pacotes C e D da #265), 8 a 10 das maiores (o código do arrastar para remarcar, o
-Reservio #220, a nota fiscal depois do contador, o pacote E) e as 12 do refino. Cada claudeada vale uns 4 a 5% do que
-falta.
+**Na RXSync inteira, até 100% (estimativa de 12/12):** cerca de 17 a 19 claudeadas: 2 para fechar o que estava aberto
+(o Asaas e a indicação; os pacotes C e D da #265), 8 a 10 das maiores (o código do arrastar para remarcar, o Reservio
+#220, a nota fiscal depois do contador, o pacote E) e as 7 do refino.
 
 ## 8. Princípios que valem para tudo
 
