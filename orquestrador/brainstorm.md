@@ -407,8 +407,8 @@ no mapa, com a ordem do Merge escrita; a CI verde e a revisão do orquestrador a
   ramo `capturas-refino-visual` fora, o `docs/front/refino-visual.md` e o `docs/front/metodo.md` no estado de depois,
   o catálogo e o mapa.
 
-**O estado (13/12):** a etapa 0 entrou em 12/12 (rxsync#244 e rxsync-sistema#477, DEC-367); a etapa 1 (a página
-inicial) está em andamento.
+**O estado (13/12):** concluído. As etapas 0 a 4 entraram em 12 e 13/12 (rxsync#244 a #250 e rxsync-sistema#477 a
+#487, DEC-367); o estado do WhatsApp repetido no Hoje ficou como está, por decisão do Jean (o tour aponta para ele).
 
 São 7 claudeadas (uns 8 PRs), boas para o Duet. Depois, a AVX pelo mesmo caminho, só com o que valer para ela. Na
 fila do orquestrador: saas-standards#88.
@@ -511,8 +511,8 @@ capturas de antes e depois em 390, 820 e 1024 px no artefato, o conferidor dizen
 alternativo, gravado de propósito na etapa 1), o `DECISOES.md` com a decisão e o `docs/fluxo/` no estado de depois; a
 revisão do orquestrador antes do Merge.
 
-**O estado (13/12):** o plano enxuto decidido; nenhuma etapa começou. Começa quando houver uma sessão livre (não esbarra
-na RXSync).
+**O estado (13/12):** concluído. As etapas 0 a 2 entraram em 13/12 (avxautomacao#78 a #80, DEC-238); a Política foi
+para a v10, com a origem da visita guardada só na aba.
 
 São 3 claudeadas (uns 3 ou 4 PRs).
 
