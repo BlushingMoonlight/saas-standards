@@ -476,16 +476,45 @@ das diretrizes; os pontos fora entram abaixo.
 **Fora do acabamento, para a fila (#88):** a origem do pedido se perde quando a pessoa vem de um guia ou passa pelo
 simulador; dá para pedir proposta pelo simulador com 0 aparelhos (o resumo vai vazio).
 
-**O plano (antes da análise das fraquezas e do corte):**
+**As fraquezas do primeiro plano (13/12), já consertadas no plano enxuto:** a Política e os Termos mudam de versão a
+cada mudança do arquivo (o visual vai pela folha de estilo, e o ponto do "Legal." sai por ela, sem tocar no documento);
+o texto alternativo da foto é lido pelo Google (entra de propósito, gravado no conferidor, e a descrição do PR diz que é
+a única mudança de SEO); a foto em vários tamanhos (o mesmo endereço de reserva, o mesmo tamanho e texto alternativo, e
+ela continua a primeira a carregar); a chamada antes das Fontes é a única mudança de ordem (sem mudar texto; o conferidor
+confere os títulos); o material vira PDF (gerado de novo, nada cortado, de 5 a 10 páginas); a etapa 1 com 15 itens
+passaria de 1 hora (dividida); o tipo do pedido pelo link pode não precisar da Maria (a sessão confere antes); a origem do
+pedido que se perde vale mais que vários ajustes e mexe no mesmo lugar (entra junto).
+
+**O plano enxuto (decidido pelo Jean em 13/12):** só os acabamentos necessários; sem resto de código (o que o
+acabamento substituir sai no mesmo passo; as capturas da pesquisa não entram no repositório).
+
+- **Fica (os defeitos):** 1 a 10, com o "Neste guia" mostrando que abre pela seta (só nele) e o caminho dos guias no
+  celular só "‹ Guias".
+- **Fica (os refinamentos que resolvem algo medido):** 11 (a foto, pelo LCP de 2,6 s), 12 (o peso 400 no texto longo),
+  15, 16 e 17 (o formulário numa coluna, o segundo botão como link e o "Excluir ambiente" longe do "Ver resumo", achados
+  pelo método), o "(opcional)" em Estado e Cidade e a chamada dos guias antes das Fontes.
+- **Fica (a proteção):** 18, o conferidor de SEO e velocidade na CI, que fica.
+- **Fica (fora do visual, junto do link):** o tipo do pedido pelo link de cada PDF, a origem do pedido que se perde
+  (vindo de um guia ou do simulador) e o pedido com 0 aparelhos recusado.
+- **Saiu:** 13 (título sem palavra sozinha; não está nas regras do sistema de design, como o mesmo ajuste saiu da
+  RXSync); 14 (o "−" e o "+" do simulador maiores: só entra se algum estiver abaixo de 44 px, e aí é defeito); a seta no
+  lugar do "+" das perguntas (o "+" é padrão conhecido; a seta fica só no "Neste guia", onde resolve o defeito 9).
 
 | Etapa | O quê | Claudeadas | O acabamento chega a |
 |---|---|---|---|
-| 0 | O conferidor de SEO e velocidade (18) e as regras nos tokens e no `verificar_design.mjs` (2, 12, 13) | 1 | 40% |
-| 1 | Os defeitos e os refinamentos das páginas, dos guias e do material (1, 3 a 11, 14 a 17), e as respostas 2, 3, 4, 6, 8 e 9 | 1 | 85% |
-| 2 | O tipo do pedido pelo link do PDF (resposta 7), em par com a Maria | 0,5 | 100% |
+| 0 | O conferidor de SEO e velocidade (gravado da `main` antes de qualquer mudança) e as regras nos tokens e no `verificar_design.mjs` (o peso 400 no texto longo, a Política e os Termos dentro dos tokens e do conferidor, pela folha de estilo) | 1 | 33% |
+| 1 | As páginas e o material: os defeitos 3 a 8 e o 2 visível, a foto (11), o formulário (15, 16, "(opcional)"), o texto alternativo, os PDFs gerados de novo | 1 | 66% |
+| 2 | Os guias e o simulador: os defeitos 1, 9 e 10, a chamada antes das Fontes, o "Excluir ambiente" (17); o tipo do pedido pelo link do PDF, a origem que se perde e o pedido com 0 aparelhos (com PR na Maria só se os campos que ela recebe mudarem) | 1 | 100% |
 
-**O estado (13/12):** a pesquisa e o método prontos, as perguntas respondidas; a próxima etapa é a análise das
-fraquezas do plano e o corte do que for "encheção".
+**O que cada etapa entrega:** um PR no `avxautomacao` (e, na etapa 2, o par na Maria se precisar), com a CI verde, as
+capturas de antes e depois em 390, 820 e 1024 px no artefato, o conferidor dizendo "tudo igual" (fora o texto
+alternativo, gravado de propósito na etapa 1), o `DECISOES.md` com a decisão e o `docs/fluxo/` no estado de depois; a
+revisão do orquestrador antes do Merge.
+
+**O estado (13/12):** o plano enxuto decidido; nenhuma etapa começou. Começa quando houver uma sessão livre (não esbarra
+na RXSync).
+
+São 3 claudeadas (uns 3 ou 4 PRs).
 
 ## 8. Princípios que valem para tudo
 
