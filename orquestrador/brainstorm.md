@@ -407,8 +407,8 @@ no mapa, com a ordem do Merge escrita; a CI verde e a revisão do orquestrador a
   ramo `capturas-refino-visual` fora, o `docs/front/refino-visual.md` e o `docs/front/metodo.md` no estado de depois,
   o catálogo e o mapa.
 
-**O estado (12/12, 20h40):** a pesquisa pronta e o plano enxuto decidido; nenhuma etapa começou. A próxima é a
-etapa 0, quando o Jean quiser (o prompt sai para o Duet).
+**O estado (13/12):** a etapa 0 entrou em 12/12 (rxsync#244 e rxsync-sistema#477, DEC-367); a etapa 1 (a página
+inicial) está em andamento.
 
 São 7 claudeadas (uns 8 PRs), boas para o Duet. Depois, a AVX pelo mesmo caminho, só com o que valer para ela. Na
 fila do orquestrador: saas-standards#88.
@@ -416,6 +416,76 @@ fila do orquestrador: saas-standards#88.
 **Na RXSync inteira, até 100% (estimativa de 12/12):** cerca de 17 a 19 claudeadas: 2 para fechar o que estava aberto
 (o Asaas e a indicação; os pacotes C e D da #265), 8 a 10 das maiores (o código do arrastar para remarcar, o Reservio
 #220, a nota fiscal depois do contador, o pacote E) e as 7 do refino.
+
+
+## 7.7 O acabamento visual da AVX (13/12)
+
+**O pedido do Jean (13/12):** o mesmo caminho da RXSync (7.6), agora para o site da AVX (`avxautomacao`, o único
+repositório da AVX; o padrão de marca do `CLAUDE.md` de lá é a fonte única e não muda): a pesquisa, o método (o fluxo de
+cada página), o resumo, o plano, as fraquezas, o corte do que for "encheção" e só então as etapas. Mesmos textos, mesmas
+seções, mesmo SEO, GEO, Analytics e Ads; nada deduzido; nenhum resto de código.
+
+**A pesquisa (13/12):** o site já está bem mais perto do ponto que a RXSync estava: o Início usa 6 tamanhos de letra e
+um raio, nada rola para o lado, o CLS é 0 em tudo (até em rede lenta) e o foco aparece em tudo. As referências do
+segmento (Savant, Josh.ai, Crestron, Bang & Olufsen, Loxone) usam o mesmo vocabulário da AVX: o ganho vem de tirar os
+erros pequenos, não de peça nova (fontes: web.dev, WCAG 2.2, Apple HIG, NN/g, Baymard).
+
+**O método (13/12):** contado no navegador, a 390 e a 1024 px: uma ação principal em todas as páginas; a chamada do
+Início acima da dobra; a ordem de página de venda (sem o preço, que saiu pela DEC-234); o formulário com 7 campos, 3
+obrigatórios; 5 toques do Início, de um guia ou de um PDF até o formulário enviado (o simulador, opcional, 8 a 9). Dentro
+das diretrizes; os pontos fora entram abaixo.
+
+**As 18 mudanças:**
+- **Defeitos (10):**
+  1. o botão "Iniciar Projeto" no fim dos 13 guias com contraste 3,99:1 e sublinhado (a regra dos links do texto passa
+     por cima dele);
+  2. a Política e os Termos com folha de estilo fora dos tokens, letra de 11 px e 11 tamanhos, fora do conferidor de
+     design;
+  3. no simulador, o campo com foco atrás da barra fixa do fim (WCAG 2.4.11), e o mesmo risco com o aviso de cookies
+     aberto;
+  4. o "Marcar a reunião" do material com 39 px de altura a 390 px;
+  5. a 7. três desalinhamentos (o passo 4 do "Como funciona", as "Normas e métodos" do rodapé, o "FG Sky Tower" do
+     portfólio);
+  8. o logo do rodapé numa cor mais apagada que o do topo;
+  9. o "Neste guia" no celular sem mostrar que abre;
+  10. o caminho "Guias / título" quebrando com a barra solta no começo da linha.
+- **Refinamentos (7):**
+  11. a foto do topo em versões por tamanho de tela (352 KB para qualquer tela; LCP de 2,6 s no celular em rede lenta),
+      com o mesmo endereço de reserva e o mesmo texto alternativo;
+  12. o texto longo dos guias e dos documentos legais de peso 300 para 400;
+  13. títulos sem palavra sozinha na última linha;
+  14. o "−" e o "+" do simulador maiores;
+  15. o formulário numa coluna só, com Estado e Cidade lado a lado;
+  16. o "Montar meu projeto" da seção do formulário vira link, como o "Pedir proposta direto" (texto e lugar iguais);
+  17. o "Excluir ambiente" no fim do grupo dos ambientes (texto e confirmação iguais).
+- **Proteção (1):** 18. o mesmo conferidor de SEO e velocidade da etapa 0 da RXSync, na CI do `avxautomacao`.
+- **O que não mexe:** a paleta, a Inter, a régua, os claims, o aviso de cookies, o foco, os raios e as marcas dos títulos.
+
+**As 9 perguntas (respondidas pelo Jean em 13/12: segue as sugestões):**
+1. O texto longo de 300 para 400? Sim.
+2. O ponto vermelho do "Legal." na Política e nos Termos sai? Sai.
+3. O texto alternativo da foto do topo diz "Sala de estar", mas a foto é um quarto: corrigir? Sim.
+4. A seta para baixo no lugar do "+" das perguntas e do "Neste guia"? Sim.
+5. O mesmo conferidor de SEO da RXSync? Sim.
+6. No celular, o caminho dos guias só "‹ Guias"? Sim.
+7. O link de cada PDF já escolhe o tipo do pedido ("Outro" no CamLift, "Parceria Arquiteto / Designer" no dos
+   arquitetos)? Sim, num PR à parte (muda o comportamento do formulário e o repositório da Maria, que recebe o pedido).
+8. Estado e Cidade com "(opcional)", como o Telefone? Sim.
+9. Nos 13 guias, a chamada antes das Fontes, sem mudar o texto? Sim.
+
+**Fora do acabamento, para a fila (#88):** a origem do pedido se perde quando a pessoa vem de um guia ou passa pelo
+simulador; dá para pedir proposta pelo simulador com 0 aparelhos (o resumo vai vazio).
+
+**O plano (antes da análise das fraquezas e do corte):**
+
+| Etapa | O quê | Claudeadas | O acabamento chega a |
+|---|---|---|---|
+| 0 | O conferidor de SEO e velocidade (18) e as regras nos tokens e no `verificar_design.mjs` (2, 12, 13) | 1 | 40% |
+| 1 | Os defeitos e os refinamentos das páginas, dos guias e do material (1, 3 a 11, 14 a 17), e as respostas 2, 3, 4, 6, 8 e 9 | 1 | 85% |
+| 2 | O tipo do pedido pelo link do PDF (resposta 7), em par com a Maria | 0,5 | 100% |
+
+**O estado (13/12):** a pesquisa e o método prontos, as perguntas respondidas; a próxima etapa é a análise das
+fraquezas do plano e o corte do que for "encheção".
 
 ## 8. Princípios que valem para tudo
 
