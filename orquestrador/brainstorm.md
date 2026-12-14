@@ -521,7 +521,7 @@ São 3 claudeadas (uns 3 ou 4 PRs).
 Com a RXSync pronta, esta seção junta o que o Jean e o orquestrador forem vendo no uso de verdade: o que trava uma
 clínica, o que está errado e o que pode melhorar na operação. É só anotação: cada item vira trabalho pela fila
 (saas-standards#88), por PR, e sai daqui com o link quando entrar. O que trava uma clínica esperando entra na hora (ADR
-0018). Os exemplos não levam nome, telefone nem e-mail de ninguém.
+0018). Os exemplos não levam nome, telefone nem e-mail de ninguém. **Combinado com o Jean (14/12):** a semana inteira é de anotar; tudo o que está em aberto aqui se resolve junto, no fim da semana, numa rodada só de sessões (fora o que trava uma clínica esperando, que entra na hora).
 
 **Do primeiro uso de uma clínica em teste com agenda de papel (14/12):**
 
@@ -536,6 +536,26 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 7 | Os avisos do teste novo e do teste parado aparecem como não lidos | **não é problema (14/12)**: o Jean lê pelo aviso e não tira a notificação do painel; "não lido" não quer dizer que ninguém viu |
 | 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **decidido pelo Jean (14/12): apagar o antigo**; apaga dado, então vai por PR com o snapshot do dia (DEC-222); depois, ver por que o cadastro novo não aproveitou o lead antigo |
 | 9 | O Search Console mostra que quem chega são os guias, com buscas de quem toca a agenda ("lista de espera no consultório", "cfm whatsapp") e de quem procura sistema ("agenda para consultório médico", ainda na posição 67); não se sabe quantos testes começam a partir de um guia | **em aberto**: medir quantos testes vêm de cada guia (a origem já fica no cadastro) e olhar junto com o relatório de 02/01 |
+
+**Da assistente de uma clínica em produção que ficou sem responder (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 10 | O WhatsApp da clínica caiu numa sexta à noite e a assistente ficou 2 dias e meio sem responder; o painel dela mostrava "Conectado", e a clínica não recebeu o e-mail, porque a vigia contava junto a clínica interna, fora do ar desde outubro, e achou que era uma queda geral | **resolvido em 14/12** ([rxsync-sistema#497](https://github.com/BlushingMoonlight/rxsync-sistema/pull/497), DEC-385): a queda de uma clínica só deixa de contar como geral, e o painel mostra "Desconectado" com o "Reconectar" em Hoje |
+| 11 | A clínica interna (sem WhatsApp de verdade) continua na vigia e na coleta da Central | **em aberto**: tirar das duas |
+| 12 | A queda sem código de desconexão (a da sexta) não volta sozinha; a vigia só tenta religar a conexão que fica "conectando" | **em aberto**: tentar religar uma vez também nesse caso (o fluxo primeiro) |
+| 13 | O aviso de queda saiu uma vez, numa sexta à noite, e ninguém agiu até segunda | **em aberto**: um lembrete por dia ao Jean enquanto a queda continuar (o fluxo primeiro) |
+| 14 | Sem a clínica interna, só 2 clínicas contam, e a "queda geral" (no mínimo 3) não acontece | **em aberto**: decisão do Jean, se o mínimo continua 3 |
+| 15 | A conexão cai de novo e de novo (10/12, 11/12); o mais provável é a Evolution não retomar a sessão guardada, e houve sinal de DNS instável no servidor | **em aberto**: o Jean olha no Dokploy, só olhando, se a Evolution reiniciou na sexta entre 19h50 e 20h10 e se o Redis dela está de pé (recurso compartilhado) |
+| 16 | A clínica perguntou se uma mensagem automática de Boas Festas no WhatsApp dela atrapalha a assistente: não atrapalha (a assistente ignora o que sai do próprio aparelho), mas o paciente recebe as duas | **em aberto**: virar pergunta frequente para as clínicas |
+
+**Da Maria (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 17 | Com a missão pausada, a Maria avisou o Jean "sigo a conversa sem esperar você", mas não respondeu nada, e a clínica em teste ficou sem resposta | **em aberto**: o aviso dizer a verdade (que ela não vai responder, o porquê e o que o Jean manda para destravar) |
+| 18 | Uma escalada de 07/12 deixou a missão pausada uma semana sem lembrar o Jean | **em aberto**: um lembrete da escalada esperando (o fluxo primeiro) |
+| 19 | A clínica em teste perguntou se dá para separar a agenda dela da agenda da técnica (dias diferentes), e a Maria não tinha a resposta | **em aberto**: levar ao conhecimento dela que a agenda de cada profissional existe (Agenda › Ajustes da agenda › Médicos e tipos, no plano Gestão) |
 
 ## 8. Princípios que valem para tudo
 
