@@ -534,7 +534,7 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 5 | A Maria se contradisse sobre lançar a agenda para a clínica (ofereceu, voltou atrás e ofereceu de novo em poucos minutos) e falou de "a agenda que vocês já usam" antes de saber que era de papel | **em aberto**: levar ao conhecimento dela, por PR, a resposta do item 4, que o Jean aprovou |
 | 6 | O cadastro de dentro do painel fica quase vazio no primeiro uso (sem profissionais e sem a duração da consulta), e a assistente precisa disso para oferecer horário | **em aberto** |
 | 7 | Os avisos do teste novo e do teste parado aparecem como não lidos | **não é problema (14/12)**: o Jean lê pelo aviso e não tira a notificação do painel; "não lido" não quer dizer que ninguém viu |
-| 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **decidido pelo Jean (14/12): apagar o antigo**; apaga dado, então vai por PR com o snapshot do dia (DEC-222); depois, ver por que o cadastro novo não aproveitou o lead antigo |
+| 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **resolvido em 14/12**: o Jean encerrou o cadastro antigo pela Central; fica em aberto ver por que o cadastro novo não aproveitou o lead antigo |
 | 9 | O Search Console mostra que quem chega são os guias, com buscas de quem toca a agenda ("lista de espera no consultório", "cfm whatsapp") e de quem procura sistema ("agenda para consultório médico", ainda na posição 67); não se sabe quantos testes começam a partir de um guia | **em aberto**: medir quantos testes vêm de cada guia (a origem já fica no cadastro) e olhar junto com o relatório de 02/01 |
 
 **Da assistente de uma clínica em produção que ficou sem responder (14/12):**
@@ -558,12 +558,14 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 19 | A clínica em teste perguntou se dá para separar a agenda dela da agenda da técnica (dias diferentes), e a Maria não tinha a resposta | **em aberto**: levar ao conhecimento dela que a agenda de cada profissional existe (Agenda › Ajustes da agenda › Médicos e tipos, no plano Gestão) |
 | 20 | Uma escalada ficou aberta depois que a missão dela foi encerrada (resolvida à mão em 14/12) | **em aberto**: encerrar a missão fecha as escaladas dela |
 | 21 | No recado do Jean, o sinal "›" dos caminhos chegou ao contato como aspas | **em aberto**: o texto sai com o "›" certo |
+| 23 | **Defeito.** Na resposta do Jean a uma escalada, a Maria reescreve o texto e acrescenta fatos que tirou da conversa (uma data); a trava de datas barra a versão dela, e ela escala de novo, em volta; mandando de novo pela escalada, trava outra vez (o recado, que sai com as palavras do Jean, funcionou) | **em aberto**: a resposta do Jean sai com as palavras dele, sem fato acrescentado, e a trava não barra o que o Jean mandou |
 
 **Da Central (14/12):**
 
 | # | O que se viu | O estado |
 |---|---|---|
 | 22 | O Jean combinou com uma clínica em teste a agenda por médico também no Essencial, mas a Central só mostra "Liberar um recurso" quando a clínica já está no Essencial; no teste não dá para deixar marcado, e entre ela escolher o plano e o Jean liberar, a agenda da técnica para de funcionar | **em aberto, com prazo**: deixar a liberação marcada durante o teste, para valer quando ela escolher o plano; precisa sair antes do fim do teste dessa clínica (7 dias depois de ela ir ao ar) |
+| 24 | Ao encerrar pela Central o cadastro duplicado de uma clínica em teste, ela recebeu a mensagem de encerramento e se assustou, achando que era a conta que usa | **em aberto**: encerrar um cadastro duplicado não manda mensagem, ou a mensagem diz que a outra conta continua |
 
 ## 8. Princípios que valem para tudo
 
