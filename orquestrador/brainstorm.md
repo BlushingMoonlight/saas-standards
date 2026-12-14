@@ -577,6 +577,26 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 28 | A cota de 15 abordagens por dia não é repartida entre as frentes: uma frente pode gastar a cota do horário e a outra esperar o próximo | **em aberto** |
 | 29 | O marialuisa-sistema#248 usou a DEC-418, o mesmo número do PR guardado para o dia do Asaas (marialuisa-sistema#225) | **em aberto**: renumerar o #225 no dia do Asaas |
 
+**Da Central, da Maria e do Chatwoot, na limpeza da tarde (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 30 | Em Central › Clientes, o plano aparece como "Gestao", sem o acento | **em aberto** |
+| 31 | A clínica em teste aparece com o plano "—"; o certo é "Teste (Gestão)" | **em aberto** |
+| 32 | A clínica em teste aparece com a situação "Ativo", igual à que paga | **em aberto** |
+| 33 | As clínicas internas e de teste entram nas contagens da Central | **em aberto** |
+| 34 | Central › Avisos junta perto de 200 avisos sem ler, e o que importa se perde no meio | **em aberto**: agrupar ou limpar o que é só registro |
+| 35 | Os Leads da Central nunca receberam o que a Maria fez com cada lead (a tabela do lead.atualizado, DEC-341, está vazia desde que nasceu); o lead não muda de aba sozinho e não se vê quem espera quem no atendimento | **em aberto**: descobrir por que os eventos não chegam; depois, a aba andar sozinha e a situação do atendimento |
+| 36 | A clínica que terminou o cadastro e foi ao ar em teste não aparece em Leads: a Central não mostra o funil inteiro, do lead ao teste | **em aberto** |
+| 37 | A caixa do widget de teste (Chatwoot) continua depois de a clínica ir ao ar, e as caixas do Chatwoot ficam quando a clínica é excluída ou encerrada | **em aberto**: apagar a caixa do teste sozinha (ao conectar o WhatsApp ou em 24 horas) e as caixas da clínica no encerramento; o workflow 23 recria a do teste se a clínica tocar em "Testar" de novo. As de teste das clínicas e a "Teste Jean" foram apagadas à mão em 14/12 |
+| 38 | O Chatwoot tem a versão 4.17 | **em aberto**: avaliar a atualização |
+| 39 | A Maria tratou como pessoa uma resposta automática (mensagem de ausência) de um contato e improvisou fora do roteiro; os avisos dela ao Jean têm erros de texto ("Dra" sem ponto, "ontem" no lugar da data) | **em aberto**: reconhecer a resposta automática e seguir o roteiro testado; corrigir os textos dos avisos |
+| 40 | O painel de TV da Maria mostra R$ 0 de gasto da IA | **em aberto**: mostrar o gasto de verdade |
+| 41 | Não existe uma clínica de teste oficial para o Jean conferir o produto | **em aberto**: o Jean cria (contratar com um e-mail "+teste", "É uma clínica de teste", depois Editar o cadastro › Modalidade "Contratada"); o orquestrador prepara os dados de exemplo e o documento |
+| 42 | Instalados na Tela de Início, o painel e a Central ficam com o mesmo ícone e nomes que não seguem um padrão | **em aberto**: o painel como "Painel RXSync" (curto "RXSync") e a Central com um ícone diferente |
+| 43 | O Google Ads foi encerrado (14/12), e o aviso de cookies e a Política de Privacidade da RXSync ainda o citam | **em aberto**: tirar a citação, com a versão nova da Política |
+| 44 | O Search Console, o Bing e o Analytics estavam numa conta Google antiga | **resolvido em 14/12**: os três passaram para a conta nova; a RXSync e a AVX são propriedades de domínio verificadas pelo DNS, e os arquivos de verificação saíram do site ([rxsync#257](https://github.com/BlushingMoonlight/rxsync/pull/257)); o Google Ads foi encerrado e o Tag Manager estava vazio |
+
 ## 8. Princípios que valem para tudo
 
 - Primeiro o fluxo, depois a pesquisa, depois o protótipo em HTML, só então o código.
