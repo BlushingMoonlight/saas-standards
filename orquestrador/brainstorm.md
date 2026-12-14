@@ -563,7 +563,7 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 
 | # | O que se viu | O estado |
 |---|---|---|
-| 22 | O Jean combinou com uma clínica em teste a agenda por médico também no Essencial, mas a Central só mostra "Liberar um recurso" quando a clínica já está no Essencial; no teste não dá para deixar marcado, e entre ela escolher o plano e o Jean liberar, a agenda da técnica para | **em aberto, com prazo**: deixar a liberação marcada durante o teste, para valer quando ela escolher o plano; precisa sair antes do fim do teste dessa clínica (7 dias depois de ela ir ao ar) |
+| 22 | O Jean combinou com uma clínica em teste a agenda por médico também no Essencial, mas a Central só mostra "Liberar um recurso" quando a clínica já está no Essencial; no teste não dá para deixar marcado, e entre ela escolher o plano e o Jean liberar, a agenda da técnica para de funcionar | **em aberto, com prazo**: deixar a liberação marcada durante o teste, para valer quando ela escolher o plano; precisa sair antes do fim do teste dessa clínica (7 dias depois de ela ir ao ar) |
 
 ## 8. Princípios que valem para tudo
 
