@@ -556,6 +556,14 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 17 | Com a missão pausada, a Maria avisou o Jean "sigo a conversa sem esperar você", mas não respondeu nada, e a clínica em teste ficou sem resposta | **em aberto**: o aviso dizer a verdade (que ela não vai responder, o porquê e o que o Jean manda para destravar) |
 | 18 | Uma escalada de 07/12 deixou a missão pausada uma semana sem lembrar o Jean | **em aberto**: um lembrete da escalada esperando (o fluxo primeiro) |
 | 19 | A clínica em teste perguntou se dá para separar a agenda dela da agenda da técnica (dias diferentes), e a Maria não tinha a resposta | **em aberto**: levar ao conhecimento dela que a agenda de cada profissional existe (Agenda › Ajustes da agenda › Médicos e tipos, no plano Gestão) |
+| 20 | Uma escalada ficou aberta depois que a missão dela foi encerrada (resolvida à mão em 14/12) | **em aberto**: encerrar a missão fecha as escaladas dela |
+| 21 | No recado do Jean, o sinal "›" dos caminhos chegou ao contato como aspas | **em aberto**: o texto sai com o "›" certo |
+
+**Da Central (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 22 | O Jean combinou com uma clínica em teste a agenda por médico também no Essencial, mas a Central só mostra "Liberar um recurso" quando a clínica já está no Essencial; no teste não dá para deixar marcado, e entre ela escolher o plano e o Jean liberar, a agenda da técnica para de funcionar | **em aberto, com prazo**: deixar a liberação marcada durante o teste, para valer quando ela escolher o plano; precisa sair antes do fim do teste dessa clínica (7 dias depois de ela ir ao ar) |
 
 ## 8. Princípios que valem para tudo
 
