@@ -4,7 +4,7 @@ Para o orquestrador e para o Jean. Guarda as ideias e as definições das conver
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
 
-Atualizado em 12/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
+Atualizado em 14/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
 
 ## 1. A ordem do trabalho
 
@@ -515,6 +515,26 @@ revisão do orquestrador antes do Merge.
 para a v10, com a origem da visita guardada só na aba.
 
 São 3 claudeadas (uns 3 ou 4 PRs).
+
+## 7.8 A RXSync em operação: problemas, correções e melhorias (aberta em 14/12)
+
+Com a RXSync pronta, esta seção junta o que o Jean e o orquestrador forem vendo no uso de verdade: o que trava uma
+clínica, o que está errado e o que pode melhorar na operação. É só anotação: cada item vira trabalho pela fila
+(saas-standards#88), por PR, e sai daqui com o link quando entrar. O que trava uma clínica esperando entra na hora (ADR
+0018). Os exemplos não levam nome, telefone nem e-mail de ninguém.
+
+**Do primeiro uso de uma clínica em teste com agenda de papel (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 1 | Dá para ir ao ar com a agenda vazia (sem médico e sem consulta lançada): a assistente ofereceria horários que no papel já estão ocupados, o maior medo da clínica | **em aberto**: conferir se o painel impede conectar o WhatsApp sem médico; se não impede, desenhar o fluxo de "ir ao ar" |
+| 2 | A Maria deixou sem resposta duas mensagens da clínica pronta para começar ("sem resposta da IA"), e o Jean teve que entrar com um recado | **em aberto**: descobrir por quê; cliente esperando vem primeiro |
+| 3 | O aviso de teste novo diz que o próximo passo é só conectar o WhatsApp; para quem não tem agenda no sistema, o passo certo é cadastrar o médico e lançar as consultas antes | **em aberto** |
+| 4 | Não existe importação de agenda de papel | **decidido pelo Jean (14/12): não precisa**; a clínica lança em Agenda › Nova consulta, e, se forem muitas, manda as fotos e a equipe lança |
+| 5 | A Maria se contradisse sobre lançar a agenda para a clínica (ofereceu, voltou atrás e ofereceu de novo em poucos minutos) e falou de "a agenda que vocês já usam" antes de saber que era de papel | **em aberto**: levar ao conhecimento dela, por PR, a resposta do item 4, que o Jean aprovou |
+| 6 | O cadastro de dentro do painel fica quase vazio no primeiro uso (sem profissionais e sem a duração da consulta), e a assistente precisa disso para oferecer horário | **em aberto** |
+| 7 | Os avisos do teste novo e do teste parado aparecem como não lidos | **não é problema (14/12)**: o Jean lê pelo aviso e não tira a notificação do painel; "não lido" não quer dizer que ninguém viu |
+| 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **decidido pelo Jean (14/12): apagar o antigo**; apaga dado, então vai por PR com o snapshot do dia (DEC-222); depois, ver por que o cadastro novo não aproveitou o lead antigo |
 
 ## 8. Princípios que valem para tudo
 
