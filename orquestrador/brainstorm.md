@@ -542,11 +542,11 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | # | O que se viu | O estado |
 |---|---|---|
 | 10 | O WhatsApp da clínica caiu numa sexta à noite e a assistente ficou 2 dias e meio sem responder; o painel dela mostrava "Conectado", e a clínica não recebeu o e-mail, porque a vigia contava junto a clínica interna, fora do ar desde outubro, e achou que era uma queda geral | **resolvido em 14/12** ([rxsync-sistema#497](https://github.com/BlushingMoonlight/rxsync-sistema/pull/497), DEC-385): a queda de uma clínica só deixa de contar como geral, e o painel mostra "Desconectado" com o "Reconectar" em Hoje |
-| 11 | A clínica interna (sem WhatsApp de verdade) continua na vigia e na coleta da Central | **em aberto**: tirar das duas |
-| 12 | A queda sem código de desconexão (a da sexta) não volta sozinha; a vigia só tenta religar a conexão que fica "conectando" | **em aberto**: tentar religar uma vez também nesse caso (o fluxo primeiro) |
-| 13 | O aviso de queda saiu uma vez, numa sexta à noite, e ninguém agiu até segunda | **em aberto**: um lembrete por dia ao Jean enquanto a queda continuar (o fluxo primeiro) |
-| 14 | Sem a clínica interna, só 2 clínicas contam, e a "queda geral" (no mínimo 3) não acontece | **em aberto**: decisão do Jean, se o mínimo continua 3 |
-| 15 | A conexão cai de novo e de novo (10/12, 11/12); o mais provável é a Evolution não retomar a sessão guardada, e houve sinal de DNS instável no servidor | **em aberto**: o Jean olha no Dokploy, só olhando, se a Evolution reiniciou na sexta entre 19h50 e 20h10 e se o Redis dela está de pé (recurso compartilhado) |
+| 11 | A clínica interna (sem WhatsApp de verdade) continua na vigia e na coleta da Central | **resolvido em 14/12** ([rxsync-sistema#498](https://github.com/BlushingMoonlight/rxsync-sistema/pull/498), DEC-386) |
+| 12 | A queda sem código de desconexão (a da sexta) não volta sozinha; a vigia só tenta religar a conexão que fica "conectando" | **em aberto**: a Evolution v2.3.8 recusa o "Restart" com a conexão em "close", e o caminho com a chave geral segue proibido (o Jean, 14/12); testar o "conectar" com o token da própria instância (item 25) |
+| 13 | O aviso de queda saiu uma vez, numa sexta à noite, e ninguém agiu até segunda | **resolvido em 14/12** ([rxsync-sistema#498](https://github.com/BlushingMoonlight/rxsync-sistema/pull/498)): um lembrete por dia nos Alertas, entre 9h e 18h |
+| 14 | Sem a clínica interna, só 2 clínicas contam, e a "queda geral" (no mínimo 3) não acontece | **decidido pelo Jean (14/12)**: o mínimo continua 3 |
+| 15 | A conexão cai de novo e de novo (10/12, 11/12); o mais provável é a Evolution não retomar a sessão guardada, e houve sinal de DNS instável no servidor | **em aberto**: o Jean olhou em 14/12: nenhum deploy desde 05/12, a Evolution de pé há 8 dias e o Redis há 9 (nada reiniciou perto da queda de 11/12); aponta para a Evolution não retomar a sessão depois de uma queda curta de rede (item 25) |
 | 16 | A clínica perguntou se uma mensagem automática de Boas Festas no WhatsApp dela atrapalha a assistente: não atrapalha (a assistente ignora o que sai do próprio aparelho), mas o paciente recebe as duas | **em aberto**: virar pergunta frequente para as clínicas |
 
 **Da Maria (14/12):**
@@ -566,6 +566,16 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 |---|---|---|
 | 22 | O Jean combinou com uma clínica em teste a agenda por médico também no Essencial, mas a Central só mostra "Liberar um recurso" quando a clínica já está no Essencial; no teste não dá para deixar marcado, e entre ela escolher o plano e o Jean liberar, a agenda da técnica para de funcionar | **em aberto, com prazo**: deixar a liberação marcada durante o teste, para valer quando ela escolher o plano; precisa sair antes do fim do teste dessa clínica (7 dias depois de ela ir ao ar) |
 | 24 | Ao encerrar pela Central o cadastro duplicado de uma clínica em teste, ela recebeu a mensagem de encerramento e se assustou, achando que era a conta que usa | **em aberto**: encerrar um cadastro duplicado não manda mensagem, ou a mensagem diz que a outra conta continua |
+
+**Da pesquisa e da empresa da Maria (14/12):**
+
+| # | O que se viu | O estado |
+|---|---|---|
+| 25 | A Evolution deveria religar sozinha depois de uma queda curta, mas fica "zumbi"; a 2.3.7 corrigiu parte disso; a 2.4.0 é versão de teste e passa a exigir a ativação num servidor de licenças da fundação, sem preço publicado | **em aberto**: não atualizar para a 2.4 agora; testar se o "conectar" com o token da própria instância retoma a sessão sem o código QR; se retomar, a vigia tenta uma vez antes de avisar a clínica |
+| 26 | A API oficial do WhatsApp (da Meta) não tem essas quedas, aceita a "coexistência" (o número continua no app do celular) e custa por mensagem: as respostas até 1.000 por mês são grátis, e o lembrete fica em torno de R$ 0,04 | **projeto futuro, sem prazo**: precisa de um perfil do Facebook como login do dono da conta da Meta, que o Jean não tem; voltar ao assunto com umas 10 clínicas pagando |
+| 27 | No ensaio da empresa da Maria (marialuisa-sistema#248), o alarme por e-mail quando a verba do mês acaba não apareceu (o corte da IA funcionou), e não se sabe se já falhava antes | **em aberto** |
+| 28 | A cota de 15 abordagens por dia não é repartida entre as frentes: uma frente pode gastar a cota do horário e a outra esperar o próximo | **em aberto** |
+| 29 | O marialuisa-sistema#248 usou a DEC-418, o mesmo número do PR guardado para o dia do Asaas (marialuisa-sistema#225) | **em aberto**: renumerar o #225 no dia do Asaas |
 
 ## 8. Princípios que valem para tudo
 
