@@ -535,6 +535,7 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 6 | O cadastro de dentro do painel fica quase vazio no primeiro uso (sem profissionais e sem a duração da consulta), e a assistente precisa disso para oferecer horário | **em aberto** |
 | 7 | Os avisos do teste novo e do teste parado aparecem como não lidos | **não é problema (14/12)**: o Jean lê pelo aviso e não tira a notificação do painel; "não lido" não quer dizer que ninguém viu |
 | 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **decidido pelo Jean (14/12): apagar o antigo**; apaga dado, então vai por PR com o snapshot do dia (DEC-222); depois, ver por que o cadastro novo não aproveitou o lead antigo |
+| 9 | O Search Console mostra que quem chega são os guias, com buscas de quem toca a agenda ("lista de espera no consultório", "cfm whatsapp") e de quem procura sistema ("agenda para consultório médico", ainda na posição 67); não se sabe quantos testes começam a partir de um guia | **em aberto**: medir quantos testes vêm de cada guia (a origem já fica no cadastro) e olhar junto com o relatório de 02/01 |
 
 ## 8. Princípios que valem para tudo
 
