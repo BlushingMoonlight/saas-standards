@@ -1,0 +1,88 @@
+# ADR 0022 — A entrada padrão: passkey, código no e-mail e os dois kits
+
+- **Status:** proposto (esperando a resposta do Jean às questões abertas)
+- **Data:** 2026-12-15 (horário de Brasília)
+
+## Contexto
+
+O Jean decidiu em 06/12/2026 (brainstorm, seção 5) que as telas e o método de entrar são iguais em todas as Centrais
+(o dono e os administradores) e em todos os painéis (os clientes e os usuários), com dois kits prontos para copiar em
+`templates/`: o da Central e o do painel, cada um com as telas em HTML, o workflow do n8n e o SQL. Mesmo método, mesma
+recuperação, mesmo "lembrar este aparelho", mesmo jeito de definir o dono.
+
+Hoje só a RXSync tem entrada pronta: senha + código no e-mail + "lembrar este aparelho", na Central (workflow 04) e no
+painel (workflow 29), com diferenças sem motivo entre as duas. A pesquisa
+([`orquestrador/pesquisas/entrada-padrao.md`](../orquestrador/pesquisas/entrada-padrao.md)) mostrou três fatos que
+mudam o desenho:
+
+1. a NIST SP 800-63B-4 (final, 2025) **tirou o e-mail dos canais aceitos como segundo fator**: "senha + código no
+   e-mail" não é dois fatores; quem tem a caixa de e-mail entra (a RXSync já anotou isso como risco aceito, DEC-186);
+2. a **passkey sincronizada** (iCloud e Google) entrou na norma, resiste a phishing e virou o padrão da Microsoft (contas
+   novas sem senha desde 05/2025) e do Google;
+3. a passkey funciona no GitHub Pages com o n8n atrás: a página só chama o navegador, e o n8n confere a assinatura com o
+   `crypto` do Node, que a RXSync já ligou (DEC-228). Os dois motivos que tiraram a passkey da Central da RXSync em
+   outubro (DEC-109: o n8n sem `crypto` e a ativação em cada aparelho) já não existem.
+
+## Decisão (a recomendação)
+
+1. **A entrada do dia a dia é a passkey** ("Entrar com Face ID"; no Android, a digital), nas Centrais e nos painéis.
+2. **O código no e-mail** (6 dígitos, 10 minutos, uso único, 5 erros) é a entrada de quem ainda não tem passkey e o
+   caminho de recuperação. **A senha sai dos kits** (questão Q1).
+3. **Central:** a passkey é obrigatória para o dono e os administradores; o código no e-mail sozinho não entra numa conta
+   que já tem passkey: a recuperação pede também um dos 10 códigos de recuperação. **Painel:** a passkey é oferecida
+   depois da primeira entrada ("Agora não" é permitido).
+4. **Lembrar este aparelho:** sempre, depois de uma entrada completa, com o esquema de hoje da RXSync (a lembrança muda a
+   cada uso, o banco guarda só o resumo, folga de rede, cópia esquece e avisa); o mesmo prazo na Central e no painel. A
+   ação perigosa pede o Face ID de novo.
+5. **O dono é definido no banco, por um SQL num PR do `-sistema`** da empresa (como o `central_acesso.usuario` da
+   RXSync), nunca por um segredo do GitHub nem por uma variável do n8n; a emergência é outro SQL por PR, com a função de
+   reinício do kit. Os administradores e a equipe entram por convite.
+6. **Sair de todos os aparelhos** e "Esquecer" um, em Segurança › Aparelhos, iguais em todo lugar; as passkeys ficam
+   (são da pessoa) e saem uma a uma, em Segurança › Chaves de acesso.
+7. **A conta começada no painel é um lead** (brainstorm, 5.1), contado à Maria pela API dela (ADR 0014).
+8. **Os kits:** `templates/entrada/central/` e `templates/entrada/painel/`, cada um com as telas em HTML (só tokens),
+   o workflow do n8n (uma função fixa no banco por ação, o e-mail só para o endereço do banco) e o SQL no modelo do
+   `sql/` de cada empresa. O fluxo está em [`templates/entrada/fluxo.md`](../templates/entrada/fluxo.md).
+9. **A ordem:** o Jean aprova o fluxo e este ADR → protótipo em HTML testado no iPad, no iPhone e num Android → os kits
+   → cada empresa adota na segunda etapa, por plano próprio e por PR no repositório dela (a RXSync primeiro, porque já
+   tem o miolo; a AVX troca a entrada dela pelos kits).
+
+## Consequências
+
+- **Melhora:** a entrada do dia a dia vira 2 toques (a sugestão + o Face ID), resistente a phishing, sem senha para
+  esquecer; o Jean entra igual em todas as Centrais; uma empresa nova copia o kit em vez de escrever do zero; a régua
+  segue a norma atual em vez de um risco aceito.
+- **Piora ou custa:** a passkey depende da conta Apple ou Google da pessoa (quem perde tudo volta pelo e-mail, e na
+  Central também pelos códigos de recuperação); cada n8n que adotar o kit precisa do `crypto` ligado
+  (`NODE_FUNCTION_ALLOW_BUILTIN=crypto`), o que é mudança no serviço do n8n de cada projeto, pelo Jean; a migração da
+  RXSync mexe em contas de clínicas em uso e precisa de plano próprio (as senhas de hoje continuam até a troca).
+- **Fica para depois:** a mesma passkey em vários domínios de uma empresa (o "Related Origin Requests", ainda sem o
+  Firefox); o risco já anotado da Central e do painel no mesmo domínio do site com o Google Analytics (a passkey reduz,
+  porque pede o Face ID, mas não some).
+
+## Questões abertas para o Jean
+
+Cada uma com a sugestão do orquestrador; nada disso está decidido.
+
+- **Q1. A senha sai?** Sugestão: **sim** nos kits (entrada pela passkey ou pelo código). Na RXSync, a senha das clínicas
+  de hoje continua até a migração, que avisa cada uma.
+- **Q2. Os prazos iguais:** sessão de 8 horas no máximo; sem uso, **30 minutos na Central e 2 horas no painel** (hoje já
+  é assim; a Central guarda mais coisa sensível); a lembrança, 30 dias sem uso e 90 no máximo nas duas. Sugestão: assim.
+- **Q3. A passkey obrigatória na Central?** Sugestão: **sim**, com os 10 códigos de recuperação guardados fora do iPad
+  (impressos ou no app de senhas). A alternativa é aceitar o código no e-mail sozinho, como hoje.
+- **Q4. O código de recuperação esquecido:** sugestão: a emergência é só o SQL por PR (o GitHub do Jean vira o último
+  fator), sem caminho pelo e-mail.
+- **Q5. O lead de toda conta começada:** sugestão: só no painel e só no "Criar conta"; a entrada de quem já tem conta não
+  gera lead.
+- **Q6. O protótipo:** sugestão: um protótipo só, com as duas variantes (Central e painel), testado pelo Jean no iPad e
+  no iPhone antes dos kits.
+
+## Fontes
+
+As da pesquisa: [NIST SP 800-63B-4](https://csrc.nist.gov/pubs/sp/800/63/B/4/final),
+[o registro de mudanças](https://pages.nist.gov/800-63-4/sp800-63b/changelog),
+[OWASP Passkey Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Passkey_Security_Cheat_Sheet.html),
+[OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html),
+[Microsoft, 01/05/2025](https://www.microsoft.com/en-us/security/blog/2025/05/01/pushing-passkeys-forward-microsofts-latest-updates-for-simpler-safer-sign-ins/),
+[web.dev: Related Origin Requests](https://web.dev/articles/webauthn-related-origin-requests). Na RXSync: DEC-058, DEC-095,
+DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
