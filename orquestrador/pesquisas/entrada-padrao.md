@@ -18,7 +18,7 @@ servidor e o n8n já tem o `crypto` do Node ligado na RXSync (DEC-228 do rxsync-
 
 ### A.1 As normas
 
-- **NIST SP 800-63B-4 (final, julho de 2025; substitui a revisão 3 de 2020).** É a referência do governo americano e a
+- **NIST SP 800-63B-4 (final, publicada em agosto de 2025; substitui a revisão 3 de 2020).** É a referência do governo americano e a
   que o mercado segue. O que muda para nós:
   - **o e-mail saiu da lista de canais aceitos como segundo fator** ("out-of-band"): o registro de mudanças diz que a
     revisão "removeu o e-mail como canal válido para autenticadores fora de banda" (seção 3.1.3). Na prática, "senha +
@@ -103,7 +103,7 @@ servidor e o n8n já tem o `crypto` do Node ligado na RXSync (DEC-228 do rxsync-
 | A lembrança | 64 letras no `localStorage`; o banco guarda só o SHA-256; muda a cada uso; folga de 24 horas para a rede; cópia esquece e avisa; 30 dias sem uso, 90 no máximo | o mesmo esquema (`sql/042`, de onde a Central copiou) |
 | Sessão | 8 horas, 30 minutos sem uso; só na aba | 8 horas, 2 horas sem uso; só na aba (`sessionStorage`) |
 | Sair de todos | "Sair de todos os aparelhos" em Segurança; lista de aparelhos | "Encerrar todos os acessos" pela Central; remover alguém da equipe encerra o dela |
-| Bloqueio | 5 erros do mesmo IP em 15 minutos; 20 no total em 1 hora | 10 senhas erradas na última hora pedem o código de novo |
+| Bloqueio | 5 erros do mesmo IP em 15 minutos; 20 no total em 1 hora | 5 erros do mesmo IP em 15 minutos; no aparelho lembrado, 10 senhas erradas na última hora pedem o código de novo |
 | Ação perigosa | o nível 3 pede a senha de novo depois de 12 horas | o banco recusa o que não é do papel (`rx_painel_acao_nivel`) |
 | Emergência | `SELECT rx_central_reiniciar();` num SQL por PR | pela Central |
 | Aparência | a mesma (`assets/ancora/entrada.css`, DEC-203) | a mesma |
@@ -119,7 +119,7 @@ DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   registro de 12 meses sem senha nem código; o aviso de entrada nova; a aparência única da entrada. Isso já é o padrão
   de mercado e vira o miolo dos dois kits.
 - **O que diverge sem motivo entre a Central e o painel, e o kit iguala:** o tamanho da senha (12 e 10), o tempo sem uso
-  (30 minutos e 2 horas), lembrar com ou sem perguntar, o bloqueio (por IP ou por conta).
+  (30 minutos e 2 horas), lembrar com ou sem perguntar.
 - **O que o kit acrescenta:** a passkey (de volta, agora sem os dois motivos que a tiraram), os códigos de recuperação
   para o dono, o "definir o dono" escrito igual em todas as empresas (o SQL do primeiro acesso num PR, como a RXSync já
   faz com o `central_acesso.usuario`; nunca um segredo do GitHub) e a captura do lead em toda conta começada

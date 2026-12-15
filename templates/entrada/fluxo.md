@@ -15,7 +15,8 @@ de 6 dígitos que o iOS e o Android sugerem no teclado conta como um toque.
 ```mermaid
 flowchart TD
   A([Abrir a Central ou o painel]) --> L{Aparelho lembrado?}
-  L -->|sim, lembrança vale| S([Dentro])
+  L -->|sim, no painel| S([Dentro])
+  L -->|sim, na Central| F
   L -->|não| E[Tela Entrar: e-mail]
   E -->|passkey sugerida no teclado| F[Face ID / digital]
   F --> S
@@ -53,24 +54,26 @@ pessoa lê; o kit usa os mesmos em todas as empresas.
 | 2 | n8n + banco | lembrança certa e no prazo: sessão nova e lembrança nova (muda a cada uso, folga de 24 h para a rede, cópia esquece e avisa: o esquema da RXSync) | resumo da lembrança | sessão, lembrança nova, registro |
 | 3 | página | sem lembrança: tela **Entrar**; o teclado oferece a passkey do domínio, se houver | — | — |
 | 4a | pessoa | toca na passkey sugerida + Face ID → `passkey_entrar` | — | — |
-| 4b | n8n + banco | confere o desafio (sorteado no banco, uso único, 5 minutos), a origem, o domínio, a assinatura e o contador | chave pública, contador | sessão, lembrança, contador, registro |
+| 4b | n8n + banco | confere, na ordem da OWASP: o desafio (sorteado no banco, preso à aba, uso único, 5 minutos, apagado ao usar); o `type` (`webauthn.get`) e a origem do `clientDataJSON`; o `rpIdHash` igual ao SHA-256 do domínio; as marcas UP e UV ligadas (UV é o Face ID); que a credencial é da pessoa (`userHandle`); a assinatura sobre `authenticatorData` + SHA-256 do `clientDataJSON`; e o contador, aceitando 0 e 0 (a passkey sincronizada manda sempre 0) | chave pública, contador | sessão, lembrança, contador, registro |
 | 5a | pessoa | sem passkey: digita o e-mail e toca "Continuar" → `entrar_email` | — | — |
 | 5b | n8n + banco | e-mail conhecido: sorteia o código (10 minutos, uso único, 5 erros), manda só para o e-mail do banco e devolve um desafio preso à aba. E-mail desconhecido: responde igual, com um desafio que não vale (não diz se a conta existe). No painel, o e-mail desconhecido em "Criar conta" vira lead (seção 7) | pessoa pelo e-mail | código (resumo), desafio (resumo), registro |
 | 6 | pessoa | digita ou toca no código sugerido → `entrar_codigo` | — | — |
 | 7 | n8n + banco | código certo: sessão + lembrança; na Central, se a conta já tem passkey, o código sozinho não basta: vai para **Recuperar** (seção 5) | código, desafio | sessão, lembrança, registro, aviso de entrada nova |
-| 8 | página | sem passkey neste aparelho: tela **Ativar o Face ID** → `passkey_criar` (desafio + `navigator.credentials.create`, `attestation: "none"`) | — | passkey (id, chave pública, aparelho), registro |
+| 8 | página + n8n | sem passkey neste aparelho: tela **Ativar o Face ID** → `passkey_criar` (desafio + `navigator.credentials.create`, `attestation: "none"`). Com `attestation: "none"`, o servidor confia na chave que a página manda; por isso o cadastro só vale logo depois de uma entrada completa (até 5 minutos), com desafio de uso único, `type` `webauthn.create`, a origem e o `rpIdHash` conferidos, e o e-mail "Chave de acesso nova" sai sempre. No primeiro acesso do dono, o código no e-mail sozinho cadastra a primeira passkey (é o ponto mais fraco; segura o aviso por e-mail) | sessão recente | passkey (id, chave pública, aparelho), registro, aviso |
 
 **Toques:**
 
 | Caso | Toques |
 |---|---|
-| Aparelho lembrado | 0 (abre direto) |
+| Aparelho lembrado, painel | 0 (abre direto) |
+| Aparelho lembrado, Central | 1 (Face ID: a lembrança só dispensa o e-mail e o código) |
 | Com passkey | 2 (a sugestão + Face ID) |
 | Primeira vez, painel (e-mail + código + ativar) | 5 (campo, "Continuar", código sugerido, "Entrar", "Ativar o Face ID" + Face ID) |
 | Sem passkey e sem ativar, painel | 4 |
 
 ## 4. Lembrar este aparelho
 
+- **Na Central, a lembrança não basta sozinha:** ela fica no `localStorage`, que qualquer script da página lê, e furaria a passkey obrigatória; o aparelho lembrado só pula o e-mail e o código e pede o Face ID (questão aberta Q3 do ADR).
 - O aparelho fica lembrado **sempre que a entrada foi completa** (passkey ou código), sem perguntar, como a Central da
   RXSync faz hoje: a pergunta a cada entrada foi descartada pela RXSync (DEC-109) e o mercado também não pergunta mais.
 - A lembrança é a de hoje: 64 letras no `localStorage`, o banco guarda só o resumo, muda a cada uso, 30 dias sem uso e

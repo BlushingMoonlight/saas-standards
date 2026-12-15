@@ -31,7 +31,7 @@ mudam o desenho:
 3. **Central:** a passkey é obrigatória para o dono e os administradores; o código no e-mail sozinho não entra numa conta
    que já tem passkey: a recuperação pede também um dos 10 códigos de recuperação. **Painel:** a passkey é oferecida
    depois da primeira entrada ("Agora não" é permitido).
-4. **Lembrar este aparelho:** sempre, depois de uma entrada completa, com o esquema de hoje da RXSync (a lembrança muda a
+4. **Lembrar este aparelho:** sempre, depois de uma entrada completa (na Central, o aparelho lembrado ainda pede o Face ID: a lembrança no `localStorage` sozinha furaria a passkey obrigatória), com o esquema de hoje da RXSync (a lembrança muda a
    cada uso, o banco guarda só o resumo, folga de rede, cópia esquece e avisa); o mesmo prazo na Central e no painel. A
    ação perigosa pede o Face ID de novo.
 5. **O dono é definido no banco, por um SQL num PR do `-sistema`** da empresa (como o `central_acesso.usuario` da
@@ -69,7 +69,7 @@ Cada uma com a sugestão do orquestrador; nada disso está decidido.
 - **Q2. Os prazos iguais:** sessão de 8 horas no máximo; sem uso, **30 minutos na Central e 2 horas no painel** (hoje já
   é assim; a Central guarda mais coisa sensível); a lembrança, 30 dias sem uso e 90 no máximo nas duas. Sugestão: assim.
 - **Q3. A passkey obrigatória na Central?** Sugestão: **sim**, com os 10 códigos de recuperação guardados fora do iPad
-  (impressos ou no app de senhas). A alternativa é aceitar o código no e-mail sozinho, como hoje.
+  (impressos ou no app de senhas), e o aparelho lembrado da Central pedindo o Face ID ao abrir. A alternativa é aceitar o código no e-mail sozinho e a lembrança sozinha, como hoje.
 - **Q4. O código de recuperação esquecido:** sugestão: a emergência é só o SQL por PR (o GitHub do Jean vira o último
   fator), sem caminho pelo e-mail.
 - **Q5. O lead de toda conta começada:** sugestão: só no painel e só no "Criar conta"; a entrada de quem já tem conta não
