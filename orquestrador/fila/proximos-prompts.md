@@ -1,5 +1,7 @@
 # Próximos prompts: o que entra na próxima mensagem a cada sessão
 
+> **Histórico desde 14/12/2026, 23h40.** O que está em aberto e a ordem dos prompts ficam na lista central, a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88). O que o Jean tirou em 14/12 (entre eles a árvore global e a agenda de papel pela foto) não volta.
+
 O orquestrador junta isto ao próximo prompt de cada sessão e tira daqui quando mandar.
 
 ## A ordem até 100% (decisão do Jean, 11/12/2026, 11h05)
@@ -20,7 +22,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
 
 ## A segunda etapa, decidida pelo Jean (11/12/2026, 15h47)
 
-- **Sem data, só no brainstorm:** o motor white label (seção 3) e a árvore global (5.2).
+- **Sem data, só no brainstorm:** o motor white label (seção 3).
 - **Agora, na fila da RXSync:** todo cadastro é um lead (5.1), só na RXSync (a AVX não tem cadastro).
 - **Fila, só RXSync (e a Maria onde couber):** a entrada padrão, só a Central e o painel da RXSync (5); a API da
   RXSync para a Maria (6.1); a credencial com id e a lista (7.1); os conferidores que comparam conteúdo (7.2); os
@@ -150,7 +152,6 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
 - Sai da lista do dia 14 a revisão "Maria autônoma" (o conserto em curso já cobre).
 - A conversa da Maria fica só no Opus por enquanto (verba de US$ 200; o gasto de 10/12 ficou abaixo de US$ 5). Sai a comparação Opus x Sonnet.
 - Cadastro do site que parou: a Maria chama poucas horas depois (não 24 h), porque no dia seguinte a pessoa já pode ter fechado com outro.
-- RXSync: a agenda de papel pela foto vira recurso dentro do painel da clínica (tirar a foto e converter na importação). Fila da RXSync.
 - Maria em sessões paralelas (10/12): sessão 1 = conserto (PRs 2 e 3), sql 134–139 e DEC 346–349; sessão 2 = a entrada dos leads, sql 140–144 e DEC 350–354; sessão 3 = mesma pessoa com outro número, os pontos do #200, o Opus, sql 145–149 e DEC 355–359.
 - #207 (revisor): falta no testes/banco/150 o caso da pergunta repetida com resposta; da relação que sai se perdem campos próprios (contato da conversa, retornos, próximo passo).
 - #204 (revisor): o soltar responde ok para quem já saiu; o cabeçalho do 'Montar o aviso' do 30 ainda diz que nunca leva texto de conversa.
