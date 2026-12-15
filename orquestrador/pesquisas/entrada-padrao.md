@@ -3,8 +3,8 @@
 O primeiro passo da entrada padrão (brainstorm, seção 5; decisão do Jean de 06/12/2026): a pesquisa (parte A), o que a
 RXSync já tem (parte B) e o que dá para aproveitar (parte C). O fluxo está em
 [`templates/entrada/fluxo.md`](../../templates/entrada/fluxo.md) e a recomendação, no
-[ADR 0022](../../adr/0022-entrada-padrao.md) (proposto, esperando o Jean). Os kits ainda não foram feitos: entram depois
-de o Jean aprovar o fluxo e o ADR.
+[ADR 0022](../../adr/0022-entrada-padrao.md) (aceito pelo Jean em 15/12/2026, com as sugestões). Os kits ainda não foram feitos:
+entram depois do protótipo em HTML.
 
 ## Em uma frase
 

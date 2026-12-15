@@ -1,6 +1,6 @@
 # ADR 0022 — A entrada padrão: passkey, código no e-mail e os dois kits
 
-- **Status:** proposto (esperando a resposta do Jean às questões abertas)
+- **Status:** aceito (o Jean aceitou as sugestões das questões Q1 a Q6 em 15/12/2026)
 - **Data:** 2026-12-15 (horário de Brasília)
 
 ## Contexto
@@ -23,7 +23,7 @@ mudam o desenho:
    `crypto` do Node, que a RXSync já ligou (DEC-228). Os dois motivos que tiraram a passkey da Central da RXSync em
    outubro (DEC-109: o n8n sem `crypto` e a ativação em cada aparelho) já não existem.
 
-## Decisão (a recomendação)
+## Decisão
 
 1. **A entrada do dia a dia é a passkey** ("Entrar com Face ID"; no Android, a digital), nas Centrais e nos painéis.
 2. **O código no e-mail** (6 dígitos, 10 minutos, uso único, 5 erros) é a entrada de quem ainda não tem passkey e o
@@ -60,9 +60,9 @@ mudam o desenho:
   Firefox); o risco já anotado da Central e do painel no mesmo domínio do site com o Google Analytics (a passkey reduz,
   porque pede o Face ID, mas não some).
 
-## Questões abertas para o Jean
+## As questões que o Jean respondeu (15/12/2026)
 
-Cada uma com a sugestão do orquestrador; nada disso está decidido.
+Cada uma tinha uma sugestão do orquestrador; o Jean aceitou todas ("pode as sugestões"). Valem como estão abaixo.
 
 - **Q1. A senha sai?** Sugestão: **sim** nos kits (entrada pela passkey ou pelo código). Na RXSync, a senha das clínicas
   de hoje continua até a migração, que avisa cada uma.

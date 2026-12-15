@@ -1,11 +1,12 @@
 # A trava da publicação: o plano (15/12/2026)
 
-O plano para o Jean aprovar, do item 45 do brainstorm (seção 7.8): o caso raro em que duas rodadas da Action
+O plano do item 45 do brainstorm (seção 7.8): o caso raro em que duas rodadas da Action
 "Publicar no banco e no n8n" mandam o mesmo SQL ao banco. Lido, sem mudar nada, no `rxsync-sistema` (o
 `.github/workflows/publicar.yml`, o `scripts/aplicar_sql.mjs`, o `scripts/publicacao.mjs`, o workflow 00 "Aplicar SQL"
 e a `rx_aplicar_sql` do `instalacao/preparar_banco.sql`) e no `marialuisa-sistema` (o mesmo `publicar.yml`, o
-`scripts/aplicar_sql.mjs` e a `ml.aplicar_sql` do `sql/001_sistema.sql`). Mexe no banco da RXSync: só entra com o ok
-do Jean (o bloco do CLAUDE.md: "mudança de banco só por plano aprovado").
+`scripts/aplicar_sql.mjs` e a `ml.aplicar_sql` do `sql/001_sistema.sql`). Mexe no banco da RXSync: **o Jean aprovou o
+plano em 15/12/2026** (o bloco do CLAUDE.md: "mudança de banco só por plano aprovado"), com as três partes como estão
+abaixo.
 
 ## 1. O que aconteceu em 15/12 (pelo registro das Actions)
 
