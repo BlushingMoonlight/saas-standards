@@ -70,11 +70,10 @@ Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fi
 - **Depois da conta, é uma árvore:** cada plataforma pede os dados dela. As marcas do motor white label variam pouco
   entre si (a clínica, o salão, a estética automotiva); a AVX é outra coisa (a casa, os moradores, as peças).
 
-### 5.2 Os fluxogramas, os organogramas e a árvore global (06/12)
+### 5.2 Os fluxogramas e os organogramas (06/12)
 
 - Cada empresa já tem a sua árvore e os seus fluxos (`docs/fluxo/arvore.md` e `docs/fluxo/` na AVX e na
   Maria; `docs/mapa/` na RXSync).
-- **A árvore global do grupo:** saiu (decisão do Jean, 14/12).
 
 ## 6. A hierarquia das IAs (06/12)
 

@@ -1,5 +1,7 @@
 # Panorama de todos os projetos (08/12/2026, 14h15)
 
+> **Histórico desde 14/12/2026, 23h40.** O retrato atual de tudo o que está em aberto fica na lista central, a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88).
+
 O que é: o retrato de onde está cada projeto, para nenhuma ponta ficar solta e para qualquer sessão (ou um
 orquestrador novo) retomar sem ler conversa antiga. Atualizado pelo orquestrador; a lista de tarefas do Jean é a
 saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`. O Toada foi encerrado em
@@ -70,7 +72,7 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 - **Para o Jean:** colar as instruções novas do Projeto (o arquivo de 07/12) e, se quiser, encerrar no Projeto a
   missão 10 (a retomada da Larissa).
 - **Segunda etapa (14/12, no brainstorm):** os avisos com contexto, a mesma pessoa com outro número, a regra de não
-  incomodar (com a prospecção) e a agenda de papel pela foto.
+  incomodar (com a prospecção).
 
 ## AVX — encerrada, fica só o site (decisão do Jean, 08/12, 21h28)
 
