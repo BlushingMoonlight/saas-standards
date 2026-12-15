@@ -4,7 +4,7 @@ O fluxo da entrada que vale igual em todas as Centrais (o dono e os administrado
 e os usuários), na regra do [`standards/fluxograma.md`](../../standards/fluxograma.md): telas, passos, dados e toques,
 sem visual. A pesquisa está em [`orquestrador/pesquisas/entrada-padrao.md`](../../orquestrador/pesquisas/entrada-padrao.md)
 e a decisão no [ADR 0022](../../adr/0022-entrada-padrao.md), aceito pelo Jean em 15/12/2026 com as sugestões das
-questões Q1 a Q6; este fluxo foi aprovado junto. Agora vêm o protótipo em HTML e, depois dele, os dois kits nesta pasta
+questões Q1 a Q6; este fluxo foi aprovado junto. O protótipo em HTML saiu em [`prototipo/`](prototipo/index.html); depois de o Jean aprová-lo, vêm os dois kits nesta pasta
 (`templates/entrada/central/` e `templates/entrada/painel/`: as telas, o workflow do n8n e o SQL).
 
 Contagem de toques: no iPhone e no iPad, a partir da página aberta. "Digitar" conta como um toque no campo; o código

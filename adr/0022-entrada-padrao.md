@@ -86,3 +86,14 @@ As da pesquisa: [NIST SP 800-63B-4](https://csrc.nist.gov/pubs/sp/800/63/B/4/fin
 [Microsoft, 01/05/2025](https://www.microsoft.com/en-us/security/blog/2025/05/01/pushing-passkeys-forward-microsofts-latest-updates-for-simpler-safer-sign-ins/),
 [web.dev: Related Origin Requests](https://web.dev/articles/webauthn-related-origin-requests). Na RXSync: DEC-058, DEC-095,
 DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
+
+## Andamento
+
+- **15/12/2026:** o Jean aceitou o fluxo e este ADR.
+- **15/12/2026:** o protótipo em HTML saiu, em [`templates/entrada/prototipo/`](../templates/entrada/prototipo/index.html):
+  as telas do fluxo nos dois kits (Central e painel), cada uma com o caso normal, o de erro e o de espera, num visual
+  neutro (a cor, a fonte e os cantos são variáveis no topo do arquivo, para cada empresa pôr a sua marca), com as
+  capturas a 390 px e 820 px em `templates/entrada/prototipo/capturas/`. É só tela: nada chama o navegador nem o n8n.
+- **Depois:** o Jean aprova o protótipo no iPad, no iPhone e num Android; então vêm os kits
+  (`templates/entrada/central/` e `templates/entrada/painel/`: as telas com a marca por variáveis, o workflow do n8n
+  e o SQL), e a prova real da passkey (o `getPublicKey()` e o contador 0) fica para o kit, com o n8n de verdade.
