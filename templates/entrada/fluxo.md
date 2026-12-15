@@ -1,0 +1,143 @@
+# A entrada padrão: o fluxo (o passo 1 dos dois kits)
+
+O fluxo da entrada que vale igual em todas as Centrais (o dono e os administradores) e em todos os painéis (os clientes
+e os usuários), na regra do [`standards/fluxograma.md`](../../standards/fluxograma.md): telas, passos, dados e toques,
+sem visual. A pesquisa está em [`orquestrador/pesquisas/entrada-padrao.md`](../../orquestrador/pesquisas/entrada-padrao.md)
+e a decisão no [ADR 0022](../../adr/0022-entrada-padrao.md), aceito pelo Jean em 15/12/2026 com as sugestões das
+questões Q1 a Q6; este fluxo foi aprovado junto. Agora vêm o protótipo em HTML e, depois dele, os dois kits nesta pasta
+(`templates/entrada/central/` e `templates/entrada/painel/`: as telas, o workflow do n8n e o SQL).
+
+Contagem de toques: no iPhone e no iPad, a partir da página aberta. "Digitar" conta como um toque no campo; o código
+de 6 dígitos que o iOS e o Android sugerem no teclado conta como um toque.
+
+## 1. O mapa
+
+```mermaid
+flowchart TD
+  A([Abrir a Central ou o painel]) --> L{Aparelho lembrado?}
+  L -->|sim, no painel| S([Dentro])
+  L -->|sim, na Central| F
+  L -->|não| E[Tela Entrar: e-mail]
+  E -->|passkey sugerida no teclado| F[Face ID / digital]
+  F --> S
+  E -->|Continuar| C[Tela Código: 6 dígitos no e-mail]
+  C -->|conta com passkey, na Central| CR[Recuperar: código de recuperação]
+  C -->|certo| O{Já tem passkey neste aparelho?}
+  CR --> O
+  O -->|não| P[Tela Ativar o Face ID]
+  O -->|sim| S
+  P -->|Ativar| S
+  P -->|Agora não, só no painel| S
+  S --> SG[Segurança: aparelhos e chaves]
+  SG -->|Esquecer um / Sair de todos| E
+```
+
+## 2. As telas
+
+Uma tela por passo, uma ação principal em cada uma (o resto é ligação discreta). Os nomes abaixo são o texto que a
+pessoa lê; o kit usa os mesmos em todas as empresas.
+
+| Tela | O que mostra | Ação principal | Outras ações |
+|---|---|---|---|
+| **Entrar** | o campo "E-mail" (com o preenchimento automático de passkey ligado) | "Continuar" | "Não consigo entrar"; no painel, "Criar conta" |
+| **Código** | "Mandamos um código de 6 dígitos para j•••@exemplo.com.br" e o campo do código | "Entrar" | "Mandar outro código" (depois de 60 s); "Usar outro e-mail" |
+| **Ativar o Face ID** | "Da próxima vez, entre só com o Face ID" (no Android, "com a digital") | "Ativar o Face ID" | no painel, "Agora não"; na Central, não tem: é obrigatório |
+| **Códigos de recuperação** (só a Central, uma vez) | os 10 códigos, para guardar fora do aparelho | "Já guardei" | "Copiar" |
+| **Recuperar** (só a Central) | o campo "Código de recuperação" | "Entrar" | "Não tenho nenhum código" (explica a emergência, seção 6) |
+| **Segurança › Aparelhos** | a lista: aparelho, como entrou (Face ID, código, lembrado), último uso, cidade aproximada | "Sair de todos os aparelhos" | "Esquecer" em cada um; "Chaves de acesso": a lista das passkeys, com "Remover" |
+
+## 3. Entrar
+
+| Passo | Quem | O que acontece | Dado lido | Dado gravado |
+|---|---|---|---|---|
+| 1 | página | abre e, se tem lembrança no aparelho, manda `retomar` | `localStorage`: a lembrança | — |
+| 2 | n8n + banco | lembrança certa e no prazo: sessão nova e lembrança nova (muda a cada uso, folga de 24 h para a rede, cópia esquece e avisa: o esquema da RXSync) | resumo da lembrança | sessão, lembrança nova, registro |
+| 3 | página | sem lembrança: tela **Entrar**; o teclado oferece a passkey do domínio, se houver | — | — |
+| 4a | pessoa | toca na passkey sugerida + Face ID → `passkey_entrar` | — | — |
+| 4b | n8n + banco | confere, na ordem da OWASP: o desafio (sorteado no banco, preso à aba, uso único, 5 minutos, apagado ao usar); o `type` (`webauthn.get`) e a origem do `clientDataJSON`; o `rpIdHash` igual ao SHA-256 do domínio; as marcas UP e UV ligadas (UV é o Face ID); que a credencial é da pessoa (`userHandle`); a assinatura sobre `authenticatorData` + SHA-256 do `clientDataJSON`; e o contador, aceitando 0 e 0 (a passkey sincronizada manda sempre 0) | chave pública, contador | sessão, lembrança, contador, registro |
+| 5a | pessoa | sem passkey: digita o e-mail e toca "Continuar" → `entrar_email` | — | — |
+| 5b | n8n + banco | e-mail conhecido: sorteia o código (10 minutos, uso único, 5 erros), manda só para o e-mail do banco e devolve um desafio preso à aba. E-mail desconhecido: responde igual, com um desafio que não vale (não diz se a conta existe). No painel, o e-mail desconhecido em "Criar conta" vira lead (seção 7) | pessoa pelo e-mail | código (resumo), desafio (resumo), registro |
+| 6 | pessoa | digita ou toca no código sugerido → `entrar_codigo` | — | — |
+| 7 | n8n + banco | código certo: sessão + lembrança; na Central, se a conta já tem passkey, o código sozinho não basta: vai para **Recuperar** (seção 5) | código, desafio | sessão, lembrança, registro, aviso de entrada nova |
+| 8 | página + n8n | sem passkey neste aparelho: tela **Ativar o Face ID** → `passkey_criar` (desafio + `navigator.credentials.create`, `attestation: "none"`). Com `attestation: "none"`, o servidor confia na chave que a página manda; por isso o cadastro só vale logo depois de uma entrada completa (até 5 minutos), com desafio de uso único, `type` `webauthn.create`, a origem e o `rpIdHash` conferidos, e o e-mail "Chave de acesso nova" sai sempre. No primeiro acesso do dono, o código no e-mail sozinho cadastra a primeira passkey (é o ponto mais fraco; segura o aviso por e-mail) | sessão recente | passkey (id, chave pública, aparelho), registro, aviso |
+
+**Toques:**
+
+| Caso | Toques |
+|---|---|
+| Aparelho lembrado, painel | 0 (abre direto) |
+| Aparelho lembrado, Central | 1 (Face ID: a lembrança só dispensa o e-mail e o código) |
+| Com passkey | 2 (a sugestão + Face ID) |
+| Primeira vez, painel (e-mail + código + ativar) | 5 (campo, "Continuar", código sugerido, "Entrar", "Ativar o Face ID" + Face ID) |
+| Sem passkey e sem ativar, painel | 4 |
+
+## 4. Lembrar este aparelho
+
+- **Na Central, a lembrança não basta sozinha:** ela fica no `localStorage`, que qualquer script da página lê, e furaria a passkey obrigatória; o aparelho lembrado só pula o e-mail e o código e pede o Face ID (questão aberta Q3 do ADR).
+- O aparelho fica lembrado **sempre que a entrada foi completa** (passkey ou código), sem perguntar, como a Central da
+  RXSync faz hoje: a pergunta a cada entrada foi descartada pela RXSync (DEC-109) e o mercado também não pergunta mais.
+- A lembrança é a de hoje: 64 letras no `localStorage`, o banco guarda só o resumo, muda a cada uso, 30 dias sem uso e
+  90 no máximo; o mesmo prazo na Central e no painel (questão aberta Q2 do ADR).
+- **A ação perigosa pede o Face ID de novo** (no lugar da "senha de novo" da Central da RXSync): na Central, o nível 3
+  depois de 12 horas da última passkey; no painel, o que só o dono faz com dinheiro ou dados (cancelar, excluir a conta,
+  trocar o e-mail de entrada). Sem passkey no aparelho, vale o código no e-mail.
+- **A sessão** fica só na aba (`sessionStorage`): 8 horas no máximo, e o tempo sem uso igual nas duas (questão aberta
+  Q2).
+
+## 5. Recuperar o acesso
+
+| Caso | Painel | Central |
+|---|---|---|
+| Trocou de iPhone (mesma conta Apple) | nada: a passkey vem pelo iCloud | nada: a passkey vem pelo iCloud |
+| Perdeu a passkey, tem o e-mail | e-mail + código → entra → **Ativar o Face ID** de novo | e-mail + código **e** um código de recuperação → entra → ativa de novo; os códigos usados saem |
+| Sem o e-mail | o dono da conta (ou a Central) troca o e-mail de entrada | a emergência da seção 6 |
+
+- Os 10 **códigos de recuperação** são só da Central (o dono e os administradores): mostrados uma vez, guardados no banco
+  só como resumo, cada um de uso único; "Gerar códigos novos" em Segurança pede o Face ID e cancela os antigos.
+- Toda recuperação avisa (o aviso de entrada nova, no canal de avisos de cada empresa), encerra as outras sessões e
+  esquece os outros aparelhos lembrados.
+- Os limites de hoje ficam: 1 código por minuto, 3 por hora, 10 por dia; 5 erros do mesmo IP em 15 minutos bloqueiam o
+  IP por 15 minutos; 20 no total em 1 hora bloqueiam todos por 15 minutos.
+
+## 6. Definir o dono (a Central)
+
+O dono não fica escondido num segredo do GitHub nem numa variável do n8n: fica no banco da empresa, gravado por um SQL
+num PR do repositório `-sistema` dela, como a RXSync já faz com o `central_acesso.usuario`.
+
+| Passo | Quem | O que acontece |
+|---|---|---|
+| 1 | PR | o SQL `NNN_dono.sql` do kit grava o e-mail do dono (o arquivo diz "dono" e o PR diz isso no título) |
+| 2 | dono | abre a Central: **Entrar** → e-mail → **Código** → **Ativar o Face ID** (obrigatório) → **Códigos de recuperação** → dentro |
+| 3 | dono | convida administradores em Pessoas › "Convidar" (e-mail; o convite vale 7 dias); o administrador entra pelo mesmo caminho do passo 2 |
+| Trocar o dono | PR | outro SQL troca o e-mail: as sessões, as lembranças, as passkeys e os códigos do dono antigo saem; aviso aos dois e-mails |
+| Emergência | PR | um SQL com a função de reinício do kit (como o `rx_central_reiniciar` da RXSync): apaga as passkeys, os códigos e as sessões do dono; depois, o passo 2 de novo |
+
+No painel, o dono é quem criou a conta (o cadastro progressivo) ou quem a Central convidou (na AVX, o titular da casa).
+Ele convida a equipe ou os moradores pelo mesmo "Convidar".
+
+## 7. A conta começada é um lead (só o painel)
+
+"Criar conta" grava o lead no primeiro passo (o e-mail digitado, com a origem e a base legal), mesmo que a pessoa pare
+no código; a Maria fica sabendo pela API dela (brainstorm, 5.1; ADR 0014). A entrada de quem já tem conta não gera lead.
+
+## 8. Sair
+
+| Ação | Onde | O que acontece | Toques |
+|---|---|---|---|
+| "Sair" | menu da conta | encerra a sessão e esquece este aparelho | 2 |
+| "Esquecer" um aparelho | Segurança › Aparelhos | encerra as sessões e a lembrança daquele aparelho | 3 |
+| "Sair de todos os aparelhos" | Segurança › Aparelhos | janela própria de confirmação (nunca o `confirm()` do navegador): encerra todas as sessões, inclusive esta, e esquece todos os aparelhos; as passkeys ficam (são da pessoa); aviso de segurança | 3 |
+| "Remover" uma passkey | Segurança › Chaves de acesso | pede o Face ID; a última passkey da Central não sai sem outra no lugar | 3 + Face ID |
+
+## 9. O que o kit grava (os dados, sem SQL ainda)
+
+- **pessoas:** e-mail, papel (dono, administrador, equipe, morador), situação, convite;
+- **passkeys:** o id da credencial, a chave pública, o contador, o aparelho, criada e último uso;
+- **códigos:** o resumo do código, o resumo do desafio, o prazo, os erros, para quê (entrar, recuperar, convite);
+- **lembranças e sessões:** só os resumos, os prazos, o aparelho e o IP;
+- **códigos de recuperação** (Central): só os resumos e quando cada um foi usado;
+- **registro** (12 meses): entrada, entrada errada e o motivo, bloqueio, recuperação, passkey criada ou removida,
+  sair de todos. Nunca o código, a lembrança, a sessão nem a chave.
+
+Uma função fixa no banco por ação, chamada por um workflow do n8n (a faixa de cada empresa), nunca SQL montado com o
+pedido; o e-mail sai direto do workflow, só para o endereço do banco.

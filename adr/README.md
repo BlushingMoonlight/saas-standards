@@ -27,3 +27,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0019 — O programador aberto pelo orquestrador: um agente por tarefa, o orquestrador revisa, mergeia e notifica
 - 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga
 - 0021 — Dokploy: sem MCP por enquanto (o gratuito não tem papel só de leitura); a leitura do banco é por projeto, pelo n8n, no molde da Maria
+- 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; os kits vêm depois do protótipo)
