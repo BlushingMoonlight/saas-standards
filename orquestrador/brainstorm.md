@@ -4,7 +4,7 @@ Para o orquestrador e para o Jean. Guarda as ideias e as definições das conver
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
 
-Atualizado em 14/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
+Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fica na lista central (saas-standards#88). O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
 
 ## 1. A ordem do trabalho
 
@@ -74,11 +74,7 @@ Atualizado em 14/12/2026. O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu 
 
 - Cada empresa já tem a sua árvore e os seus fluxos (`docs/fluxo/arvore.md` e `docs/fluxo/` na AVX e na
   Maria; `docs/mapa/` na RXSync).
-- **A árvore global do grupo:** um documento no `saas-standards` (`orquestrador/arvore-global.md`, em Mermaid, para
-  ver no iPad) que junta tudo: o organograma (o Jean, a Maria e os papéis dela, as empresas, as Centrais e os painéis)
-  e o fluxograma de cada empresa resumido (o site, a criação de conta, os dados de cada plataforma, a Central),
-  apontando para a árvore completa de cada repositório. Montado na segunda etapa, e atualizado sempre que uma árvore
-  de empresa mudar.
+- **A árvore global do grupo:** saiu (decisão do Jean, 14/12).
 
 ## 6. A hierarquia das IAs (06/12)
 
@@ -191,8 +187,6 @@ source, com tudo o que isso pede de segurança e de documentação.
   abordagem nova; missão encerrada só responde. Na prospecção: nada mais onde só um robô respondeu; depois de "não é
   comigo" ou "sem interesse", no máximo um pedido de encaminhamento; sem resposta, uma retomada só. O prompt pronto está
   na conversa do orquestrador de 08/12, 14h.
-- **Maria, a agenda de papel pela foto:** a Maria receber a foto da agenda de papel de uma clínica e montar sozinha a
-  planilha da importação (o caso da PneumoSono, 07/12).
 - **RXSync e Maria, os leads em sincronia (08/12):** a Central › Leads não fica sabendo quando a Maria fala com o
   lead. O IGO diagnóstico, a Clínica Morada e o HUB MEDICAL ficaram em "Sem resposta" com o alerta de 24 horas depois
   do contato dela, e o IGO já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
@@ -521,7 +515,7 @@ São 3 claudeadas (uns 3 ou 4 PRs).
 Com a RXSync pronta, esta seção junta o que o Jean e o orquestrador forem vendo no uso de verdade: o que trava uma
 clínica, o que está errado e o que pode melhorar na operação. É só anotação: cada item vira trabalho pela fila
 (saas-standards#88), por PR, e sai daqui com o link quando entrar. O que trava uma clínica esperando entra na hora (ADR
-0018). Os exemplos não levam nome, telefone nem e-mail de ninguém. **Combinado com o Jean (14/12):** a semana inteira é de anotar; tudo o que está em aberto aqui se resolve junto, no fim da semana, numa rodada só de sessões (fora o que trava uma clínica esperando, que entra na hora).
+0018). Os exemplos não levam nome, telefone nem e-mail de ninguém. **Desde 14/12, 23h36:** o estado de cada item e a ordem do trabalho ficam na lista central ([saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88)); aqui fica só o detalhe. O Jean decidiu fazer tudo já, em ondas, sem esperar sexta.
 
 **Do primeiro uso de uma clínica em teste com agenda de papel (14/12):**
 
@@ -535,7 +529,7 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 6 | O cadastro de dentro do painel fica quase vazio no primeiro uso (sem profissionais e sem a duração da consulta), e a assistente precisa disso para oferecer horário | **em aberto** |
 | 7 | Os avisos do teste novo e do teste parado aparecem como não lidos | **não é problema (14/12)**: o Jean lê pelo aviso e não tira a notificação do painel; "não lido" não quer dizer que ninguém viu |
 | 8 | A mesma clínica ficou com dois cadastros: um lead antigo, sem aceite, e o da conta de agora | **resolvido em 14/12**: o Jean encerrou o cadastro antigo pela Central; fica em aberto ver por que o cadastro novo não aproveitou o lead antigo |
-| 9 | O Search Console mostra que quem chega são os guias, com buscas de quem toca a agenda ("lista de espera no consultório", "cfm whatsapp") e de quem procura sistema ("agenda para consultório médico", ainda na posição 67); não se sabe quantos testes começam a partir de um guia | **em aberto**: medir quantos testes vêm de cada guia (a origem já fica no cadastro) e olhar junto com o relatório de 02/01. O guia "Lista de espera e encaixe" entrou no Google na semana de 07/12 e já está na posição 10 (115 aparições e 1 clique em 7 dias; buscas como "encaixe de consulta"). Para 02/01: o título e a descrição dele para essas buscas, a RXSync citada no começo do texto, links dos outros guias para ele e guias vizinhos (falta, remarcação, confirmação). **Combinado com o Jean (14/12): o site só muda na revisão de 02/01**, não na rodada de sexta |
+| 9 | O Search Console mostra que quem chega são os guias, com buscas de quem toca a agenda ("lista de espera no consultório", "cfm whatsapp") e de quem procura sistema ("agenda para consultório médico", ainda na posição 67); não se sabe quantos testes começam a partir de um guia | **em aberto**: medir quantos testes vêm de cada guia (a origem já fica no cadastro). O guia "Lista de espera e encaixe" entrou no Google na semana de 07/12 e já está na posição 10 (115 aparições e 1 clique em 7 dias; buscas como "encaixe de consulta"). A fazer: o título e a descrição dele para essas buscas, a RXSync citada no começo do texto, links dos outros guias para ele e guias vizinhos (falta, remarcação, confirmação). **Decisão do Jean (14/12, 23h33): o site entra agora**, sem esperar 02/01 |
 
 **Da assistente de uma clínica em produção que ficou sem responder (14/12):**
 
@@ -572,7 +566,6 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | # | O que se viu | O estado |
 |---|---|---|
 | 25 | A Evolution deveria religar sozinha depois de uma queda curta, mas fica "zumbi"; a 2.3.7 corrigiu parte disso; a 2.4.0 é versão de teste e passa a exigir a ativação num servidor de licenças da fundação, sem preço publicado | **em aberto**: não atualizar para a 2.4 agora; testar se o "conectar" com o token da própria instância retoma a sessão sem o código QR; se retomar, a vigia tenta uma vez antes de avisar a clínica |
-| 26 | A API oficial do WhatsApp (da Meta) não tem essas quedas, aceita a "coexistência" (o número continua no app do celular) e custa por mensagem: as respostas até 1.000 por mês são grátis, e o lembrete fica em torno de R$ 0,04 | **projeto futuro, sem prazo**: precisa de um perfil do Facebook como login do dono da conta da Meta, que o Jean não tem; voltar ao assunto com umas 10 clínicas pagando |
 | 27 | No ensaio da empresa da Maria (marialuisa-sistema#248), o alarme por e-mail quando a verba do mês acaba não apareceu (o corte da IA funcionou), e não se sabe se já falhava antes | **em aberto** |
 | 28 | A cota de 15 abordagens por dia não é repartida entre as frentes: uma frente pode gastar a cota do horário e a outra esperar o próximo | **em aberto** |
 | 29 | O marialuisa-sistema#248 usou a DEC-418, o mesmo número do PR guardado para o dia do Asaas (marialuisa-sistema#225) | **em aberto**: renumerar o #225 no dia do Asaas |
@@ -594,7 +587,7 @@ clínica, o que está errado e o que pode melhorar na operação. É só anotaç
 | 40 | O painel de TV da Maria mostra R$ 0 de gasto da IA | **em aberto**: mostrar o gasto de verdade |
 | 41 | Não existe uma clínica de teste oficial para o Jean conferir o produto | **em aberto**: o Jean cria (contratar com um e-mail "+teste", "É uma clínica de teste", depois Editar o cadastro › Modalidade "Contratada"); o orquestrador prepara os dados de exemplo e o documento |
 | 42 | Instalados na Tela de Início, o painel e a Central ficam com o mesmo ícone e nomes que não seguem um padrão | **em aberto**: o painel como "Painel RXSync" (curto "RXSync") e a Central com um ícone diferente |
-| 43 | O Google Ads foi encerrado (14/12), e o aviso de cookies e a Política de Privacidade da RXSync ainda o citam | **em aberto, para 02/01** (o site só muda na revisão de 02/01): tirar a citação, com a versão nova da Política |
+| 43 | O Google Ads foi encerrado (14/12), e o aviso de cookies e a Política de Privacidade da RXSync ainda o citam | **em aberto**: tirar a citação, com a versão nova da Política |
 | 44 | O Search Console, o Bing e o Analytics estavam numa conta Google antiga | **resolvido em 14/12**: os três passaram para a conta nova; a RXSync e a AVX são propriedades de domínio verificadas pelo DNS, e os arquivos de verificação saíram do site ([rxsync#257](https://github.com/BlushingMoonlight/rxsync/pull/257)); o Google Ads foi encerrado e o Tag Manager estava vazio |
 | 45 | A publicação (rxsync-sistema) passou a tentar de novo sozinha nas falhas de rede ([rxsync-sistema#499](https://github.com/BlushingMoonlight/rxsync-sistema/pull/499), DEC-387); sobra um caso raro: a conexão cai enquanto um SQL demorado ainda roda, e a nova tentativa corre junto. O banco recusa a segunda (o SQL roda uma vez só), mas a publicação fica vermelha. A mensagem desse caso diz "nada deste arquivo ficou no banco", o que pode não ser verdade, e o limite de tentativas vale por passo, não pela Action inteira | **em aberto**: fechar o caso raro pede uma trava nova no banco, que só entra por plano aprovado pelo Jean; corrigir a mensagem para "confira na próxima publicação" e deixar claro o limite por passo |
 | 46 | O Asaas da RXSync passou à produção em 14/12 e o sandbox foi zerado ([rxsync-sistema#323](https://github.com/BlushingMoonlight/rxsync-sistema/pull/323), [#500](https://github.com/BlushingMoonlight/rxsync-sistema/pull/500), [#501](https://github.com/BlushingMoonlight/rxsync-sistema/pull/501), [#502](https://github.com/BlushingMoonlight/rxsync-sistema/pull/502) e [#503](https://github.com/BlushingMoonlight/rxsync-sistema/pull/503); DEC-388, DEC-390 e DEC-391). Sobraram detalhes internos, só do caso raro de faltar o endereço do Asaas: um botão na Central para fechar à mão a falha da troca do e-mail; um aviso interno do workflow 25 que ainda cita o link; o limite do simulador com várias clínicas; e a falha do e-mail que pode voltar a zero antes de fechar se outra falha do 24 entrar no meio | **em aberto, sem pressa**: nada disso aparece para a clínica nem envolve cobrança; o teste de R$ 5 e a nota fiscal (depois do contador, 05/01) fecham o Asaas |
