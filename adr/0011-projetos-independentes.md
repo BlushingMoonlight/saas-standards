@@ -2,7 +2,7 @@
 
 > **AVX (09/12/2026, DEC-221 da AVX):** a AVX sai do Dokploy por inteiro (o n8n, a Evolution e o Headscale); fica só o site no GitHub Pages, e quem chega por ele vai à Maria (ADR 0014).
 
-- **Status:** aceito (exceção da API da Maria pelo ADR 0014, 04/12/2026)
+- **Status:** aceito (exceção da API da Maria pelo ADR 0014, 04/12/2026; emenda do ADR 0023, 16/12/2026: as marcas do motor white label dividem um projeto, porque são fachadas da mesma empresa)
 - **Data:** 2026-12-01
 
 ## Contexto
@@ -16,6 +16,8 @@ compartilhado".
 1. **Nada de ligação entre projetos** (o Jean, 01/12/2026). Cada projeto (RXSync, AVX, Maria Luísa) (o Toada foi encerrado em 11/12/2026, ADR 0020) tem os
    **próprios** serviços, num projeto próprio do Dokploy: o n8n (com o Postgres dele), a Evolution, o banco e as
    credenciais. Nenhum projeto chama um workflow, uma instância, um banco ou uma credencial de outro.
+   **Emenda (ADR 0023, 16/12/2026):** as marcas do motor white label (a RXSync e as áreas novas) são um projeto só, com
+   um n8n, um banco e uma Evolution, porque são fachadas da mesma empresa; a AVX e a Maria continuam separadas.
 2. **O que continua sendo um só** é a infraestrutura de baixo: a VPS da Hostinger e o Dokploy. Mexer nelas (fora do
    projeto do próprio SaaS) continua sendo recurso compartilhado: pare e pergunte.
 3. **Contas de fora** (OpenAI, Asaas, domínio): cada projeto usa a sua quando ela existir. Onde ainda não existe,

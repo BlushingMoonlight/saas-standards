@@ -15,7 +15,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes (a rodada diária e o Merge por risco valem a partir do PR 19 do plano da Maria)
 - 0009 — Maria Luísa: comandos por MCP em lista fechada (alterado pelo 0014; o grupo direto das ordens e a consulta livre em 12/12/2026)
 - 0010 — AVX: o acesso remoto às Centrais pelo Headscale (itens 3, 4 e 5 trocados pelo 0013)
-- 0011 — Projetos independentes: nenhum serviço é dividido entre projetos (exceção: a API da Maria, 0014)
+- 0011 — Projetos independentes: nenhum serviço é dividido entre projetos (exceções: a API da Maria, 0014; as marcas do motor white label, 0023)
 - 0012 — Banco: dentro do projeto de cada um, no Dokploy
 - 0013 — AVX: o servidor no túnel, o portão do App AVX e o painel com HTTPS
 - 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points)
@@ -28,4 +28,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga
 - 0021 — Dokploy: sem MCP por enquanto (o gratuito não tem papel só de leitura); a leitura do banco é por projeto, pelo n8n, no molde da Maria
 - 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; o protótipo e o kit da Central saíram; o kit do painel vem na próxima sessão)
-- 0023 — O motor white label: um código, duas instalações (saúde e geral) (proposto em 16/12/2026; espera as respostas do Jean)
+- 0023 — O motor white label: um código e uma instalação para todas as marcas (aceito em 16/12/2026, sem data para começar)
