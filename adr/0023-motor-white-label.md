@@ -40,12 +40,16 @@ marca, não a instalação.
    para produção sem as quatro:
    1. o **RLS do Postgres** em toda tabela com dado de cliente (da clínica ou do salão e do cliente final deles), com
       `FORCE ROW LEVEL SECURITY`, porque o usuário do n8n é o dono das tabelas (ADR 0012), ou com um usuário do n8n que
-      não seja o dono;
+      não seja o dono. O papel do n8n **nunca é superusuário nem tem `BYPASSRLS`** (para eles o RLS não vale, nem com
+      o `FORCE`; o usuário padrão do Postgres do modelo costuma ser superusuário, então o n8n entra por um papel
+      próprio). As visões levam `security_invoker`; as funções `SECURITY DEFINER` só com o `search_path` fixo e a
+      conferência da marca dentro delas;
    2. a **marca em cada consulta** (`SET LOCAL` de uma variável da marca, dentro da mesma transação, pelas funções
       `rx_*`), porque o n8n reaproveita as conexões; consulta sem marca não devolve nada. A Central lê por funções
       próprias, que dizem a marca;
-   3. um **teste na CI que prova** que, rodando as consultas de uma marca, nada de outra marca aparece (tabela por
-      tabela, inclusive os documentos e as fotos), e que acusa tabela nova com dado de cliente sem RLS;
+   3. um **teste na CI que prova** que, rodando as consultas de uma marca com o mesmo papel do n8n, nada de outra
+      marca aparece (tabela por tabela, inclusive os documentos e as fotos), e que acusa tabela nova com dado de cliente
+      sem RLS;
    4. as **regras mais rígidas para as marcas de saúde**, ligadas pela configuração (abaixo).
 6. **O critério de saúde decide as regras da marca, não a instalação.** É de saúde a marca em que o cliente final pode
    contar ou mandar algo sobre a própria saúde ou o corpo (queixa, restrição, lesão, medida, foto, exame) ou que tem
