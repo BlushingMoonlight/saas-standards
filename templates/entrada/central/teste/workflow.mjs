@@ -18,6 +18,8 @@ const rodar = (nome, json, nos = {}) =>
 const cab = { 'x-central-entrada': '1', 'user-agent': 'Mozilla/5.0 (iPhone) Safari/605.1' };
 assert.equal(rodar('Conferir o pedido', { headers: {}, body: { acao: 'entrar_email' } }).caminho, 'recusar', 'sem o cabeçalho próprio: recusa');
 assert.equal(rodar('Conferir o pedido', { headers: cab, body: { acao: 'apagar_tudo' } }).caminho, 'recusar', 'ação fora da lista: recusa');
+const rem = rodar('Conferir o pedido', { headers: cab, body: { acao: 'pessoa_remover', dados: { id: '12' } } });
+assert.equal(rem.caminho, 'direto'); assert.equal(rem.dados.id, '12', 'o "Remover" de Pessoas passa, com o id da lista');
 let p = rodar('Conferir o pedido', { headers: cab, body: { acao: 'passkey_entrar', dados: { credencial: 'abc', assinatura_ok: true, _x: 1, obj: {} } } });
 assert.equal(p.caminho, 'passkey');
 assert.deepEqual(p.dados, { credencial: 'abc' }, 'assinatura_ok, chaves com _ e objetos nunca vêm da página');

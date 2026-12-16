@@ -25,6 +25,8 @@ let p = rodar('Conferir o pedido', { headers: cab, body: { acao: 'passkey_entrar
 assert.equal(p.caminho, 'passkey');
 assert.deepEqual(p.dados, { credencial: 'abc' }, 'assinatura_ok, chaves com _ e objetos nunca vêm da página');
 assert.equal(p.nav, 'iPhone · Safari');
+const rem = rodar('Conferir o pedido', { headers: cab, body: { acao: 'pessoa_remover', dados: { id: 'p12' } } });
+assert.equal(rem.caminho, 'direto'); assert.equal(rem.dados.id, 'p12', 'o "Remover" de Pessoas passa, com o id da lista');
 assert.equal(rodar('Conferir o pedido', { headers: { ...cab, 'x-painel-sessao': 'nao-e-token' }, body: { acao: 'eu' } }).caminho, 'recusar', 'sessão fora do formato');
 
 // 2) Conferir a assinatura

@@ -243,6 +243,7 @@
   <section class="tela" data-sub="pessoas" hidden>
     <span class="caminho">Pessoas</span>
     <h1>Pessoas</h1>
+    <div class="mensagem" role="status" data-msg hidden></div>
     <ul class="lista" data-lista></ul>
     <form class="campo" id="f-convidar" novalidate data-so-dono hidden>
       <label for="e-convite">E-mail de quem convidar</label>
@@ -267,6 +268,18 @@
     <button class="botao botao--principal" type="submit">Trocar o e-mail</button>
     <button class="botao" type="button" data-acao="trocar-nao">Cancelar</button>
   </form>
+</div>
+
+<!-- ============ Pessoas · o dono remove alguém da equipe ou um convite (a entrada cai na hora; o e-mail fica livre) ============ -->
+<div class="janela-fundo" data-janela="remover" hidden>
+  <div class="janela" role="dialog" aria-modal="true" aria-labelledby="j-remover-t">
+    <h2 id="j-remover-t">Remover <span data-email-remover></span>?</h2>
+    <p data-remover-ativa>A pessoa sai da equipe na hora: as sessões, os aparelhos lembrados e as chaves de acesso dela saem, e ela recebe um aviso. O e-mail fica livre para um convite novo. Pede <span data-face>o Face ID</span>.</p>
+    <p data-remover-convite hidden>O convite deixa de valer. Pede <span data-face>o Face ID</span>.</p>
+    <div class="mensagem mensagem--erro" role="alert" data-msg hidden></div>
+    <button class="botao botao--perigo-cheio" type="button" data-acao="remover-sim">Remover</button>
+    <button class="botao" type="button" data-acao="remover-nao">Cancelar</button>
+  </div>
 </div>
 
 <!-- ============ Sair de todos · confirmar (nunca o confirm() do navegador) ============ -->

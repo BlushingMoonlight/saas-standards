@@ -11,14 +11,14 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
 
 | Arquivo | O que é |
 |---|---|
-| `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Não consigo entrar e as três saídas dela, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas, com "Trocar o e-mail" de um administrador). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
+| `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Não consigo entrar e as três saídas dela, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas, com "Trocar o e-mail" e "Remover" de um administrador). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
 | `n8n/NN - Sistema - Entrada da Central.json` | O workflow: recebe o pedido da página, confere a assinatura da passkey com o `crypto` do Node, chama as funções do banco e manda o e-mail que o banco devolver. Nenhuma regra mora nele. |
 | `sql/NNN_central_entrada.sql` | O esquema `central_entrada`: as tabelas e as funções com toda a regra (validades, limites, bloqueios, a conferência da passkey, as sessões). Pode rodar de novo. |
 | `sql/NNN_central_dono.sql` | Define o dono (o e-mail e o primeiro nome), por PR no `-sistema` da empresa. |
 | `sql/NNN_central_reiniciar.sql` | A emergência: o dono perdeu o aparelho e os 10 códigos. Apaga as chaves, as sessões, os aparelhos e os códigos dele; ele entra de novo pelo código no e-mail. |
 | `teste/rodar.sh`, `teste/teste.sql` | O teste do SQL num Postgres local, que some no fim. |
 | `teste/workflow.mjs` | O teste dos nós de código do workflow (a conferência do pedido, a da assinatura e a separação dos e-mails), sem o n8n. |
-| `capturas/` | A tela nova "Tirar as chaves antigas", a 390 px e 820 px. |
+| `capturas/` | As telas novas "Tirar as chaves antigas" e Pessoas › "Remover" (a lista e a espera), a 390 px e 820 px. |
 
 ## A segurança, em uma linha cada (o ADR 0022 e a pesquisa, NIST SP 800-63B e OWASP)
 
@@ -43,6 +43,11 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
 - A sessão dura 8 horas no máximo e cai com 30 minutos sem uso. O registro guarda 12 meses, sem nenhum segredo.
 - O dono só muda por SQL num PR (nunca por um segredo do GitHub nem por uma variável do n8n); os administradores
   entram por convite do dono, que vale 7 dias.
+- **Remover um administrador** (Pessoas › "Remover", só o dono, com o Face ID dele): a pessoa perde a entrada na hora
+  (as sessões, os aparelhos lembrados, os códigos em aberto, as chaves e os códigos de recuperação dela saem) e recebe
+  um aviso; o convite ainda não usado só deixa de valer. **O e-mail de quem saiu fica livre** para um convite novo (o
+  e-mail é único só entre quem não saiu). A pessoa removida fica no banco só para o histórico e sai na limpeza 12 meses
+  depois (NIST SP 800-63B-4, a invalidação dos autenticadores; OWASP, Session Management).
 
 ## Como uma empresa copia e liga
 
@@ -66,16 +71,21 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
    com o Jean antes de escrever o e-mail real.
 9. **Ligue a limpeza:** uma rotina diária da empresa chama `SELECT central_entrada.limpar();` (apaga os desafios
    vencidos, as sessões e as lembranças velhas e o registro com mais de 12 meses).
-10. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
+10. **Confira que o Traefik grava o IP de quem pede.** Os limites por IP contam pelo `x-real-ip` (senão, pelo primeiro
+   `x-forwarded-for`); se o proxy deixar passar o cabeçalho que o pedido trouxe, quem pede troca de "IP" a cada pedido e
+   fura os limites por IP. O Traefik do Dokploy apaga os `X-Forwarded-*` e o `X-Real-Ip` que chegam de fora e grava o
+   IP da conexão, **desde que o ponto de entrada não confie no pedido**
+   ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)). Como conferir:
+   - no Dokploy, em Traefik › `traefik.yml`, os `entryPoints` `web` e `websecure` **não** têm
+     `forwardedHeaders.insecure: true`, e o `forwardedHeaders.trustedIPs`, se existir, tem só os IPs de um proxy ou CDN
+     que fica na frente (nunca uma faixa larga como `0.0.0.0/0`);
+   - a prova, uma vez: no n8n, abra o workflow `NN - Sistema - Entrada da Central`, toque no nó "Webhook (entrada)" e em "Listen for test
+     event"; mande um POST ao endereço de teste com o cabeçalho falso
+     `curl -X POST -H 'x-real-ip: 203.0.113.9' -H 'x-forwarded-for: 203.0.113.9' https://<n8n da empresa>/webhook-test/<caminho>`
+     (do computador ou de um atalho do app Atalhos); no nó, o `x-real-ip` que chegou tem de ser o IP de verdade de
+     quem mandou, nunca o `203.0.113.9`. Se vier o falso, corrija o `traefik.yml` antes de ligar a entrada.
+11. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
     iPhone, num iPad e num Android. Esta é a prova real da passkey que o kit ainda não teve.
-
-## A conferir na instalação e o que ficou para decidir
-
-- **Na instalação, confira que o Traefik sempre grava o `X-Real-Ip`** (e substitui o que vier do navegador): os limites
-  por IP contam por ele (o workflow lê o `x-real-ip`, senão o primeiro `x-forwarded-for`). Se o proxy deixar passar o
-  cabeçalho que o pedido trouxe, quem pede pode trocar de "IP" a cada pedido e contornar os limites por IP.
-- **O e-mail removido fica travado:** o e-mail de entrada é único na tabela de pessoas, e quem sai fica gravado como
-  "removida"; esse e-mail não volta a ser convidado (a decidir: liberar o e-mail de quem saiu, ou reativar a pessoa).
 
 ## Como rodar os testes
 
@@ -88,4 +98,6 @@ O primeiro precisa do Postgres 14 ou mais novo instalado (`initdb`, `pg_ctl`, `p
 conferir que ele pode rodar de novo. Os casos: o normal, o código errado, o código vencido, muitas tentativas, a conta
 com passkey e a recuperação (com os 10 códigos novos depois dela), o erro de um que não trava o outro (o e-mail, o
 aparelho lembrado e o IP), o aparelho lembrado, sair de todos, a troca do e-mail do administrador pelo dono, o dono e as
-três pendências da saas-standards#112 (os limites de envio por quem pede, o aviso ao e-mail antigo e as chaves antigas).
+três pendências da saas-standards#112 (os limites de envio por quem pede, o aviso ao e-mail antigo e as chaves antigas)
+e remover um administrador (o normal, o pedido do Face ID e os erros; a entrada que cai na hora; o e-mail livre para um
+convite novo; a limpeza).

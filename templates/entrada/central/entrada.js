@@ -351,7 +351,9 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     t.append(Object.assign(document.createElement('strong'), { textContent: titulo }));
     for (const [texto, classe] of linhas) t.append(Object.assign(document.createElement('span'), { textContent: texto, className: classe || '' }));
     li.append(t);
-    if (botao) li.append(botao);
+    // Um botão, ou mais de um, um embaixo do outro (Pessoas: "Trocar o e-mail" e "Remover").
+    if (Array.isArray(botao)) { const a = document.createElement('span'); a.className = 'item-acoes'; a.append(...botao.filter(Boolean)); li.append(a); }
+    else if (botao) li.append(botao);
     return li;
   }
   function botaoPequeno(texto, fn) {
@@ -398,15 +400,46 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     const r = await perigosa('codigos_novos', {});
     if (r.ok && r.codigos) codigosTela(r.codigos);
   }
-  async function pessoas() {
+  // Quem já entra: "Trocar o e-mail" e "Remover"; o convite: só "Remover" (o convite errado sai e outro é feito).
+  async function pessoas(aviso) {
     const r = await pedido('pessoas');
     if (!r.ok) return;
     const tela = $('[data-sub="pessoas"]');
     $('[data-lista]', tela).replaceChildren(...r.pessoas.map(p => item(p.email, [[p.papel === 'dono' ? 'Dono · definido por SQL num PR'
       : p.situacao === 'convidada' ? `Administrador · convite enviado, vale até ${dia(p.convite_ate)}` : 'Administrador']],
-      r.dono && p.papel !== 'dono' ? botaoPequeno('Trocar o e-mail', () => trocarEmail(p.email)) : null)));
+      r.dono && p.papel !== 'dono' ? [p.situacao === 'ativa' ? botaoPequeno('Trocar o e-mail', () => trocarEmail(p.email)) : null,
+        botaoPequeno('Remover', () => remover(p))] : null)));
     $$('[data-so-dono]', tela).forEach(el => { el.hidden = !r.dono; });
     mostrar('dentro', 'pessoas');
+    const msg = $('[data-msg]', tela);
+    if (aviso) mensagem(msg, ...aviso); else msg.hidden = true;
+  }
+
+  // O dono remove um administrador ou um convite (fluxo, seção 6.1): janela própria, o Face ID do dono e a espera
+  // enquanto o banco corta a entrada; a pessoa perde a entrada na hora e o e-mail fica livre.
+  function remover(p) {
+    const j = $('[data-janela="remover"]');
+    estado.remover = p;
+    $('[data-email-remover]', j).textContent = p.email;
+    $('[data-remover-ativa]', j).hidden = p.situacao !== 'ativa';
+    $('[data-remover-convite]', j).hidden = p.situacao === 'ativa';
+    $('[data-msg]', j).hidden = true;
+    j.hidden = false; $('[data-acao="remover-nao"]', j).focus();
+  }
+  async function removerConfirmar() {
+    const j = $('[data-janela="remover"]'); const msg = $('[data-msg]', j); const b = $('[data-acao="remover-sim"]', j);
+    const p = estado.remover;
+    b.disabled = true; b.setAttribute('aria-busy', 'true'); b.textContent = 'Removendo…';
+    mensagem(msg, 'espera', 'Removendo.', ` ${p.email} perde a entrada agora.`);
+    const r = await perigosa('pessoa_remover', { id: p.id });
+    b.disabled = false; b.removeAttribute('aria-busy'); b.textContent = 'Remover';
+    if (r.ok) {
+      j.hidden = true;
+      return pessoas(['ok', `${p.email} saiu.`, p.situacao === 'ativa' ? ' A entrada caiu em todos os aparelhos.' : ' O convite não vale mais.']);
+    }
+    if (r.pedir_faceid) return mensagem(msg, 'erro', `${Face} não confirmou.`, ' Tente de novo.');
+    if (r.nao_achou) { j.hidden = true; return pessoas(['erro', 'Esta pessoa já saiu da lista.', ' Nada mudou.']); }
+    falha(msg);
   }
 
   // O administrador perdeu o e-mail: o dono troca o e-mail de entrada dele (pede o Face ID do dono).
@@ -487,6 +520,8 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $$('[data-janela]').forEach(j => { j.hidden = true; }); });
     $('#f-trocar').addEventListener('submit', ev => { ev.preventDefault(); trocarEmailConfirmar(); });
     $('[data-acao="trocar-nao"]').addEventListener('click', () => { $('[data-janela="trocar-email"]').hidden = true; });
+    $('[data-acao="remover-sim"]').addEventListener('click', removerConfirmar);
+    $('[data-acao="remover-nao"]').addEventListener('click', () => { $('[data-janela="remover"]').hidden = true; });
     $('#f-convidar').addEventListener('submit', async ev => {
       ev.preventDefault();
       const campo = $('#e-convite');

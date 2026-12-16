@@ -144,3 +144,31 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   a primeira empresa que ligar); o aceite dos Termos pelo convidado no primeiro acesso (cada empresa decide); a regra
   da RXSync de um teste por WhatsApp (é do negócio dela, não da entrada); a retomada de quem parou (a cadência da
   Maria e do e-mail é de cada empresa); e a adoção por cada empresa, na segunda etapa (decisão 9).
+- **16/12/2026, as pendências dos kits que ficaram da saas-standards#113** (o Jean pediu em 15/12/2026 tudo no padrão,
+  certo e sem atalho), primeiro no fluxo ([`fluxo.md`](../templates/entrada/fluxo.md), seção 6.1), depois no protótipo
+  (os casos novos de Pessoas › "Remover" nos dois kits: o normal, a confirmação, a espera, o erro e o pronto), nos kits
+  e nos testes:
+  1. **Remover alguém de Pessoas**, nos dois kits (a equipe no painel; os administradores na Central): só o dono, com a
+     confirmação do Face ID; a pessoa perde a entrada na hora (as sessões, os aparelhos lembrados, os códigos em aberto
+     e as chaves; na Central, também os códigos de recuperação) e recebe um aviso; o convite não usado só deixa de
+     valer. **O e-mail de quem saiu fica livre** (o e-mail é único só entre quem não saiu): ele cria conta nova (painel)
+     ou é convidado de novo (os dois), e o convite da equipe que venceu sem uso também não trava o e-mail. A pessoa
+     removida fica só para o histórico e sai na limpeza 12 meses depois. As fontes: a
+     [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) (a
+     sessão termina no servidor), a [NIST SP 800-63B-4](https://csrc.nist.gov/pubs/sp/800/63/B/4/final) (os
+     autenticadores de quem sai deixam de valer) e o
+     [GitHub](https://docs.github.com/en/organizations/managing-membership-in-your-organization/removing-a-member-from-your-organization)
+     (o acesso cai na hora e o ex-membro pode ser convidado de novo,
+     [reinstating a former member](https://docs.github.com/en/organizations/managing-membership-in-your-organization/reinstating-a-former-member-of-your-organization)).
+  2. **A lista de Pessoas do painel não diz quem é cliente:** o convidado que já tem conta noutra fica numa tabela
+     própria (`painel_entrada.convites`, como o revisor da #113 sugeriu) e aparece como "Convidado", igual a quem não
+     tem; a troca do e-mail de alguém da equipe para um e-mail que já tem conta faz o mesmo. Se o e-mail ficar livre no
+     prazo, a primeira entrada pelo código vira o convite de verdade
+     ([OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), as
+     respostas que não revelam a conta).
+  3. O código morto do `r.ja_entra` saiu do `entrada.js` do painel (o banco não devolve mais isso ali); o "Convidar"
+     ganhou as mensagens de pronto, de espera (o limite) e de erro.
+  4. **O passo do Traefik** entrou na lista de instalação dos dois LEIA-ME (o passo 10), com o como conferir: o
+     `traefik.yml` sem `forwardedHeaders.insecure` nem uma faixa larga em `trustedIPs`, e a prova com um `X-Real-Ip`
+     falso no endereço de teste do webhook
+     ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).
