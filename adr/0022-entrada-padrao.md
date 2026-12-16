@@ -172,6 +172,7 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      ganhou as mensagens de pronto, de espera (o limite) e de erro.
   4. **O passo do Traefik** entrou na lista de instalação dos dois LEIA-ME (o passo 10), com o como conferir: o
      `traefik.yml` sem `forwardedHeaders.insecure` nem uma faixa larga em `trustedIPs`, e a prova com um `X-Real-Ip`
-     falso no endereço de teste do webhook. O `rodar.sh` dos dois kits passou a provar também a atualização (o SQL da
-     `main` e depois o novo)
+     falso no endereço de teste do webhook
      ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).
+  5. O `rodar.sh` dos dois kits passou a provar também a atualização: o SQL da `main` (o que uma empresa já rodou) e
+     depois o novo, com o mesmo teste.
