@@ -25,7 +25,8 @@ fica em `templates/entrada/painel/`.
   por e-mail. Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
 - 5 erros do mesmo IP em 15 minutos param esse IP por 15 minutos; 20 erros de todos em 1 hora param a entrada de todos
   por 15 minutos. E-mail que não existe recebe a mesma resposta (a página não diz se a conta existe) e nenhum e-mail.
-- O banco guarda só o resumo (SHA-256) dos códigos, das sessões e das lembranças, nunca o valor. A lembrança muda a cada
+- O banco guarda só o resumo dos códigos, das sessões e das lembranças (SHA-256; bcrypt com sal nos códigos de
+  recuperação), nunca o valor; a lembrança nova fica em claro só até a página confirmar que a guardou. Ela muda a cada
   uso; a cópia de uma lembrança antiga esquece o aparelho e avisa por e-mail. Na Central, o aparelho lembrado ainda
   pede o Face ID.
 - A passkey é obrigatória na Central e só é criada até 5 minutos depois de uma entrada completa, com o e-mail "Chave de

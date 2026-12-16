@@ -62,7 +62,7 @@ BEGIN
   ASSERT r->'resposta'->>'ok' = 'false', 'desafio de criação é de uso único';
   r := central_entrada.pedido('seguranca', v_sessao, '{}', '10.0.0.1', 'iPad · Safari');
   ASSERT jsonb_array_length(r->'resposta'->'chaves') = 1 AND jsonb_array_length(r->'resposta'->'aparelhos') = 1, 'Segurança lista 1 chave e 1 aparelho';
-  ASSERT (SELECT count(*) FROM central_entrada.recuperacao WHERE codigo_hash !~ '^[0-9a-f]{64}$') = 0, 'o banco guarda só o resumo dos códigos';
+  ASSERT (SELECT count(*) FROM central_entrada.recuperacao WHERE codigo_hash !~ '^\$2a\$08\$') = 0, 'o banco guarda só o resumo bcrypt com sal dos códigos';
 
   -- Entrar com a passkey sugerida pelo teclado (outro aparelho).
   r := central_entrada.pedido('passkey_desafio', NULL, '{}', '10.0.0.1', 'iPhone · Safari');
@@ -185,7 +185,7 @@ BEGIN
   r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'ZZZZ-ZZZZ'), '10.0.0.5', 'Mac · Chrome');
   ASSERT r->'resposta'->>'errado' = 'true' AND r->'resposta'->>'restam' = '4', 'código de recuperação errado: restam 4';
   -- Um código de recuperação de verdade: o teste troca o resumo de um deles por um código conhecido.
-  UPDATE central_entrada.recuperacao SET codigo_hash = central_entrada.sha('TEST2345')
+  UPDATE central_entrada.recuperacao SET codigo_hash = crypt('TEST2345', gen_salt('bf', 8))
    WHERE id = (SELECT min(id) FROM central_entrada.recuperacao WHERE usado_em IS NULL AND cancelado_em IS NULL
                  AND pessoa_id = (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br'));
   r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'test-2345'), '10.0.0.5', 'Mac · Chrome');

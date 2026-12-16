@@ -11,7 +11,7 @@
 --   (seção 1). Sem BEGIN/COMMIT: o arquivo inteiro roda numa transação.
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
-SET client_min_messages = warning;
+SET LOCAL client_min_messages = warning;
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- digest (SHA-256) e gen_random_bytes (sorteio)
 CREATE SCHEMA IF NOT EXISTS central_entrada;
@@ -187,7 +187,7 @@ CREATE TABLE IF NOT EXISTS central_entrada.recuperacao (
 COMMENT ON TABLE central_entrada.recuperacao IS 'Os 10 códigos de recuperação de cada pessoa: só o SHA-256; mostrados uma vez.';
 COMMENT ON COLUMN central_entrada.recuperacao.id IS 'Número do código.';
 COMMENT ON COLUMN central_entrada.recuperacao.pessoa_id IS 'De quem é o código.';
-COMMENT ON COLUMN central_entrada.recuperacao.codigo_hash IS 'SHA-256 do código sem o traço, em maiúsculas.';
+COMMENT ON COLUMN central_entrada.recuperacao.codigo_hash IS 'Resumo bcrypt com sal (crypt e gen_salt do pgcrypto) do código sem o traço, em maiúsculas: o código tem só 40 bits, e o resumo lento com sal impede descobri-lo a partir de uma cópia do banco (NIST SP 800-63B).';
 COMMENT ON COLUMN central_entrada.recuperacao.criado_em IS 'Quando foi gerado.';
 COMMENT ON COLUMN central_entrada.recuperacao.usado_em IS 'Quando foi usado (cada um vale uma vez).';
 COMMENT ON COLUMN central_entrada.recuperacao.cancelado_em IS 'Quando saiu ("Gerar códigos novos", troca do dono ou reinício).';
@@ -333,7 +333,7 @@ BEGIN
   FOR i IN 1..10 LOOP
     b := gen_random_bytes(8); v_cod := '';
     FOR j IN 0..7 LOOP v_cod := v_cod || substr(v_letras, (get_byte(b, j) % 32) + 1, 1); END LOOP;
-    INSERT INTO central_entrada.recuperacao (pessoa_id, codigo_hash) VALUES (p_pessoa, central_entrada.sha(v_cod));
+    INSERT INTO central_entrada.recuperacao (pessoa_id, codigo_hash) VALUES (p_pessoa, crypt(v_cod, gen_salt('bf', 8)));
     v_lista := v_lista || to_jsonb(left(v_cod, 4) || '-' || right(v_cod, 4));
   END LOOP;
   RETURN v_lista;
@@ -490,7 +490,7 @@ CREATE OR REPLACE FUNCTION central_entrada.recuperar(d jsonb, p_ip text, p_nav t
 DECLARE c record; v_cod text := upper(regexp_replace(COALESCE(d->>'codigo', ''), '[^A-Za-z0-9]', '', 'g')); v_rec bigint; s jsonb;
 BEGIN
   SELECT r.id INTO v_rec FROM central_entrada.recuperacao r JOIN central_entrada.desafios x ON x.pessoa_id = r.pessoa_id
-   WHERE x.token_hash = central_entrada.sha(d->>'desafio') AND r.codigo_hash = central_entrada.sha(v_cod)
+   WHERE x.token_hash = central_entrada.sha(d->>'desafio') AND r.codigo_hash = crypt(v_cod, r.codigo_hash)
      AND r.usado_em IS NULL AND r.cancelado_em IS NULL;
   SELECT * INTO c FROM central_entrada.conferir_desafio('recuperar', d->>'desafio', v_rec IS NOT NULL, p_ip, p_nav);
   IF c.erro IS NOT NULL THEN RETURN c.erro; END IF;

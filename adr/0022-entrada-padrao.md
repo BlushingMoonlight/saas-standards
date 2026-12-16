@@ -101,7 +101,7 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   funções do banco e confere a assinatura da passkey com o `crypto` do Node), o SQL (o esquema `central_entrada`, com a
   regra toda no banco), o SQL do dono e o do reinício (sempre num PR do `-sistema`, nunca num segredo do GitHub), o
   teste do SQL num Postgres local (o caso normal, o código errado, o vencido, muitas tentativas, o aparelho lembrado e
-  sair de todos), o teste do workflow e o LEIA-ME de como uma empresa copia e liga. A prova real da passkey (o
+  sair de todos, e também a recuperação e o dono), o teste do workflow e o LEIA-ME de como uma empresa copia e liga. A prova real da passkey (o
   `getPublicKey()` e o contador 0 no iPhone, no iPad e no Android) fica para a primeira empresa que ligar o kit, com o
   n8n de verdade.
 - **Próxima sessão:** o kit do painel (os clientes e os usuários), em `templates/entrada/painel/`, com a captura do

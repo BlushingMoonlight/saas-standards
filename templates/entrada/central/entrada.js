@@ -381,8 +381,8 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     const r = await pedido('pessoas');
     if (!r.ok) return;
     const tela = $('[data-sub="pessoas"]');
-    $('[data-lista]', tela).replaceChildren(...r.pessoas.map(p => item(p.email, [[p.papel === 'dono' ? 'Dono'
-      : p.situacao === 'convidada' ? `Administrador · convite enviado, vale até ${quando(p.convite_ate)}` : 'Administrador']])));
+    $('[data-lista]', tela).replaceChildren(...r.pessoas.map(p => item(p.email, [[p.papel === 'dono' ? 'Dono · definido por SQL num PR'
+      : p.situacao === 'convidada' ? `Administrador · convite enviado, vale até ${dia(p.convite_ate)}` : 'Administrador']])));
     $$('[data-so-dono]', tela).forEach(el => { el.hidden = !r.dono; });
     mostrar('dentro', 'pessoas');
   }

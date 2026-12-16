@@ -5,7 +5,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## NN - Sistema - Entrada da Central (kit do saas-standards, ADR 0022)\n\nA entrada do dono e dos administradores: passkey, código no e-mail, recuperação e \"lembrar este aparelho\".\n\n**A regra fica no banco** (esquema `central_entrada`, o SQL do kit). Este workflow só: confere a lista fechada de ações, chama uma função fixa com parâmetros, confere a assinatura da passkey com o `crypto` e manda o e-mail **só para o endereço que o banco devolve**.\n\n**Não guarda execuções** (nem as com erro): passam por aqui códigos, tokens e lembranças.\n\n**Troque na empresa:** o número NN, o endereço permitido do Webhook (allowedOrigins), a credencial do Postgres, a do Resend e o remetente do e-mail. Precisa de `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no serviço do n8n.",
+        "content": "## NN - Sistema - Entrada da Central (kit do saas-standards, ADR 0022)\n\nA entrada do dono e dos administradores: passkey, código no e-mail, recuperação e \"lembrar este aparelho\".\n\n**A regra fica no banco** (esquema `central_entrada`, o SQL do kit). Este workflow só: confere a lista fechada de ações, chama uma função fixa com parâmetros, confere a assinatura da passkey com o `crypto` e manda o e-mail **só para o endereço que o banco devolve**.\n\n**Responde à página antes de mandar o e-mail:** assim o tempo da resposta não diz se a conta existe.\n\n**Não guarda execuções** (nem as com erro): passam por aqui códigos, tokens e lembranças.\n\n**Troque na empresa:** o número NN, o endereço permitido do Webhook (allowedOrigins), a credencial do Postgres, a do Resend e o remetente do e-mail. Precisa de `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no serviço do n8n.",
         "height": 420,
         "width": 520
       },
@@ -268,8 +268,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1600,
-        100
+        1820,
+        0
       ]
     },
     {
@@ -290,7 +290,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1820,
+        2060,
         0
       ],
       "credentials": {
@@ -321,7 +321,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2040,
+        1600,
         100
       ]
     }
@@ -422,7 +422,7 @@
       "main": [
         [
           {
-            "node": "Tem e-mail?",
+            "node": "Responder",
             "type": "main",
             "index": 0
           }
@@ -438,20 +438,14 @@
             "index": 0
           }
         ],
-        [
-          {
-            "node": "Responder",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        []
       ]
     },
-    "Mandar o e-mail": {
+    "Responder": {
       "main": [
         [
           {
-            "node": "Responder",
+            "node": "Tem e-mail?",
             "type": "main",
             "index": 0
           }
