@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<!-- TROQUE o connect-src pelo domínio do n8n da empresa (o mesmo do ENDERECO no topo do entrada.js). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://n8n.exemplo.com.br; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Central Exemplo</title>
+<!-- Kit da Central (ADR 0022): as telas de entrada do dono e dos administradores, iguais ao protótipo aprovado em
+     15/12/2026 (templates/entrada/prototipo/). TROQUE o nome "Central Exemplo" (aqui e nas marcas das telas) e as cores
+     no topo do entrada.css. A Central da empresa entra em #central-conteudo. -->
+<link rel="stylesheet" href="entrada.css">
+<script src="entrada.js" defer></script>
+</head>
+<body>
+
+<!-- ============ Entrar ============ -->
+<section class="moldura" data-tela="entrar" hidden>
+  <form class="tela" id="f-entrar" novalidate>
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Entrar</h1>
+    <div class="mensagem mensagem--erro" role="alert" data-msg hidden></div>
+    <div class="campo">
+      <label for="e-email">E-mail</label>
+      <input class="entrada" id="e-email" name="email" type="email" required autocomplete="username webauthn" placeholder="voce@exemplo.com.br">
+    </div>
+    <div class="empurra">
+      <button class="botao botao--principal" type="submit">Continuar</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="nao-consigo">Não consigo entrar</button></div>
+    </div>
+  </form>
+</section>
+
+<!-- ============ Entrar · aparelho lembrado ============ -->
+<section class="moldura" data-tela="lembrado" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1 data-ola>Olá</h1>
+    <p class="suave">Este aparelho está lembrado. Na Central, falta só <span data-face>o Face ID</span>.</p>
+    <div class="faceid" role="status"><span class="carregando" aria-hidden="true"></span></div>
+  </div>
+</section>
+
+<!-- ============ Código ============ -->
+<section class="moldura" data-tela="codigo" hidden>
+  <form class="tela" id="f-codigo" novalidate>
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Código</h1>
+    <div class="mensagem" role="alert" data-msg hidden></div>
+    <p data-intro>Mandamos um código de 6 dígitos para <strong data-email></strong>.<span data-vale> Ele vale 10 minutos.</span></p>
+    <p data-conferindo hidden>Conferindo o código…</p>
+    <div class="campo">
+      <label for="e-codigo">Código</label>
+      <input class="entrada entrada--codigo" id="e-codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+    </div>
+    <div class="empurra">
+      <button class="botao botao--principal" type="submit" data-principal>Entrar</button>
+      <div class="ligacoes">
+        <button class="ligacao" type="button" data-acao="reenviar">Mandar outro código</button>
+        <button class="ligacao" type="button" data-acao="outro-email">Usar outro e-mail</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- ============ Recuperar ============ -->
+<section class="moldura" data-tela="recuperar" hidden>
+  <form class="tela" id="f-recuperar" novalidate>
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Recuperar o acesso</h1>
+    <p class="suave" data-intro>Esta conta tem chave de acesso. Para entrar sem ela, digite também um dos seus 10 códigos de recuperação.</p>
+    <div class="campo">
+      <label for="e-rec">Código de recuperação</label>
+      <input class="entrada entrada--codigo" id="e-rec" name="codigo" autocomplete="off" placeholder="XXXX-XXXX" maxlength="9">
+    </div>
+    <div class="mensagem mensagem--erro" role="alert" data-msg hidden></div>
+    <div class="empurra">
+      <button class="botao botao--principal" type="submit">Entrar</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="sem-codigo">Não tenho nenhum código</button></div>
+    </div>
+  </form>
+</section>
+
+<!-- ============ Sem nenhum código ============ -->
+<section class="moldura" data-tela="sem-codigo" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Sem nenhum código</h1>
+    <p>Por segurança, o e-mail sozinho não abre esta conta. O acesso volta pela emergência:</p>
+    <ol class="passos">
+      <li>o dono pede o reinício no repositório da empresa;</li>
+      <li>um SQL aprovado num PR apaga as chaves, os códigos e as sessões do dono;</li>
+      <li>o dono entra de novo: e-mail, código e o Face ID.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ Ativar o Face ID ============ -->
+<section class="moldura" data-tela="ativar" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Ative <span data-face>o Face ID</span></h1>
+    <div class="mensagem" role="alert" data-msg hidden></div>
+    <p data-intro>Da próxima vez, entre só com <span data-face>o Face ID</span>. Na Central, é obrigatório.</p>
+    <p class="suave" data-intro data-apple>A chave fica no seu iCloud e vale nos seus outros aparelhos Apple.</p>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="ativar">Ativar <span data-face>o Face ID</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Códigos de recuperação ============ -->
+<section class="moldura" data-tela="codigos" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Guarde os códigos de recuperação</h1>
+    <p class="suave" data-intro>Guarde fora deste aparelho (impressos ou no app de senhas). Cada um vale uma vez. Eles não aparecem de novo.</p>
+    <div class="mensagem mensagem--ok" role="status" data-msg hidden><span class="marca-estado">Pronto</span>
+      <span><strong>Copiados.</strong>Cole no app de senhas antes de tocar em "Já guardei".</span></div>
+    <ul class="codigos" aria-label="Códigos de recuperação" data-lista></ul>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="ja-guardei">Já guardei</button>
+      <button class="botao" type="button" data-acao="copiar">Copiar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Dentro: o cabeçalho, o menu da conta e as telas de Segurança e Pessoas ============ -->
+<div class="moldura moldura--dentro" data-tela="dentro" hidden>
+  <div class="cabecalho-app">
+    <span class="tela-marca">Central Exemplo</span>
+    <button class="botao botao--pequeno" type="button" aria-expanded="false" aria-controls="menu-conta" data-acao="menu"><span data-nome></span> ▾</button>
+  </div>
+  <div class="menu-conta" id="menu-conta" role="menu" hidden>
+    <button class="ligacao" role="menuitem" type="button" data-acao="aparelhos">Segurança</button>
+    <button class="ligacao" role="menuitem" type="button" data-acao="pessoas">Pessoas</button>
+    <button class="ligacao" role="menuitem" type="button" data-acao="sair">Sair</button>
+  </div>
+
+  <!-- A Central da empresa entra aqui (o kit só cuida da entrada). -->
+  <main id="central-conteudo" data-sub="conteudo"></main>
+
+  <section class="tela" data-sub="aparelhos" hidden>
+    <span class="caminho">Segurança › Aparelhos</span>
+    <h1>Aparelhos</h1>
+    <ul class="lista" data-lista></ul>
+    <div class="empurra">
+      <button class="botao botao--perigo" type="button" data-acao="sair-todos">Sair de todos os aparelhos</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="chaves">Chaves de acesso</button></div>
+    </div>
+  </section>
+
+  <section class="tela" data-sub="chaves" hidden>
+    <span class="caminho">Segurança › Chaves de acesso</span>
+    <h1>Chaves de acesso</h1>
+    <ul class="lista" data-lista></ul>
+    <div class="mensagem mensagem--erro" role="status" data-msg hidden><span class="marca-estado">Não pode</span>
+      <span><strong>É a sua única chave.</strong>Na Central, ative outra antes de remover esta.</span></div>
+    <div class="empurra">
+      <button class="botao" type="button" data-acao="codigos-novos">Gerar códigos novos</button>
+    </div>
+  </section>
+
+  <section class="tela" data-sub="pessoas" hidden>
+    <span class="caminho">Pessoas</span>
+    <h1>Pessoas</h1>
+    <ul class="lista" data-lista></ul>
+    <form class="campo" id="f-convidar" novalidate data-so-dono hidden>
+      <label for="e-convite">E-mail de quem convidar</label>
+      <input class="entrada" id="e-convite" type="email" required placeholder="nome@exemplo.com.br">
+    </form>
+    <div class="empurra" data-so-dono hidden>
+      <button class="botao botao--principal" type="submit" form="f-convidar">Convidar</button>
+    </div>
+  </section>
+</div>
+
+<!-- ============ Sair de todos · confirmar (nunca o confirm() do navegador) ============ -->
+<div class="janela-fundo" data-janela="sair-todos" hidden>
+  <div class="janela" role="dialog" aria-modal="true" aria-labelledby="j-sair-t">
+    <h2 id="j-sair-t">Sair de todos os aparelhos?</h2>
+    <p>Encerra todas as sessões, inclusive esta, e esquece <span data-qtd>os aparelhos</span>. As chaves de acesso ficam.</p>
+    <button class="botao botao--perigo-cheio" type="button" data-acao="sair-todos-sim">Sair de todos</button>
+    <button class="botao" type="button" data-acao="sair-todos-nao">Cancelar</button>
+  </div>
+</div>
+
+</body>
+</html>

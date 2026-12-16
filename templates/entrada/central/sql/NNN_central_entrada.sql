@@ -1,0 +1,821 @@
+-- Kit da Central (ADR 0022): a entrada do dono e dos administradores, com passkey, código no e-mail e "lembrar este aparelho".
+-- O que é: o esquema central_entrada inteiro (as tabelas, as regras e uma função fixa por ação). A regra mora aqui; o
+--   workflow "NN - Sistema - Entrada da Central" só chama estas funções com parâmetros ($1, $2…), nunca SQL montado com o
+--   pedido, e manda o e-mail só para o endereço que o banco devolve.
+-- O fluxo: templates/entrada/fluxo.md do saas-standards (seções 3 a 9). As telas: templates/entrada/central/index.html.
+-- Quem usa: o workflow da entrada da Central (central_entrada.pedido, central_entrada.passkey_chave e
+--   central_entrada.passkey_entrar) e a limpeza da empresa (central_entrada.limpar, uma vez por dia).
+-- Pode rodar de novo sem problema: CREATE SCHEMA/TABLE/INDEX IF NOT EXISTS, CREATE OR REPLACE FUNCTION e a config com
+--   ON CONFLICT DO NOTHING (o valor que a empresa já gravou fica).
+-- Na empresa: copie para o sql/ do repositório -sistema com o próximo número livre e troque os três valores da config
+--   (seção 1). Sem BEGIN/COMMIT: o arquivo inteiro roda numa transação.
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+SET LOCAL client_min_messages = warning;
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;   -- digest (SHA-256) e gen_random_bytes (sorteio)
+CREATE SCHEMA IF NOT EXISTS central_entrada;
+COMMENT ON SCHEMA central_entrada IS 'Entrada da Central (kit do saas-standards, ADR 0022): o dono e os administradores.';
+
+-- ============================================================ 1) a configuração (troque na empresa)
+
+CREATE TABLE IF NOT EXISTS central_entrada.config (
+  chave  text PRIMARY KEY,   -- nome do ajuste
+  valor  text NOT NULL       -- valor do ajuste
+);
+COMMENT ON TABLE central_entrada.config IS 'Ajustes da entrada da Central: o domínio da passkey, o endereço da Central e o nome da marca.';
+COMMENT ON COLUMN central_entrada.config.chave IS 'rp_id (o domínio da passkey), origem (o endereço https da Central) ou marca (o nome que vai no e-mail).';
+COMMENT ON COLUMN central_entrada.config.valor IS 'O valor do ajuste; a empresa troca no seu SQL (o kit traz só exemplos inventados).';
+INSERT INTO central_entrada.config (chave, valor) VALUES
+  ('rp_id',  'exemplo.com.br'),            -- TROQUE: o domínio do site onde a Central abre (sem https e sem caminho)
+  ('origem', 'https://exemplo.com.br'),    -- TROQUE: o endereço da Central, só o https e o domínio (sem barra no fim)
+  ('marca',  'Central Exemplo')            -- TROQUE: o nome que aparece no assunto dos e-mails
+ON CONFLICT (chave) DO NOTHING;
+
+-- ============================================================ 2) as tabelas
+
+CREATE TABLE IF NOT EXISTS central_entrada.pessoas (
+  id            bigserial   PRIMARY KEY,
+  email         text        NOT NULL UNIQUE,
+  nome          text        NOT NULL DEFAULT '',
+  papel         text        NOT NULL CHECK (papel IN ('dono', 'administrador')),
+  situacao      text        NOT NULL DEFAULT 'ativa' CHECK (situacao IN ('ativa', 'convidada', 'removida')),
+  convite_ate   timestamptz,
+  convidado_por bigint,
+  user_handle   text        NOT NULL UNIQUE DEFAULT translate(rtrim(encode(gen_random_bytes(16), 'base64'), '='), '+/', '-_'),
+  criada_em     timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE central_entrada.pessoas IS 'Quem entra na Central: o dono (gravado por SQL num PR) e os administradores (por convite).';
+COMMENT ON COLUMN central_entrada.pessoas.id IS 'Número da pessoa.';
+COMMENT ON COLUMN central_entrada.pessoas.email IS 'E-mail de entrada, em minúsculas; o código só vai para este endereço.';
+COMMENT ON COLUMN central_entrada.pessoas.nome IS 'Primeiro nome para o "Olá" do aparelho lembrado; vazio = só "Olá".';
+COMMENT ON COLUMN central_entrada.pessoas.papel IS 'dono (só um ativo, pelo SQL do dono) ou administrador (por convite).';
+COMMENT ON COLUMN central_entrada.pessoas.situacao IS 'ativa, convidada (até entrar pela primeira vez) ou removida.';
+COMMENT ON COLUMN central_entrada.pessoas.convite_ate IS 'Até quando o convite vale (7 dias); vazio para quem já entrou.';
+COMMENT ON COLUMN central_entrada.pessoas.convidado_por IS 'Quem convidou (pessoas.id); vazio para o dono.';
+COMMENT ON COLUMN central_entrada.pessoas.user_handle IS 'Identificador aleatório da pessoa na passkey (user.id do WebAuthn); nunca o e-mail.';
+COMMENT ON COLUMN central_entrada.pessoas.criada_em IS 'Quando a pessoa foi gravada.';
+CREATE UNIQUE INDEX IF NOT EXISTS pessoas_um_dono ON central_entrada.pessoas ((papel)) WHERE papel = 'dono' AND situacao <> 'removida';
+
+CREATE TABLE IF NOT EXISTS central_entrada.passkeys (
+  id            bigserial   PRIMARY KEY,
+  pessoa_id     bigint      NOT NULL REFERENCES central_entrada.pessoas (id),
+  credencial    text        NOT NULL UNIQUE,
+  chave_publica text        NOT NULL,
+  algoritmo     int         NOT NULL CHECK (algoritmo IN (-7, -8, -257)),
+  contador      bigint      NOT NULL DEFAULT 0,
+  aparelho      text        NOT NULL DEFAULT '',
+  criada_em     timestamptz NOT NULL DEFAULT now(),
+  ultimo_uso_em timestamptz,
+  removida_em   timestamptz
+);
+COMMENT ON TABLE central_entrada.passkeys IS 'As chaves de acesso (passkeys): só a chave pública; a privada nunca sai do aparelho.';
+COMMENT ON COLUMN central_entrada.passkeys.id IS 'Número da chave (aparece em Segurança › Chaves de acesso).';
+COMMENT ON COLUMN central_entrada.passkeys.pessoa_id IS 'De quem é a chave.';
+COMMENT ON COLUMN central_entrada.passkeys.credencial IS 'O id da credencial (base64url), como o navegador manda.';
+COMMENT ON COLUMN central_entrada.passkeys.chave_publica IS 'A chave pública em SPKI (base64url), do getPublicKey() do navegador.';
+COMMENT ON COLUMN central_entrada.passkeys.algoritmo IS 'O algoritmo COSE: -7 (ES256), -8 (Ed25519) ou -257 (RS256).';
+COMMENT ON COLUMN central_entrada.passkeys.contador IS 'O último contador de assinaturas (a passkey sincronizada manda sempre 0).';
+COMMENT ON COLUMN central_entrada.passkeys.aparelho IS 'Aparelho e navegador quando a chave foi criada.';
+COMMENT ON COLUMN central_entrada.passkeys.criada_em IS 'Quando a chave foi criada.';
+COMMENT ON COLUMN central_entrada.passkeys.ultimo_uso_em IS 'A última entrada ou confirmação com esta chave.';
+COMMENT ON COLUMN central_entrada.passkeys.removida_em IS 'Quando saiu (Remover, troca do dono ou reinício); vazio = vale.';
+
+CREATE TABLE IF NOT EXISTS central_entrada.desafios (
+  id          bigserial   PRIMARY KEY,
+  para        text        NOT NULL CHECK (para IN ('codigo', 'recuperar', 'passkey', 'reconfirmar', 'criar')),
+  pessoa_id   bigint,
+  sessao_id   bigint,
+  email_hash  text,
+  token_hash  text        NOT NULL UNIQUE,
+  codigo_hash text,
+  erros       int         NOT NULL DEFAULT 0,
+  criado_em   timestamptz NOT NULL DEFAULT now(),
+  expira_em   timestamptz NOT NULL,
+  usado_em    timestamptz,
+  ip          text        NOT NULL DEFAULT ''
+);
+COMMENT ON TABLE central_entrada.desafios IS 'Os desafios de uso único: o código no e-mail, a recuperação e os da passkey; só os resumos.';
+COMMENT ON COLUMN central_entrada.desafios.id IS 'Número do desafio.';
+COMMENT ON COLUMN central_entrada.desafios.para IS 'codigo (e-mail, 10 min), recuperar (10 min), passkey (entrar, 5 min), reconfirmar (Face ID de novo, 5 min) ou criar (nova passkey, 5 min).';
+COMMENT ON COLUMN central_entrada.desafios.pessoa_id IS 'A pessoa; vazio no e-mail desconhecido (o desafio não vale) e na passkey sugerida pelo teclado.';
+COMMENT ON COLUMN central_entrada.desafios.sessao_id IS 'A sessão que pediu (reconfirmar e criar).';
+COMMENT ON COLUMN central_entrada.desafios.email_hash IS 'SHA-256 do e-mail digitado (para os limites de envio, conhecido ou não).';
+COMMENT ON COLUMN central_entrada.desafios.token_hash IS 'SHA-256 do desafio que só a aba recebeu (o token do código ou o challenge da passkey).';
+COMMENT ON COLUMN central_entrada.desafios.codigo_hash IS 'SHA-256 do código de 6 dígitos (só no para = codigo).';
+COMMENT ON COLUMN central_entrada.desafios.erros IS 'Erros neste desafio; com 5, ele não vale mais.';
+COMMENT ON COLUMN central_entrada.desafios.criado_em IS 'Quando foi sorteado (os limites de envio contam por aqui).';
+COMMENT ON COLUMN central_entrada.desafios.expira_em IS 'Até quando vale.';
+COMMENT ON COLUMN central_entrada.desafios.usado_em IS 'Quando foi usado (uso único).';
+COMMENT ON COLUMN central_entrada.desafios.ip IS 'IP de quem pediu.';
+CREATE INDEX IF NOT EXISTS desafios_email ON central_entrada.desafios (email_hash, criado_em);
+
+CREATE TABLE IF NOT EXISTS central_entrada.lembrancas (
+  id             bigserial   PRIMARY KEY,
+  pessoa_id      bigint      NOT NULL REFERENCES central_entrada.pessoas (id),
+  atual_hash     text        NOT NULL UNIQUE,
+  atual_pendente text,
+  anterior_hash  text,
+  anterior_ate   timestamptz,
+  tipo_aparelho  text        NOT NULL DEFAULT '',
+  nome           text        NOT NULL DEFAULT '',
+  como           text        NOT NULL DEFAULT '',
+  criado_em      timestamptz NOT NULL DEFAULT now(),
+  vence_em       timestamptz NOT NULL,
+  ultimo_uso_em  timestamptz NOT NULL DEFAULT now(),
+  ultimo_ip      text        NOT NULL DEFAULT '',
+  desativado_em  timestamptz,
+  motivo_fim     text        NOT NULL DEFAULT ''
+);
+COMMENT ON TABLE central_entrada.lembrancas IS '"Lembrar este aparelho": só o SHA-256 da lembrança; ela muda a cada uso (o esquema da RXSync).';
+COMMENT ON COLUMN central_entrada.lembrancas.id IS 'Número do aparelho (aparece em Segurança › Aparelhos).';
+COMMENT ON COLUMN central_entrada.lembrancas.pessoa_id IS 'De quem é o aparelho.';
+COMMENT ON COLUMN central_entrada.lembrancas.atual_hash IS 'SHA-256 da lembrança atual.';
+COMMENT ON COLUMN central_entrada.lembrancas.atual_pendente IS 'A lembrança atual em claro, só até a página confirmar que guardou (folga de rede).';
+COMMENT ON COLUMN central_entrada.lembrancas.anterior_hash IS 'SHA-256 da lembrança anterior.';
+COMMENT ON COLUMN central_entrada.lembrancas.anterior_ate IS 'Até quando a anterior vale (24 horas, só enquanto a nova nunca foi usada).';
+COMMENT ON COLUMN central_entrada.lembrancas.tipo_aparelho IS 'iPad, iPhone, Mac… (a folga só vale do mesmo tipo).';
+COMMENT ON COLUMN central_entrada.lembrancas.nome IS 'Aparelho e navegador ao lembrar.';
+COMMENT ON COLUMN central_entrada.lembrancas.como IS 'Como entrou da última vez: passkey, codigo ou lembrado.';
+COMMENT ON COLUMN central_entrada.lembrancas.criado_em IS 'Quando foi lembrado.';
+COMMENT ON COLUMN central_entrada.lembrancas.vence_em IS 'criado_em + 90 dias (o máximo).';
+COMMENT ON COLUMN central_entrada.lembrancas.ultimo_uso_em IS 'Último uso (30 dias sem uso = vencido).';
+COMMENT ON COLUMN central_entrada.lembrancas.ultimo_ip IS 'IP do último uso.';
+COMMENT ON COLUMN central_entrada.lembrancas.desativado_em IS 'Esquecido, sair, cópia, sair de todos, recuperação, troca do dono, reinício ou vencido.';
+COMMENT ON COLUMN central_entrada.lembrancas.motivo_fim IS 'esquecido, sair, copia, sair_todos, recuperacao, dono_trocado, reinicio ou vencido.';
+
+CREATE TABLE IF NOT EXISTS central_entrada.sessoes (
+  id              bigserial   PRIMARY KEY,
+  pessoa_id       bigint      NOT NULL REFERENCES central_entrada.pessoas (id),
+  token_hash      text        NOT NULL UNIQUE,
+  como            text        NOT NULL,
+  restrita        boolean     NOT NULL DEFAULT false,
+  lembranca_id    bigint,
+  faceid_em       timestamptz,
+  criada_em       timestamptz NOT NULL DEFAULT now(),
+  expira_em       timestamptz NOT NULL,
+  ultimo_uso_em   timestamptz NOT NULL DEFAULT now(),
+  ip              text        NOT NULL DEFAULT '',
+  navegador       text        NOT NULL DEFAULT '',
+  encerrada_em    timestamptz,
+  motivo_fim      text        NOT NULL DEFAULT ''
+);
+COMMENT ON TABLE central_entrada.sessoes IS 'As sessões abertas (a página guarda o token só na aba); 8 horas no máximo, 30 minutos sem uso.';
+COMMENT ON COLUMN central_entrada.sessoes.id IS 'Número da sessão.';
+COMMENT ON COLUMN central_entrada.sessoes.pessoa_id IS 'De quem é a sessão.';
+COMMENT ON COLUMN central_entrada.sessoes.token_hash IS 'SHA-256 do token da sessão.';
+COMMENT ON COLUMN central_entrada.sessoes.como IS 'passkey, codigo, recuperacao ou lembrado (lembrança + Face ID).';
+COMMENT ON COLUMN central_entrada.sessoes.restrita IS 'Aberta sem passkey: só cria a passkey (obrigatória na Central) ou sai.';
+COMMENT ON COLUMN central_entrada.sessoes.lembranca_id IS 'O aparelho lembrado desta sessão.';
+COMMENT ON COLUMN central_entrada.sessoes.faceid_em IS 'Último Face ID nesta sessão (a ação perigosa pede um recente).';
+COMMENT ON COLUMN central_entrada.sessoes.criada_em IS 'Quando abriu (a passkey nova só é criada até 5 minutos depois).';
+COMMENT ON COLUMN central_entrada.sessoes.expira_em IS 'criada_em + 8 horas.';
+COMMENT ON COLUMN central_entrada.sessoes.ultimo_uso_em IS 'Último pedido (30 minutos sem uso = encerrada).';
+COMMENT ON COLUMN central_entrada.sessoes.ip IS 'IP ao abrir.';
+COMMENT ON COLUMN central_entrada.sessoes.navegador IS 'Aparelho e navegador ao abrir.';
+COMMENT ON COLUMN central_entrada.sessoes.encerrada_em IS 'Quando foi encerrada; vazio = aberta (se dentro do prazo).';
+COMMENT ON COLUMN central_entrada.sessoes.motivo_fim IS 'sair, sair_todos, esquecido, recuperacao, dono_trocado ou reinicio.';
+
+CREATE TABLE IF NOT EXISTS central_entrada.recuperacao (
+  id           bigserial   PRIMARY KEY,
+  pessoa_id    bigint      NOT NULL REFERENCES central_entrada.pessoas (id),
+  codigo_hash  text        NOT NULL,
+  criado_em    timestamptz NOT NULL DEFAULT now(),
+  usado_em     timestamptz,
+  cancelado_em timestamptz
+);
+COMMENT ON TABLE central_entrada.recuperacao IS 'Os 10 códigos de recuperação de cada pessoa: só o SHA-256; mostrados uma vez.';
+COMMENT ON COLUMN central_entrada.recuperacao.id IS 'Número do código.';
+COMMENT ON COLUMN central_entrada.recuperacao.pessoa_id IS 'De quem é o código.';
+COMMENT ON COLUMN central_entrada.recuperacao.codigo_hash IS 'Resumo bcrypt com sal (crypt e gen_salt do pgcrypto) do código sem o traço, em maiúsculas: o código tem só 40 bits, e o resumo lento com sal impede descobri-lo a partir de uma cópia do banco (NIST SP 800-63B).';
+COMMENT ON COLUMN central_entrada.recuperacao.criado_em IS 'Quando foi gerado.';
+COMMENT ON COLUMN central_entrada.recuperacao.usado_em IS 'Quando foi usado (cada um vale uma vez).';
+COMMENT ON COLUMN central_entrada.recuperacao.cancelado_em IS 'Quando saiu ("Gerar códigos novos", troca do dono ou reinício).';
+
+CREATE TABLE IF NOT EXISTS central_entrada.registro (
+  id        bigserial   PRIMARY KEY,
+  quando    timestamptz NOT NULL DEFAULT now(),
+  evento    text        NOT NULL,
+  pessoa_id bigint,
+  detalhes  jsonb       NOT NULL DEFAULT '{}',
+  ip        text        NOT NULL DEFAULT '',
+  navegador text        NOT NULL DEFAULT ''
+);
+COMMENT ON TABLE central_entrada.registro IS 'O registro da entrada (12 meses). Nunca o código, a lembrança, a sessão nem a chave.';
+COMMENT ON COLUMN central_entrada.registro.id IS 'Número do registro.';
+COMMENT ON COLUMN central_entrada.registro.quando IS 'Quando aconteceu.';
+COMMENT ON COLUMN central_entrada.registro.evento IS 'entrada, erro, bloqueio, recuperacao, passkey_criada, passkey_removida, codigos_novos, aparelho_lembrado, aparelho_esquecido, copia, saida, saida_todos, convite, dono_definido, dono_trocado ou reinicio.';
+COMMENT ON COLUMN central_entrada.registro.pessoa_id IS 'A pessoa, quando se sabe.';
+COMMENT ON COLUMN central_entrada.registro.detalhes IS 'O que ajuda a entender (o motivo do erro, como entrou); nunca segredo.';
+COMMENT ON COLUMN central_entrada.registro.ip IS 'IP do pedido (os limites por IP contam por aqui).';
+COMMENT ON COLUMN central_entrada.registro.navegador IS 'Aparelho e navegador do pedido.';
+CREATE INDEX IF NOT EXISTS registro_erros ON central_entrada.registro (quando) WHERE evento = 'erro';
+
+-- ============================================================ 3) ajudantes
+
+CREATE OR REPLACE FUNCTION central_entrada.sha(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT encode(digest(COALESCE(t, ''), 'sha256'), 'hex');
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.sorteio(n int) RETURNS text LANGUAGE sql VOLATILE AS $$
+  SELECT encode(gen_random_bytes(n), 'hex');   -- n bytes = 2n letras
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.b64url(b bytea) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT translate(rtrim(replace(encode(b, 'base64'), E'\n', ''), '='), '+/', '-_');
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.de_b64url(t text) RETURNS bytea LANGUAGE sql IMMUTABLE AS $$
+  SELECT CASE WHEN COALESCE(t, '') ~ '^[A-Za-z0-9_-]+$'
+    THEN decode(rpad(translate(t, '-_', '+/'), ((length(t) + 3) / 4) * 4, '='), 'base64') END;
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.cfg(p text) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT valor FROM central_entrada.config WHERE chave = p;
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.mascarar(p_email text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
+  SELECT left(split_part(p_email, '@', 1), 1) || '•••@' || split_part(p_email, '@', 2);
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.hora(t timestamptz) RETURNS text LANGUAGE sql STABLE AS $$
+  SELECT replace(to_char(t AT TIME ZONE 'America/Sao_Paulo', 'HH24"h"MI'), 'h00', 'h');
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.registrar(p_evento text, p_pessoa bigint, p_det jsonb, p_ip text, p_nav text) RETURNS void LANGUAGE sql AS $$
+  INSERT INTO central_entrada.registro (evento, pessoa_id, detalhes, ip, navegador)
+  VALUES (p_evento, p_pessoa, COALESCE(p_det, '{}'), left(COALESCE(p_ip, ''), 80), left(COALESCE(p_nav, ''), 120));
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.r(p jsonb) RETURNS jsonb LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('resposta', p);
+$$;
+
+-- Bloqueio (fluxo, seção 5): 5 erros do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; 20 erros no total em
+-- 1 hora bloqueiam todos por 15 minutos. Devolve até quando, ou vazio.
+CREATE OR REPLACE FUNCTION central_entrada.bloqueado_ate(p_ip text) RETURNS timestamptz LANGUAGE sql STABLE AS $$
+  SELECT max(ate) FROM (
+    SELECT (SELECT quando FROM central_entrada.registro WHERE evento = 'erro' AND ip = left(COALESCE(p_ip, ''), 80)
+              AND quando > now() - interval '15 minutes' ORDER BY quando DESC OFFSET 4 LIMIT 1) + interval '15 minutes' AS ate
+    UNION ALL
+    SELECT (SELECT quando FROM central_entrada.registro WHERE evento = 'erro'
+              AND quando > now() - interval '1 hour' ORDER BY quando DESC OFFSET 19 LIMIT 1) + interval '15 minutes'
+  ) x WHERE ate > now();
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.resposta_bloqueio(p_ip text) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT CASE WHEN central_entrada.bloqueado_ate(p_ip) IS NOT NULL THEN central_entrada.r(jsonb_build_object('ok', false,
+    'bloqueado', true, 'ate', central_entrada.bloqueado_ate(p_ip), 'ate_hora', central_entrada.hora(central_entrada.bloqueado_ate(p_ip)))) END;
+$$;
+CREATE OR REPLACE FUNCTION central_entrada.errou(p_motivo text, p_pessoa bigint, p_ip text, p_nav text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM central_entrada.registrar('erro', p_pessoa, jsonb_build_object('motivo', p_motivo), p_ip, p_nav);
+  IF central_entrada.bloqueado_ate(p_ip) IS NOT NULL THEN
+    PERFORM central_entrada.registrar('bloqueio', p_pessoa, jsonb_build_object('ate', central_entrada.bloqueado_ate(p_ip)), p_ip, p_nav);
+  END IF;
+END $$;
+
+-- A sessão pelo token: aberta, dentro das 8 horas e com uso nos últimos 30 minutos. Marca o uso.
+CREATE OR REPLACE FUNCTION central_entrada.sessao(p_token text) RETURNS central_entrada.sessoes LANGUAGE plpgsql AS $$
+DECLARE s central_entrada.sessoes;
+BEGIN
+  SELECT * INTO s FROM central_entrada.sessoes
+   WHERE token_hash = central_entrada.sha(p_token) AND encerrada_em IS NULL AND expira_em > now()
+     AND ultimo_uso_em > now() - interval '30 minutes';
+  IF FOUND THEN UPDATE central_entrada.sessoes SET ultimo_uso_em = now() WHERE id = s.id; END IF;
+  RETURN s;
+END $$;
+
+-- Abre uma sessão; restrita quando a pessoa ainda não tem passkey (na Central ela é obrigatória).
+CREATE OR REPLACE FUNCTION central_entrada.abrir_sessao(p_pessoa bigint, p_como text, p_lembranca bigint, p_faceid boolean, p_ip text, p_nav text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_token text := central_entrada.sorteio(32); v_id bigint; v_restrita boolean;
+BEGIN
+  v_restrita := NOT p_faceid;
+  INSERT INTO central_entrada.sessoes (pessoa_id, token_hash, como, restrita, lembranca_id, faceid_em, expira_em, ip, navegador)
+  VALUES (p_pessoa, central_entrada.sha(v_token), p_como, v_restrita, p_lembranca, CASE WHEN p_faceid THEN now() END,
+          now() + interval '8 hours', left(COALESCE(p_ip, ''), 80), left(COALESCE(p_nav, ''), 120))
+  RETURNING id INTO v_id;
+  UPDATE central_entrada.pessoas SET situacao = 'ativa', convite_ate = NULL WHERE id = p_pessoa AND situacao = 'convidada';
+  PERFORM central_entrada.registrar('entrada', p_pessoa, jsonb_build_object('como', p_como, 'sessao', v_id), p_ip, p_nav);
+  RETURN jsonb_build_object('sessao', v_token, 'sessao_id', v_id, 'restrita', v_restrita);
+END $$;
+
+-- Lembra o aparelho (depois de uma entrada completa). Devolve a lembrança em claro: só a página guarda.
+CREATE OR REPLACE FUNCTION central_entrada.lembrar(p_pessoa bigint, p_sessao bigint, p_como text, p_ip text, p_nav text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v text := central_entrada.sorteio(32); v_id bigint;
+BEGIN
+  INSERT INTO central_entrada.lembrancas (pessoa_id, atual_hash, atual_pendente, tipo_aparelho, nome, como, vence_em, ultimo_ip)
+  VALUES (p_pessoa, central_entrada.sha(v), v, split_part(COALESCE(p_nav, ''), ' · ', 1), left(COALESCE(p_nav, ''), 80), p_como,
+          now() + interval '90 days', left(COALESCE(p_ip, ''), 80))
+  RETURNING id INTO v_id;
+  UPDATE central_entrada.sessoes SET lembranca_id = v_id WHERE id = p_sessao;
+  PERFORM central_entrada.registrar('aparelho_lembrado', p_pessoa, jsonb_build_object('aparelho', v_id), p_ip, p_nav);
+  RETURN v;
+END $$;
+
+-- Encerra as sessões e esquece os aparelhos de uma pessoa (sair de todos, recuperação, troca do dono, reinício).
+-- p_menos_sessao: a sessão que fica (na recuperação, a nova); vazio = todas.
+CREATE OR REPLACE FUNCTION central_entrada.encerrar_tudo(p_pessoa bigint, p_motivo text, p_menos_sessao bigint) RETURNS int LANGUAGE plpgsql AS $$
+DECLARE n int;
+BEGIN
+  UPDATE central_entrada.sessoes SET encerrada_em = now(), motivo_fim = p_motivo
+   WHERE pessoa_id = p_pessoa AND encerrada_em IS NULL AND id IS DISTINCT FROM p_menos_sessao;
+  UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = p_motivo
+   WHERE pessoa_id = p_pessoa AND desativado_em IS NULL;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  UPDATE central_entrada.desafios SET usado_em = now() WHERE pessoa_id = p_pessoa AND usado_em IS NULL;
+  RETURN n;
+END $$;
+
+-- O e-mail que o workflow manda: sempre para o endereço do banco.
+CREATE OR REPLACE FUNCTION central_entrada.email(p_pessoa bigint, p_assunto text, p_texto text) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT jsonb_build_object('para', email, 'assunto', central_entrada.cfg('marca') || ': ' || p_assunto, 'texto', p_texto)
+    FROM central_entrada.pessoas WHERE id = p_pessoa;
+$$;
+
+-- Os 10 códigos de recuperação novos (cancela os antigos). Devolve os códigos em claro, só desta vez.
+CREATE OR REPLACE FUNCTION central_entrada.gerar_codigos(p_pessoa bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_letras text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; v_lista jsonb := '[]'; v_cod text; b bytea; i int; j int;
+BEGIN
+  UPDATE central_entrada.recuperacao SET cancelado_em = now() WHERE pessoa_id = p_pessoa AND usado_em IS NULL AND cancelado_em IS NULL;
+  FOR i IN 1..10 LOOP
+    b := gen_random_bytes(8); v_cod := '';
+    FOR j IN 0..7 LOOP v_cod := v_cod || substr(v_letras, (get_byte(b, j) % 32) + 1, 1); END LOOP;
+    INSERT INTO central_entrada.recuperacao (pessoa_id, codigo_hash) VALUES (p_pessoa, crypt(v_cod, gen_salt('bf', 8)));
+    v_lista := v_lista || to_jsonb(left(v_cod, 4) || '-' || right(v_cod, 4));
+  END LOOP;
+  RETURN v_lista;
+END $$;
+
+-- O Face ID foi confirmado nesta sessão há pouco (a ação perigosa pede). Na Central, remover chave e gerar códigos
+-- novos pedem os últimos 5 minutos; o nível 3 da empresa pode chamar com 12 horas (fluxo, seção 4).
+CREATE OR REPLACE FUNCTION central_entrada.faceid_recente(p_sessao bigint, p_prazo interval) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT COALESCE((SELECT faceid_em > now() - p_prazo FROM central_entrada.sessoes WHERE id = p_sessao), false);
+$$;
+
+-- ============================================================ 4) as ações sem sessão
+
+-- Abrir a Central num aparelho lembrado: confere e troca a lembrança e devolve o desafio do Face ID (na Central, a
+-- lembrança sozinha não entra: só pula o e-mail e o código). d.lembranca = 64 letras do localStorage.
+CREATE OR REPLACE FUNCTION central_entrada.retomar(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r jsonb; l central_entrada.lembrancas; v_lembr text; v_chal text := central_entrada.b64url(gen_random_bytes(32)); p central_entrada.pessoas;
+BEGIN
+  r := central_entrada.resposta_bloqueio(p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
+  IF COALESCE(d->>'lembranca', '') !~ '^[0-9a-f]{64}$' THEN RETURN central_entrada.r('{"ok": false, "esquecer": true}'); END IF;
+  SELECT * INTO l FROM central_entrada.lembrancas WHERE atual_hash = central_entrada.sha(d->>'lembranca') AND desativado_em IS NULL FOR UPDATE;
+  IF FOUND THEN
+    v_lembr := central_entrada.sorteio(32);
+    UPDATE central_entrada.lembrancas SET anterior_hash = atual_hash, anterior_ate = now() + interval '24 hours',
+           atual_hash = central_entrada.sha(v_lembr), atual_pendente = v_lembr WHERE id = l.id;
+  ELSE
+    -- Folga de rede: a anterior vale enquanto a nova nunca foi usada, por 24 horas, do mesmo tipo de aparelho, e devolve
+    -- a MESMA nova. Fora disso é cópia: esquece o aparelho e avisa.
+    SELECT * INTO l FROM central_entrada.lembrancas WHERE anterior_hash = central_entrada.sha(d->>'lembranca') AND desativado_em IS NULL FOR UPDATE;
+    IF NOT FOUND THEN RETURN central_entrada.r('{"ok": false, "esquecer": true}'); END IF;
+    IF l.atual_pendente IS NULL OR l.anterior_ate <= now() OR l.tipo_aparelho <> split_part(COALESCE(p_nav, ''), ' · ', 1) THEN
+      UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'copia' WHERE id = l.id;
+      PERFORM central_entrada.registrar('copia', l.pessoa_id, jsonb_build_object('aparelho', l.id), p_ip, p_nav);
+      RETURN central_entrada.r('{"ok": false, "esquecer": true}') || jsonb_build_object('email', central_entrada.email(l.pessoa_id,
+        'aparelho esquecido por segurança',
+        'Um aparelho tentou entrar com uma lembrança antiga (' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP ' || COALESCE(NULLIF(p_ip, ''), '?')
+        || '). O aparelho lembrado "' || l.nome || '" foi esquecido. Se não foi você, abra Segurança › Aparelhos e toque em "Sair de todos os aparelhos".'));
+    END IF;
+    v_lembr := l.atual_pendente;
+  END IF;
+  IF l.vence_em <= now() OR l.ultimo_uso_em <= now() - interval '30 days' THEN
+    UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'vencido' WHERE id = l.id;
+    RETURN central_entrada.r('{"ok": false, "esquecer": true}');
+  END IF;
+  UPDATE central_entrada.lembrancas SET ultimo_uso_em = now(), ultimo_ip = left(COALESCE(p_ip, ''), 80) WHERE id = l.id;
+  SELECT * INTO p FROM central_entrada.pessoas WHERE id = l.pessoa_id;
+  IF p.situacao <> 'ativa' THEN RETURN central_entrada.r('{"ok": false, "esquecer": true}'); END IF;
+  INSERT INTO central_entrada.desafios (para, pessoa_id, token_hash, expira_em, ip)
+  VALUES ('passkey', p.id, central_entrada.sha(v_chal), now() + interval '5 minutes', left(COALESCE(p_ip, ''), 80));
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'lembranca', v_lembr, 'nome', p.nome, 'desafio', v_chal,
+    'rp_id', central_entrada.cfg('rp_id'),
+    'chaves', (SELECT COALESCE(jsonb_agg(credencial), '[]') FROM central_entrada.passkeys WHERE pessoa_id = p.id AND removida_em IS NULL)));
+END $$;
+
+-- A página guardou a lembrança nova: a anterior deixa de valer.
+CREATE OR REPLACE FUNCTION central_entrada.lembranca_usada(d jsonb) RETURNS jsonb LANGUAGE plpgsql AS $$
+BEGIN
+  UPDATE central_entrada.lembrancas SET atual_pendente = NULL, anterior_ate = LEAST(anterior_ate, now())
+   WHERE atual_hash = central_entrada.sha(COALESCE(d->>'lembranca', '')) AND desativado_em IS NULL;
+  RETURN central_entrada.r('{"ok": true}');
+END $$;
+
+-- O desafio da passkey sugerida pelo teclado (tela Entrar): sem pessoa; 5 minutos, uso único.
+CREATE OR REPLACE FUNCTION central_entrada.passkey_desafio(p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r jsonb; v_chal text := central_entrada.b64url(gen_random_bytes(32));
+BEGIN
+  r := central_entrada.resposta_bloqueio(p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
+  INSERT INTO central_entrada.desafios (para, token_hash, expira_em, ip)
+  VALUES ('passkey', central_entrada.sha(v_chal), now() + interval '5 minutes', left(COALESCE(p_ip, ''), 80));
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_chal, 'rp_id', central_entrada.cfg('rp_id')));
+END $$;
+
+-- "Continuar" na tela Entrar: sorteia o código (10 minutos, uso único, 5 erros) e devolve o token que só esta aba
+-- recebe. E-mail desconhecido: a mesma resposta, com um desafio que não vale (não diz se a conta existe).
+-- Limites de envio por e-mail: 1 por minuto, 3 por hora, 10 por dia.
+CREATE OR REPLACE FUNCTION central_entrada.entrar_email(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r jsonb; v_email text := lower(btrim(COALESCE(d->>'email', ''))); v_eh text; p central_entrada.pessoas;
+        v_token text := central_entrada.sorteio(32); v_cod text; v_ate timestamptz; v_n1 int; v_n60 int; v_n24 int;
+BEGIN
+  r := central_entrada.resposta_bloqueio(p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
+  IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 200 THEN
+    RETURN central_entrada.r('{"ok": false, "email_invalido": true}');
+  END IF;
+  v_eh := central_entrada.sha(v_email);
+  SELECT count(*) FILTER (WHERE criado_em > now() - interval '1 minute'), count(*) FILTER (WHERE criado_em > now() - interval '1 hour'), count(*)
+    INTO v_n1, v_n60, v_n24 FROM central_entrada.desafios WHERE email_hash = v_eh AND para = 'codigo' AND criado_em > now() - interval '1 day';
+  IF v_n1 >= 1 OR v_n60 >= 3 OR v_n24 >= 10 THEN
+    SELECT CASE WHEN v_n24 >= 10 THEN min(criado_em) FILTER (WHERE criado_em > now() - interval '1 day') + interval '1 day'
+                WHEN v_n60 >= 3 THEN (array_agg(criado_em ORDER BY criado_em DESC) FILTER (WHERE criado_em > now() - interval '1 hour'))[3] + interval '1 hour'
+                ELSE max(criado_em) + interval '1 minute' END
+      INTO v_ate FROM central_entrada.desafios WHERE email_hash = v_eh AND para = 'codigo' AND criado_em > now() - interval '1 day';
+    RETURN central_entrada.r(jsonb_build_object('ok', false, 'limite', true, 'por_hora', v_n60 >= 3, 'ate', v_ate,
+      'ate_hora', central_entrada.hora(v_ate), 'email_mascarado', central_entrada.mascarar(v_email)));
+  END IF;
+  SELECT * INTO p FROM central_entrada.pessoas WHERE email = v_email
+     AND (situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()));
+  v_cod := lpad(((('x' || encode(gen_random_bytes(4), 'hex'))::bit(32)::bigint) % 1000000)::text, 6, '0');
+  INSERT INTO central_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip)
+  VALUES ('codigo', p.id, v_eh, central_entrada.sha(v_token), central_entrada.sha(v_cod), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80));
+  r := central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_token, 'email_mascarado', central_entrada.mascarar(v_email),
+    'reenviar_em', now() + interval '60 seconds'));
+  IF p.id IS NOT NULL THEN
+    r := r || jsonb_build_object('email', central_entrada.email(p.id, 'código de entrada ' || v_cod,
+      'Seu código de entrada é ' || v_cod || '. Ele vale 10 minutos e só uma vez. Se não foi você que pediu, ignore este e-mail.'));
+  END IF;
+  RETURN r;
+END $$;
+
+-- Confere um desafio de código (o do e-mail ou o de recuperação): devolve a linha se o código está certo; senão,
+-- a resposta de erro (errado, vencido ou bloqueado) em p_erro.
+CREATE OR REPLACE FUNCTION central_entrada.conferir_desafio(p_para text, p_token text, p_hash_certo boolean, p_ip text, p_nav text,
+  OUT linha central_entrada.desafios, OUT erro jsonb) LANGUAGE plpgsql AS $$
+BEGIN
+  erro := central_entrada.resposta_bloqueio(p_ip); IF erro IS NOT NULL THEN RETURN; END IF;
+  SELECT * INTO linha FROM central_entrada.desafios WHERE token_hash = central_entrada.sha(p_token) AND para = p_para FOR UPDATE;
+  IF NOT FOUND OR linha.usado_em IS NOT NULL OR linha.expira_em <= now() OR linha.erros >= 5 THEN
+    erro := central_entrada.r('{"ok": false, "vencido": true}'); linha := NULL; RETURN;
+  END IF;
+  IF NOT p_hash_certo OR linha.pessoa_id IS NULL THEN
+    UPDATE central_entrada.desafios SET erros = erros + 1 WHERE id = linha.id;
+    PERFORM central_entrada.errou(p_para || '_errado', linha.pessoa_id, p_ip, p_nav);
+    erro := COALESCE(central_entrada.resposta_bloqueio(p_ip),
+      central_entrada.r(jsonb_build_object('ok', false, 'errado', true, 'restam', 4 - linha.erros,
+        'vencido', linha.erros + 1 >= 5)));
+    linha := NULL; RETURN;
+  END IF;
+  UPDATE central_entrada.desafios SET usado_em = now() WHERE id = linha.id;
+END $$;
+
+-- "Entrar" na tela Código. Conta sem passkey: abre a sessão restrita (só ativa o Face ID, obrigatório). Conta com
+-- passkey: o código sozinho não entra; devolve o desafio da tela Recuperar.
+CREATE OR REPLACE FUNCTION central_entrada.entrar_codigo(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE c record; v_token text := central_entrada.sorteio(32); s jsonb;
+BEGIN
+  SELECT * INTO c FROM central_entrada.conferir_desafio('codigo', d->>'desafio',
+    EXISTS (SELECT 1 FROM central_entrada.desafios WHERE token_hash = central_entrada.sha(d->>'desafio')
+              AND codigo_hash = central_entrada.sha(regexp_replace(COALESCE(d->>'codigo', ''), '\D', '', 'g'))), p_ip, p_nav);
+  IF c.erro IS NOT NULL THEN RETURN c.erro; END IF;
+  IF EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE pessoa_id = (c.linha).pessoa_id AND removida_em IS NULL) THEN
+    INSERT INTO central_entrada.desafios (para, pessoa_id, token_hash, expira_em, ip)
+    VALUES ('recuperar', (c.linha).pessoa_id, central_entrada.sha(v_token), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80));
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'recuperar', true, 'desafio', v_token));
+  END IF;
+  s := central_entrada.abrir_sessao((c.linha).pessoa_id, 'codigo', NULL, false, p_ip, p_nav);
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'sessao', s->>'sessao', 'ativar_faceid', true))
+    || jsonb_build_object('email', central_entrada.email((c.linha).pessoa_id, 'entrada nova',
+      'Entrada pelo código no e-mail em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP ' || COALESCE(NULLIF(p_ip, ''), '?')
+      || '. Se não foi você, avise o dono da Central.'));
+END $$;
+
+-- "Entrar" na tela Recuperar: um dos 10 códigos de recuperação. Certo: encerra as outras sessões, esquece os outros
+-- aparelhos, gasta o código e abre a sessão restrita (ativar o Face ID de novo).
+CREATE OR REPLACE FUNCTION central_entrada.recuperar(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE c record; v_cod text := upper(regexp_replace(COALESCE(d->>'codigo', ''), '[^A-Za-z0-9]', '', 'g')); v_rec bigint; s jsonb;
+BEGIN
+  SELECT r.id INTO v_rec FROM central_entrada.recuperacao r JOIN central_entrada.desafios x ON x.pessoa_id = r.pessoa_id
+   WHERE x.token_hash = central_entrada.sha(d->>'desafio') AND r.codigo_hash = crypt(v_cod, r.codigo_hash)
+     AND r.usado_em IS NULL AND r.cancelado_em IS NULL;
+  SELECT * INTO c FROM central_entrada.conferir_desafio('recuperar', d->>'desafio', v_rec IS NOT NULL, p_ip, p_nav);
+  IF c.erro IS NOT NULL THEN RETURN c.erro; END IF;
+  UPDATE central_entrada.recuperacao SET usado_em = now() WHERE id = v_rec;
+  s := central_entrada.abrir_sessao((c.linha).pessoa_id, 'recuperacao', NULL, false, p_ip, p_nav);
+  PERFORM central_entrada.encerrar_tudo((c.linha).pessoa_id, 'recuperacao', (s->>'sessao_id')::bigint);
+  PERFORM central_entrada.registrar('recuperacao', (c.linha).pessoa_id, '{}', p_ip, p_nav);
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'sessao', s->>'sessao', 'ativar_faceid', true))
+    || jsonb_build_object('email', central_entrada.email((c.linha).pessoa_id, 'acesso recuperado',
+      'O acesso foi recuperado com um código de recuperação em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP '
+      || COALESCE(NULLIF(p_ip, ''), '?') || '. As outras sessões foram encerradas e os outros aparelhos foram esquecidos. '
+      || 'Restam ' || (SELECT count(*) FROM central_entrada.recuperacao WHERE pessoa_id = (c.linha).pessoa_id AND usado_em IS NULL AND cancelado_em IS NULL)
+      || ' códigos de recuperação.'));
+END $$;
+
+-- ============================================================ 5) a passkey (o n8n confere a assinatura com o crypto)
+
+-- A chave pública da credencial, para o workflow conferir a assinatura (nada secreto).
+CREATE OR REPLACE FUNCTION central_entrada.passkey_chave(p_credencial text) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT COALESCE((SELECT jsonb_build_object('chave', chave_publica, 'algoritmo', algoritmo)
+                     FROM central_entrada.passkeys WHERE credencial = p_credencial AND removida_em IS NULL), '{}');
+$$;
+
+-- Entrar (ou confirmar o Face ID de novo, com sessão) com a passkey. O workflow já conferiu a assinatura sobre
+-- authenticatorData + SHA-256(clientDataJSON) e manda p_assinatura_ok; aqui vai o resto, na ordem da OWASP: o desafio
+-- (uso único, 5 minutos), o type, o challenge e a origem do clientDataJSON, o rpIdHash, as marcas UP e UV, o dono da
+-- credencial (userHandle) e o contador (0 e 0 vale: a passkey sincronizada manda sempre 0).
+-- d: {credencial, cliente (clientDataJSON em base64url), autenticador (authenticatorData em base64url), usuario
+--     (userHandle em base64url, pode faltar), lembranca (do aparelho, pode faltar)}.
+CREATE OR REPLACE FUNCTION central_entrada.passkey_entrar(d jsonb, p_assinatura_ok boolean, p_sessao text, p_ip text, p_nav text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r jsonb; cd jsonb; ad bytea; k central_entrada.passkeys; x central_entrada.desafios; p central_entrada.pessoas;
+        v_flags int; v_cont bigint; s central_entrada.sessoes; v_lid bigint; v_lembr text; nova jsonb; v_nova boolean := false;
+BEGIN
+  r := central_entrada.resposta_bloqueio(p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
+  BEGIN
+    cd := convert_from(central_entrada.de_b64url(d->>'cliente'), 'UTF8')::jsonb;
+    ad := central_entrada.de_b64url(d->>'autenticador');
+  EXCEPTION WHEN OTHERS THEN cd := NULL;
+  END;
+  SELECT * INTO k FROM central_entrada.passkeys WHERE credencial = d->>'credencial' AND removida_em IS NULL FOR UPDATE;
+  IF cd IS NULL OR ad IS NULL OR length(ad) < 37 OR k.id IS NULL THEN
+    PERFORM central_entrada.errou('passkey_invalida', k.pessoa_id, p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": false, "faceid": true}');
+  END IF;
+  SELECT * INTO x FROM central_entrada.desafios
+   WHERE token_hash = central_entrada.sha(cd->>'challenge') AND para IN ('passkey', 'reconfirmar') FOR UPDATE;
+  v_flags := get_byte(ad, 32);
+  v_cont := (get_byte(ad, 33)::bigint << 24) | (get_byte(ad, 34) << 16) | (get_byte(ad, 35) << 8) | get_byte(ad, 36);
+  SELECT * INTO p FROM central_entrada.pessoas WHERE id = k.pessoa_id;
+  IF NOT COALESCE(p_assinatura_ok, false)
+     OR x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now()
+     OR cd->>'type' <> 'webauthn.get' OR cd->>'origin' <> central_entrada.cfg('origem')
+     OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
+     OR (v_flags & 1) = 0 OR (v_flags & 4) = 0
+     OR (x.pessoa_id IS NOT NULL AND x.pessoa_id <> k.pessoa_id)
+     OR (COALESCE(d->>'usuario', '') <> '' AND d->>'usuario' <> p.user_handle)
+     OR ((k.contador > 0 OR v_cont > 0) AND v_cont <= k.contador)
+     OR p.situacao <> 'ativa' THEN
+    IF x.id IS NOT NULL THEN UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id; END IF;
+    PERFORM central_entrada.errou('passkey_recusada', k.pessoa_id, p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": false, "faceid": true}');
+  END IF;
+  UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id;
+  UPDATE central_entrada.passkeys SET contador = v_cont, ultimo_uso_em = now() WHERE id = k.id;
+
+  -- Confirmar o Face ID de novo (ação perigosa), dentro de uma sessão da mesma pessoa.
+  IF x.para = 'reconfirmar' THEN
+    s := central_entrada.sessao(p_sessao);
+    IF s.id IS NULL OR s.id <> x.sessao_id OR s.pessoa_id <> k.pessoa_id THEN RETURN central_entrada.r('{"ok": false, "sair": true}'); END IF;
+    UPDATE central_entrada.sessoes SET faceid_em = now() WHERE id = s.id;
+    RETURN central_entrada.r('{"ok": true}');
+  END IF;
+
+  -- Entrar: o aparelho já lembrado desta pessoa fica; senão, lembra agora.
+  SELECT id INTO v_lid FROM central_entrada.lembrancas
+   WHERE atual_hash = central_entrada.sha(COALESCE(d->>'lembranca', '')) AND pessoa_id = k.pessoa_id AND desativado_em IS NULL;
+  nova := central_entrada.abrir_sessao(k.pessoa_id, CASE WHEN v_lid IS NULL THEN 'passkey' ELSE 'lembrado' END, v_lid, true, p_ip, p_nav);
+  IF v_lid IS NULL THEN
+    v_lembr := central_entrada.lembrar(k.pessoa_id, (nova->>'sessao_id')::bigint, 'passkey', p_ip, p_nav); v_nova := true;
+  ELSE
+    UPDATE central_entrada.lembrancas SET como = 'lembrado' WHERE id = v_lid;
+  END IF;
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'sessao', nova->>'sessao', 'lembranca', v_lembr))
+    || CASE WHEN v_nova THEN jsonb_build_object('email', central_entrada.email(k.pessoa_id, 'entrada nova',
+      'Entrada com a chave de acesso num aparelho novo: ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP ' || COALESCE(NULLIF(p_ip, ''), '?')
+      || '. Se não foi você, abra Segurança › Aparelhos e toque em "Sair de todos os aparelhos".')) ELSE '{}' END;
+END $$;
+
+-- ============================================================ 6) as ações com sessão
+
+-- As opções para criar a passkey (tela Ativar o Face ID): só até 5 minutos depois de uma entrada completa.
+CREATE OR REPLACE FUNCTION central_entrada.passkey_opcoes(s central_entrada.sessoes, p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_chal text := central_entrada.b64url(gen_random_bytes(32)); p central_entrada.pessoas;
+BEGIN
+  IF s.criada_em <= now() - interval '5 minutes' THEN RETURN central_entrada.r('{"ok": false, "prazo": true}'); END IF;
+  SELECT * INTO p FROM central_entrada.pessoas WHERE id = s.pessoa_id;
+  INSERT INTO central_entrada.desafios (para, pessoa_id, sessao_id, token_hash, expira_em, ip)
+  VALUES ('criar', p.id, s.id, central_entrada.sha(v_chal), LEAST(now() + interval '5 minutes', s.criada_em + interval '5 minutes'), left(COALESCE(p_ip, ''), 80));
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_chal, 'rp_id', central_entrada.cfg('rp_id'),
+    'rp_nome', central_entrada.cfg('marca'), 'usuario', p.user_handle, 'email', p.email,
+    'excluir', (SELECT COALESCE(jsonb_agg(credencial), '[]') FROM central_entrada.passkeys WHERE pessoa_id = p.id AND removida_em IS NULL)));
+END $$;
+
+-- Grava a passkey nova (attestation "none": o servidor confia na chave que a página manda; por isso só logo depois de
+-- uma entrada completa, com desafio de uso único, o type, a origem, o rpIdHash, UP e UV conferidos, o id da credencial
+-- igual ao do authenticatorData, e o e-mail "Chave de acesso nova" sempre). A primeira chave tira a sessão do modo
+-- restrito, lembra o aparelho e, se a pessoa não tem códigos de recuperação, devolve os 10 (só desta vez).
+-- d: {credencial, chave (SPKI em base64url), algoritmo, cliente, autenticador}.
+CREATE OR REPLACE FUNCTION central_entrada.passkey_criar(s central_entrada.sessoes, d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE cd jsonb; ad bytea; x central_entrada.desafios; v_flags int; v_len int; v_cred bytea; v_lembr text; v_codigos jsonb;
+BEGIN
+  BEGIN
+    cd := convert_from(central_entrada.de_b64url(d->>'cliente'), 'UTF8')::jsonb;
+    ad := central_entrada.de_b64url(d->>'autenticador');
+    v_cred := central_entrada.de_b64url(d->>'credencial');
+  EXCEPTION WHEN OTHERS THEN cd := NULL;
+  END;
+  IF cd IS NULL OR ad IS NULL OR v_cred IS NULL OR length(ad) < 55 THEN RETURN central_entrada.r('{"ok": false, "cancelado": true}'); END IF;
+  SELECT * INTO x FROM central_entrada.desafios WHERE token_hash = central_entrada.sha(cd->>'challenge') AND para = 'criar' FOR UPDATE;
+  IF x.id IS NULL OR x.sessao_id <> s.id OR x.usado_em IS NOT NULL OR x.expira_em <= now() OR s.criada_em <= now() - interval '5 minutes' THEN
+    RETURN central_entrada.r('{"ok": false, "prazo": true}');
+  END IF;
+  UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id;
+  v_flags := get_byte(ad, 32);
+  v_len := (get_byte(ad, 53) << 8) | get_byte(ad, 54);
+  IF cd->>'type' <> 'webauthn.create' OR cd->>'origin' <> central_entrada.cfg('origem')
+     OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
+     OR (v_flags & 1) = 0 OR (v_flags & 4) = 0 OR (v_flags & 64) = 0
+     OR length(ad) < 55 + v_len OR substring(ad FROM 56 FOR v_len) <> v_cred
+     OR COALESCE(d->>'algoritmo', '') NOT IN ('-7', '-8', '-257')
+     OR COALESCE(d->>'chave', '') !~ '^[A-Za-z0-9_-]+$' OR length(d->>'chave') NOT BETWEEN 40 AND 1200
+     OR EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE credencial = d->>'credencial') THEN
+    PERFORM central_entrada.errou('passkey_criar_recusada', s.pessoa_id, p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": false, "cancelado": true}');
+  END IF;
+  INSERT INTO central_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo, contador, aparelho, ultimo_uso_em)
+  VALUES (s.pessoa_id, d->>'credencial', d->>'chave', (d->>'algoritmo')::int,
+          (get_byte(ad, 33)::bigint << 24) | (get_byte(ad, 34) << 16) | (get_byte(ad, 35) << 8) | get_byte(ad, 36),
+          left(COALESCE(p_nav, ''), 80), now());
+  UPDATE central_entrada.sessoes SET restrita = false, faceid_em = now() WHERE id = s.id;
+  IF s.lembranca_id IS NULL THEN v_lembr := central_entrada.lembrar(s.pessoa_id, s.id, s.como, p_ip, p_nav); END IF;
+  IF NOT EXISTS (SELECT 1 FROM central_entrada.recuperacao WHERE pessoa_id = s.pessoa_id AND usado_em IS NULL AND cancelado_em IS NULL) THEN
+    v_codigos := central_entrada.gerar_codigos(s.pessoa_id);
+  END IF;
+  PERFORM central_entrada.registrar('passkey_criada', s.pessoa_id, jsonb_build_object('sessao', s.id), p_ip, p_nav);
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'lembranca', v_lembr, 'codigos', v_codigos))
+    || jsonb_build_object('email', central_entrada.email(s.pessoa_id, 'chave de acesso nova',
+      'Uma chave de acesso nova foi criada em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP ' || COALESCE(NULLIF(p_ip, ''), '?')
+      || '. Se não foi você, abra Segurança › Chaves de acesso e remova a chave.'));
+END $$;
+
+-- Segurança › Aparelhos e Segurança › Chaves de acesso (sem lembrança, sessão nem chave).
+CREATE OR REPLACE FUNCTION central_entrada.seguranca(s central_entrada.sessoes) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT central_entrada.r(jsonb_build_object('ok', true,
+    'aparelhos', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'nome', nome, 'como', como, 'ultimo_uso_em', ultimo_uso_em,
+                    'este', id = s.lembranca_id) ORDER BY id = s.lembranca_id DESC, ultimo_uso_em DESC), '[]')
+                    FROM central_entrada.lembrancas WHERE pessoa_id = s.pessoa_id AND desativado_em IS NULL
+                     AND vence_em > now() AND ultimo_uso_em > now() - interval '30 days'),
+    'chaves', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'aparelho', aparelho, 'criada_em', criada_em,
+                    'ultimo_uso_em', ultimo_uso_em) ORDER BY criada_em DESC), '[]')
+                 FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL)));
+$$;
+
+-- O desafio para confirmar o Face ID de novo (Remover uma chave, Gerar códigos novos).
+CREATE OR REPLACE FUNCTION central_entrada.reconfirmar_desafio(s central_entrada.sessoes, p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_chal text := central_entrada.b64url(gen_random_bytes(32));
+BEGIN
+  INSERT INTO central_entrada.desafios (para, pessoa_id, sessao_id, token_hash, expira_em, ip)
+  VALUES ('reconfirmar', s.pessoa_id, s.id, central_entrada.sha(v_chal), now() + interval '5 minutes', left(COALESCE(p_ip, ''), 80));
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_chal, 'rp_id', central_entrada.cfg('rp_id'),
+    'chaves', (SELECT COALESCE(jsonb_agg(credencial), '[]') FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL)));
+END $$;
+
+-- ============================================================ 7) o pedido (a única entrada do workflow, fora a passkey)
+
+-- p_acao: uma da lista fixa abaixo; qualquer outra é recusada. Devolve {resposta, email?}: o workflow responde a
+-- página com a resposta e manda o e-mail só para o "para" que veio daqui.
+CREATE OR REPLACE FUNCTION central_entrada.pedido(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text)
+RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE d jsonb := COALESCE(p_dados, '{}'); s central_entrada.sessoes; p central_entrada.pessoas; v_id bigint; v_email text; n int;
+BEGIN
+  -- ---------- sem sessão
+  IF p_acao = 'retomar' THEN RETURN central_entrada.retomar(d, p_ip, p_nav);
+  ELSIF p_acao = 'lembranca_usada' THEN RETURN central_entrada.lembranca_usada(d);
+  ELSIF p_acao = 'passkey_desafio' THEN RETURN central_entrada.passkey_desafio(p_ip);
+  ELSIF p_acao = 'entrar_email' THEN RETURN central_entrada.entrar_email(d, p_ip, p_nav);
+  ELSIF p_acao = 'entrar_codigo' THEN RETURN central_entrada.entrar_codigo(d, p_ip, p_nav);
+  ELSIF p_acao = 'recuperar' THEN RETURN central_entrada.recuperar(d, p_ip, p_nav);
+  ELSIF p_acao NOT IN ('eu', 'passkey_opcoes', 'passkey_criar', 'seguranca', 'reconfirmar_desafio', 'aparelho_esquecer', 'sair',
+                       'sair_todos', 'passkey_remover', 'codigos_novos', 'pessoas', 'convidar') THEN
+    RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
+  END IF;
+
+  -- ---------- com sessão
+  s := central_entrada.sessao(p_sessao);
+  IF s.id IS NULL THEN RETURN central_entrada.r('{"ok": false, "sair": true}'); END IF;
+  SELECT * INTO p FROM central_entrada.pessoas WHERE id = s.pessoa_id;
+
+  IF p_acao = 'passkey_opcoes' THEN RETURN central_entrada.passkey_opcoes(s, p_ip);
+  ELSIF p_acao = 'passkey_criar' THEN RETURN central_entrada.passkey_criar(s, d, p_ip, p_nav);
+  ELSIF p_acao = 'sair' THEN
+    UPDATE central_entrada.sessoes SET encerrada_em = now(), motivo_fim = 'sair' WHERE id = s.id;
+    UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'sair' WHERE id = s.lembranca_id AND desativado_em IS NULL;
+    PERFORM central_entrada.registrar('saida', s.pessoa_id, '{}', p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": true, "sair": true, "esquecer": true}');
+  END IF;
+
+  -- Sessão restrita (sem passkey ainda): na Central, a chave é obrigatória para continuar.
+  IF s.restrita THEN RETURN central_entrada.r('{"ok": false, "ativar_faceid": true}'); END IF;
+
+  IF p_acao = 'eu' THEN
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'nome', p.nome, 'email', p.email, 'papel', p.papel));
+  ELSIF p_acao = 'seguranca' THEN RETURN central_entrada.seguranca(s);
+  ELSIF p_acao = 'reconfirmar_desafio' THEN RETURN central_entrada.reconfirmar_desafio(s, p_ip);
+  ELSIF p_acao = 'aparelho_esquecer' THEN
+    v_id := CASE WHEN COALESCE(d->>'id', '') ~ '^\d{1,18}$' THEN (d->>'id')::bigint END;
+    UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'esquecido'
+     WHERE id = v_id AND pessoa_id = s.pessoa_id AND desativado_em IS NULL;
+    UPDATE central_entrada.sessoes SET encerrada_em = now(), motivo_fim = 'esquecido'
+     WHERE lembranca_id = v_id AND pessoa_id = s.pessoa_id AND encerrada_em IS NULL;
+    PERFORM central_entrada.registrar('aparelho_esquecido', s.pessoa_id, jsonb_build_object('aparelho', v_id), p_ip, p_nav);
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'sair', v_id = s.lembranca_id));
+  ELSIF p_acao = 'sair_todos' THEN
+    n := central_entrada.encerrar_tudo(s.pessoa_id, 'sair_todos', NULL);
+    PERFORM central_entrada.registrar('saida_todos', s.pessoa_id, jsonb_build_object('aparelhos', n), p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": true, "sair": true, "esquecer": true}')
+      || jsonb_build_object('email', central_entrada.email(s.pessoa_id, 'saída de todos os aparelhos',
+        '"Sair de todos os aparelhos" foi usado em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. As chaves de acesso continuam valendo.'));
+  ELSIF p_acao = 'passkey_remover' THEN
+    IF NOT central_entrada.faceid_recente(s.id, interval '5 minutes') THEN RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
+    IF (SELECT count(*) FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL) <= 1 THEN
+      RETURN central_entrada.r('{"ok": false, "ultima": true}');
+    END IF;
+    UPDATE central_entrada.passkeys SET removida_em = now()
+     WHERE id = CASE WHEN COALESCE(d->>'id', '') ~ '^\d{1,18}$' THEN (d->>'id')::bigint END AND pessoa_id = s.pessoa_id AND removida_em IS NULL;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF n = 0 THEN RETURN central_entrada.r('{"ok": false}'); END IF;
+    PERFORM central_entrada.registrar('passkey_removida', s.pessoa_id, jsonb_build_object('chave', d->>'id'), p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": true}') || jsonb_build_object('email', central_entrada.email(s.pessoa_id, 'chave de acesso removida',
+      'Uma chave de acesso foi removida em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '.'));
+  ELSIF p_acao = 'codigos_novos' THEN
+    IF NOT central_entrada.faceid_recente(s.id, interval '5 minutes') THEN RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
+    PERFORM central_entrada.registrar('codigos_novos', s.pessoa_id, '{}', p_ip, p_nav);
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'codigos', central_entrada.gerar_codigos(s.pessoa_id)))
+      || jsonb_build_object('email', central_entrada.email(s.pessoa_id, 'códigos de recuperação novos',
+        'Os códigos de recuperação foram trocados em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. Os antigos não valem mais.'));
+  ELSIF p_acao = 'pessoas' THEN
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'dono', p.papel = 'dono',
+      'pessoas', (SELECT COALESCE(jsonb_agg(jsonb_build_object('email', email, 'papel', papel, 'situacao', situacao, 'convite_ate', convite_ate)
+                   ORDER BY papel = 'dono' DESC, criada_em), '[]')
+                   FROM central_entrada.pessoas WHERE situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()))));
+  ELSIF p_acao = 'convidar' THEN
+    IF p.papel <> 'dono' THEN RETURN central_entrada.r('{"ok": false, "so_dono": true}'); END IF;
+    v_email := lower(btrim(COALESCE(d->>'email', '')));
+    IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 200 THEN RETURN central_entrada.r('{"ok": false, "email_invalido": true}'); END IF;
+    IF EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE email = v_email AND situacao = 'ativa') THEN
+      RETURN central_entrada.r('{"ok": false, "ja_entra": true}');
+    END IF;
+    INSERT INTO central_entrada.pessoas (email, papel, situacao, convite_ate, convidado_por)
+    VALUES (v_email, 'administrador', 'convidada', now() + interval '7 days', p.id)
+    ON CONFLICT (email) DO UPDATE SET papel = 'administrador', situacao = 'convidada', convite_ate = now() + interval '7 days', convidado_por = p.id
+    RETURNING id INTO v_id;
+    PERFORM central_entrada.registrar('convite', s.pessoa_id, jsonb_build_object('convidado', v_id), p_ip, p_nav);
+    RETURN central_entrada.r('{"ok": true}') || jsonb_build_object('email', central_entrada.email(v_id, 'convite para a Central',
+      'Você foi convidado para a ' || central_entrada.cfg('marca') || '. Abra ' || central_entrada.cfg('origem')
+      || ', digite este e-mail e toque em "Continuar". O convite vale até ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo' + interval '7 days', 'DD/MM') || '.'));
+  END IF;
+  RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
+END $$;
+
+-- ============================================================ 8) o dono (só por SQL num PR) e a limpeza
+
+-- Grava o dono (o SQL NNN_central_dono.sql do kit chama esta função, num PR do -sistema da empresa). Se já havia outro
+-- dono, ele sai: as sessões, as lembranças, as passkeys e os códigos dele.
+CREATE OR REPLACE FUNCTION central_entrada.dono_definir(p_email text, p_nome text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v_email text := lower(btrim(COALESCE(p_email, ''))); v_antigo central_entrada.pessoas; v_id bigint;
+BEGIN
+  IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' THEN RAISE EXCEPTION 'E-mail do dono inválido.'; END IF;
+  SELECT * INTO v_antigo FROM central_entrada.pessoas WHERE papel = 'dono' AND situacao <> 'removida' FOR UPDATE;
+  IF FOUND AND v_antigo.email = v_email THEN
+    UPDATE central_entrada.pessoas SET nome = COALESCE(NULLIF(btrim(p_nome), ''), nome) WHERE id = v_antigo.id;
+    RETURN 'O dono já é este e-mail.';
+  END IF;
+  IF FOUND THEN
+    PERFORM central_entrada.encerrar_tudo(v_antigo.id, 'dono_trocado', NULL);
+    UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = v_antigo.id AND removida_em IS NULL;
+    UPDATE central_entrada.recuperacao SET cancelado_em = now() WHERE pessoa_id = v_antigo.id AND usado_em IS NULL AND cancelado_em IS NULL;
+    UPDATE central_entrada.pessoas SET situacao = 'removida' WHERE id = v_antigo.id;
+  END IF;
+  INSERT INTO central_entrada.pessoas (email, nome, papel, situacao)
+  VALUES (v_email, COALESCE(btrim(p_nome), ''), 'dono', 'ativa')
+  ON CONFLICT (email) DO UPDATE SET papel = 'dono', situacao = 'ativa', convite_ate = NULL, nome = COALESCE(NULLIF(btrim(p_nome), ''), central_entrada.pessoas.nome)
+  RETURNING id INTO v_id;
+  PERFORM central_entrada.registrar(CASE WHEN v_antigo.id IS NULL THEN 'dono_definido' ELSE 'dono_trocado' END, v_id,
+    jsonb_build_object('antigo', v_antigo.id), '', 'SQL por PR');
+  RETURN CASE WHEN v_antigo.id IS NULL THEN 'Dono gravado.' ELSE 'Dono trocado; o antigo saiu.' END;
+END $$;
+
+-- A emergência (sem passkey e sem nenhum código de recuperação): apaga as passkeys, os códigos e as sessões do dono.
+-- Depois, o dono entra de novo: e-mail, código e o Face ID. Só por SQL num PR (NNN_central_reiniciar.sql do kit).
+CREATE OR REPLACE FUNCTION central_entrada.reiniciar_dono() RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v bigint;
+BEGIN
+  SELECT id INTO v FROM central_entrada.pessoas WHERE papel = 'dono' AND situacao = 'ativa';
+  IF v IS NULL THEN RAISE EXCEPTION 'Não há dono gravado.'; END IF;
+  PERFORM central_entrada.encerrar_tudo(v, 'reinicio', NULL);
+  DELETE FROM central_entrada.passkeys WHERE pessoa_id = v;
+  DELETE FROM central_entrada.recuperacao WHERE pessoa_id = v;
+  PERFORM central_entrada.registrar('reinicio', v, '{}', '', 'SQL por PR');
+  RETURN 'Acesso do dono reiniciado: entre de novo com o e-mail, o código e o Face ID.';
+END $$;
+
+-- A limpeza (uma vez por dia, pelo workflow de limpeza da empresa): registro 12 meses; desafios, sessões e aparelhos
+-- 30 dias depois do fim; passkeys e códigos que saíram, 30 dias depois.
+CREATE OR REPLACE FUNCTION central_entrada.limpar() RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE r jsonb := '{}'; n int;
+BEGIN
+  DELETE FROM central_entrada.registro WHERE quando < now() - interval '12 months'; GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('registro', n);
+  DELETE FROM central_entrada.desafios WHERE expira_em < now() - interval '30 days'; GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('desafios', n);
+  DELETE FROM central_entrada.sessoes WHERE COALESCE(encerrada_em, LEAST(expira_em, ultimo_uso_em + interval '30 minutes')) < now() - interval '30 days';
+  GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('sessoes', n);
+  DELETE FROM central_entrada.lembrancas WHERE COALESCE(desativado_em, LEAST(vence_em, ultimo_uso_em + interval '30 days')) < now() - interval '30 days';
+  GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('aparelhos', n);
+  DELETE FROM central_entrada.passkeys WHERE removida_em < now() - interval '30 days';
+  DELETE FROM central_entrada.recuperacao WHERE COALESCE(usado_em, cancelado_em) < now() - interval '30 days';
+  RETURN r;
+END $$;

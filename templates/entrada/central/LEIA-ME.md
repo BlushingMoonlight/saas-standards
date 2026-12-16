@@ -1,0 +1,72 @@
+# O kit da Central (a entrada do dono e dos administradores)
+
+A entrada da Central de qualquer empresa do ecossistema, pronta para copiar: a passkey (o Face ID ou a digital) como
+jeito normal de entrar, o código no e-mail para o primeiro acesso, os 10 códigos de recuperação, o "lembrar este
+aparelho" e o "Sair de todos os aparelhos". A decisão é o [ADR 0022](../../../adr/0022-entrada-padrao.md); o fluxo, o
+[`fluxo.md`](../fluxo.md); as telas, os passos, os textos e os estados são os do
+[protótipo](../prototipo/index.html) que o Jean aprovou em 15/12/2026. O kit do painel (os clientes e os usuários)
+fica em `templates/entrada/painel/`.
+
+## O que vem no kit
+
+| Arquivo | O que é |
+|---|---|
+| `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
+| `n8n/NN - Sistema - Entrada da Central.json` | O workflow: recebe o pedido da página, confere a assinatura da passkey com o `crypto` do Node, chama as funções do banco e manda o e-mail que o banco devolver. Nenhuma regra mora nele. |
+| `sql/NNN_central_entrada.sql` | O esquema `central_entrada`: as tabelas e as funções com toda a regra (validades, limites, bloqueios, a conferência da passkey, as sessões). Pode rodar de novo. |
+| `sql/NNN_central_dono.sql` | Define o dono (o e-mail e o primeiro nome), por PR no `-sistema` da empresa. |
+| `sql/NNN_central_reiniciar.sql` | A emergência: o dono perdeu o aparelho e os 10 códigos. Apaga as chaves, as sessões, os aparelhos e os códigos dele; ele entra de novo pelo código no e-mail. |
+| `teste/rodar.sh`, `teste/teste.sql` | O teste do SQL num Postgres local, que some no fim. |
+| `teste/workflow.mjs` | O teste dos dois códigos do workflow (a conferência do pedido e a da assinatura), sem o n8n. |
+
+## A segurança, em uma linha cada (o ADR 0022 e a pesquisa, NIST SP 800-63B e OWASP)
+
+- O código no e-mail tem 6 dígitos, vale 10 minutos e uma vez, e aceita 5 erros; 1 por minuto, 3 por hora e 10 por dia
+  por e-mail. Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
+- 5 erros do mesmo IP em 15 minutos param esse IP por 15 minutos; 20 erros de todos em 1 hora param a entrada de todos
+  por 15 minutos. E-mail que não existe recebe a mesma resposta (a página não diz se a conta existe) e nenhum e-mail.
+- O banco guarda só o resumo dos códigos, das sessões e das lembranças (SHA-256; bcrypt com sal nos códigos de
+  recuperação), nunca o valor; a lembrança nova fica em claro só até a página confirmar que a guardou. Ela muda a cada
+  uso; a cópia de uma lembrança antiga esquece o aparelho e avisa por e-mail. Na Central, o aparelho lembrado ainda
+  pede o Face ID.
+- A passkey é obrigatória na Central e só é criada até 5 minutos depois de uma entrada completa, com o e-mail "Chave de
+  acesso nova" sempre. Remover uma chave e gerar códigos novos pedem o Face ID de novo.
+- A sessão dura 8 horas no máximo e cai com 30 minutos sem uso. O registro guarda 12 meses, sem nenhum segredo.
+- O dono só muda por SQL num PR (nunca por um segredo do GitHub nem por uma variável do n8n); os administradores
+  entram por convite do dono, que vale 7 dias.
+
+## Como uma empresa copia e liga
+
+1. **Copie a pasta** para o repositório do site da empresa (as telas) e para o `-sistema` dela (o `n8n/` e o `sql/`).
+   As telas podem ficar na pasta da Central do site, no endereço que a empresa escolher.
+2. **Troque a marca:** o nome "Central Exemplo" no `index.html` (o título e as marcas das telas) e as cores, a fonte e
+   os cantos nas variáveis do topo do `entrada.css`, pelos tokens da empresa.
+3. **Troque o endereço do n8n** em três lugares, sempre o mesmo domínio: o `ENDERECO` no topo do `entrada.js`, o
+   `connect-src` da CSP no `index.html` e, no workflow, o `allowedOrigins` do nó "Webhook (entrada)" (este último com o
+   endereço da Central, não o do n8n).
+4. **Troque o banco:** no `sql/NNN_central_entrada.sql`, os três valores da tabela `config` (o domínio da Central, o
+   endereço dela e o nome que vai no assunto dos e-mails), marcados com `TROQUE`. No workflow, a credencial
+   "Postgres (TROQUE)" pela do banco da empresa (o banco do projeto dela no Dokploy, separado do banco do n8n, ADR 0012).
+5. **Troque o e-mail:** a credencial "Resend (TROQUE)" e o remetente do nó "Mandar o e-mail" pelos da empresa. Os textos
+   dos e-mails são curtos de propósito: a empresa os põe na moldura dela (na RXSync, a da P12).
+6. **Dê os números:** o `NN` do workflow na faixa 00–09 (Sistema) do n8n da empresa, e o `NNN` de cada SQL no próximo
+   número livre da pasta `sql/` dela. Rode o `central_entrada` antes do dono.
+7. **Libere o `crypto` no n8n:** a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no serviço do n8n (sem ela, o nó
+   "Conferir a assinatura" falha e ninguém entra pela passkey).
+8. **Defina o dono** com o `sql/NNN_central_dono.sql`, num PR no `-sistema` da empresa. Repositório público: combine
+   com o Jean antes de escrever o e-mail real.
+9. **Ligue a limpeza:** uma rotina diária da empresa chama `SELECT central_entrada.limpar();` (apaga os desafios
+   vencidos, as sessões e as lembranças velhas e o registro com mais de 12 meses).
+10. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
+    iPhone, num iPad e num Android. Esta é a prova real da passkey que o kit ainda não teve.
+
+## Como rodar os testes
+
+```
+bash templates/entrada/central/teste/rodar.sh
+node templates/entrada/central/teste/workflow.mjs
+```
+
+O primeiro precisa do Postgres 14 ou mais novo instalado (`initdb`, `pg_ctl`, `psql`) e roda o SQL duas vezes, para
+conferir que ele pode rodar de novo. Os casos: o normal, o código errado, o código vencido, muitas tentativas, a conta
+com passkey e a recuperação, o aparelho lembrado, sair de todos e o dono.
