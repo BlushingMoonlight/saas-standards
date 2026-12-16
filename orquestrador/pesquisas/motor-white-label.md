@@ -13,21 +13,22 @@ mudar os nomes internos nem mover dado:** a RXSync já tem metade do desenho pro
 serviço, do profissional e o papel da IA, e o dicionário de nomes do painel), o grosso do trabalho é texto (os prompts
 das IAs, o painel, os e-mails e os testes) e não estrutura. A recomendação é um **"bridge"**: **um código só** (o
 motor), publicado em **duas instalações**, a de **saúde** (a RXSync, no projeto dela, com o banco `rxsync` de hoje) e
-a **geral** (todas as outras áreas juntas, com a marca em cada linha). Tamanho: **10 fases, cerca de 37 a 52 sessões de
-1 hora**, das quais 31 a 43 até a virada da RXSync.
+a **geral** (todas as outras áreas juntas, com a marca em cada linha). Tamanho: **10 fases, cerca de 38 a 54 sessões de
+1 hora**, das quais 32 a 45 até a virada da RXSync.
 
 ## 1. O inventário: o que é de saúde na RXSync
 
 Contagem feita com `grep` nas palavras de saúde (clínica, paciente, consulta, médico, convênio, saúde, especialidade,
 procedimento, odonto, dentista, doutor, nicho). A contagem é por ocorrência e inclui falso positivo ("consulta" também
-é consulta ao banco; "médic" pega "medicamento"), então serve para dar o tamanho, não a lista de trocas.
+é consulta ao banco; "médic" pega "medicamento"), então serve para dar o tamanho, não a lista de trocas. As contagens
+são da `main` de 16/12/2026 (os workflows e os SQL recontados no fim do dia; os números mudam a cada PR da RXSync).
 
 ### 1.1 Os números
 
 | Onde | Arquivos | Arquivos com palavra de saúde | Ocorrências |
 |---|---|---|---|
-| `rxsync-sistema/n8n/` (workflows) | 36 (55.777 linhas) | 31 | 4.053 |
-| `rxsync-sistema/sql/` (sem o `historico/`) | 220 | 214 | 6.521 |
+| `rxsync-sistema/n8n/` (workflows) | 36 (55.777 linhas) | 31 | 4.032 |
+| `rxsync-sistema/sql/` (sem o `historico/`) | 220 | 214 | 6.443 |
 | `rxsync-sistema/scripts/` (dos quais `cenarios/`: 1.373 arquivos, 1.021 com palavra de saúde) | ~1.450 | 1.084 | 7.654 |
 | `rxsync-sistema/docs/` | — | 102 | 10.717 |
 | `rxsync-sistema/maria/` (o conhecimento da Maria) | 2 | 2 | 243 |
@@ -143,7 +144,7 @@ o "cliente" do modelo é a **marca** (a área), não a clínica: as clínicas de
 | | 1. Um n8n por marca (silo total, cada área num projeto do Dokploy) | 2. Um n8n só para todas | 3. Dois n8n: o de saúde e o geral |
 |---|---|---|---|
 | Segurança | Forte | Uma credencial lê tudo; uma falha de prompt ou de workflow alcança todas as marcas | Forte para saúde; as áreas comuns dividem |
-| Custo na VPS | Alto: cada n8n com Postgres e Evolution pede, em produção, de 4 a 8 GB de RAM pela referência do mercado (Cherry Servers); dez áreas não cabem numa VPS | O menor | Um n8n a mais do que hoje |
+| Custo na VPS | Alto: cada n8n com Postgres e Evolution pede, em produção, 8 GB de RAM no mínimo e 16 GB com muitos fluxos ao mesmo tempo, pela referência do mercado (Cherry Servers, seção 4); dez áreas não cabem numa VPS | O menor | Um n8n a mais do que hoje |
 | Manutenção | Cada mudança publicada em N n8n; uma correção esquecida numa marca | Uma vez | Publicada em 2, pela mesma Action |
 | "Área nova em um dia" | Só com o projeto do Dokploy inteiro automatizado | Sim: uma linha de configuração | Sim, na geral |
 | ADR 0011 | Cabe | Precisa de emenda | Precisa de emenda só para a geral |
@@ -162,10 +163,12 @@ marca" (1 com A) obrigaria a duplicar os nós de banco por marca: fica de fora.
    - **saúde:** o projeto da RXSync, com o banco `rxsync` de hoje. A RXSync é a única marca dele (e as futuras áreas de
      saúde, se vierem: odontologia, fisioterapia, psicologia);
    - **geral:** um projeto novo, com as outras áreas juntas (salão, estética automotiva…), a marca em cada linha e a
-     separação conferida pelos testes e pelo RLS do Postgres nas tabelas de cliente final.
+     separação conferida pelos testes e pelo RLS do Postgres nas tabelas de cliente final (com os cuidados do risco
+     "O RLS na instalação geral", seção 3.2).
 3. **A virada da RXSync não move dado:** o banco `rxsync` recebe os SQL do motor (a `marcas` com uma linha, a da
    RXSync, e as colunas de configuração), e o n8n dela recebe os workflows do motor **com os mesmos endereços de
-   webhook**. O site da RXSync não muda nenhum arquivo (os endereços do servidor continuam os mesmos).
+   webhook**. Nenhuma página pública, endereço, conteúdo ou guia do site da RXSync muda; o painel e a Central são
+   remontados nos mesmos endereços (e mudam no `rxsync` os scripts que os montam e conferem).
 4. **A Central única** é uma página só, que fala com as duas instalações, cada uma com a sua entrada (o kit da Central,
    ADR 0022): o Jean escolhe a instalação ou vê as duas lado a lado. Nenhuma instalação chama a outra (o 0011 fica de
    pé). A Central RXSync de hoje fica até a virada e passa a ser essa página (questão Q5).
@@ -186,16 +189,16 @@ uma parte dos clientes pede isolamento forte ("silo is not an all-or-nothing dec
 | 0. Decisão | O Jean aceita o ADR 0023 e responde as questões | 1 (este) | 0 |
 | 1. O fluxo e o dicionário | O fluxograma do motor (o que é configuração e o que é código), o dicionário da marca (de `painel-novo.md`, seção 2), a lista dos recursos só de saúde (urgência, convênios, responsável técnico, pré-consulta, documentos) | 2 a 3 | 2 a 3 |
 | 2. O repositório do motor | A cópia do `rxsync-sistema` sem o histórico de documentos, a CI (ADR 0016), o `verificar.mjs` que acusa palavra de área no código | 2 | 2 |
-| 3. O banco neutro | A `marcas` (nasce da `nichos`), os preços e os planos por marca, os textos que as funções devolvem vindos da marca, o RLS nas tabelas de cliente final | 5 a 7 | 5 a 7 |
+| 3. O banco neutro | A `marcas` (nasce da `nichos`), os preços e os planos por marca, os textos que as funções devolvem vindos da marca, o RLS nas tabelas de cliente final (com o `FORCE` e a marca em cada consulta, seção 3.2) | 6 a 9 | 6 a 9 |
 | 4. Os workflows neutros | Os prompts do 10, 13 e 06 em modelo com as variáveis da marca; o remetente e o rodapé dos e-mails da marca; os outros 30 workflows | 10 a 14 | 10 a 14 |
 | 5. O painel e a Central neutros | O painel montado com o dicionário da marca; as listas de caminhos por marca; a Central única (seção 2.3, item 4) | 6 a 8 | 6 a 8 |
 | 6. A prova | Os cenários com a marca RXSync passando iguais aos de hoje; um conjunto com uma marca inventada de outra área | 4 a 6 | 4 a 6 |
 | 7. A virada da RXSync | O plano da virada, o snapshot da Hostinger do dia, os SQL e os workflows do motor no projeto da RXSync, a conferência com as clínicas no ar, a volta pronta | 2 a 3 | 2 a 3 |
 | 8. Apagar a antiga | O código velho sai do `rxsync-sistema` (como no plano de encerramento da AVX); os documentos ficam no lugar que o Jean escolher (Q6) | 1 a 2 | 1 a 2 |
 | 9. A primeira área nova | O projeto geral no Dokploy (pare e pergunte: recurso compartilhado), o site do modelo (SEO e GEO da RXSync), a configuração, a Evolution, a Maria, e a medição do "área nova em um dia" | 5 a 7 | 5 a 7 (mais os Termos e a Política, do Jean) |
-| **Total** | | **~38 a 53** | **~37 a 52** |
+| **Total** | | **~39 a 55** | **~38 a 54** |
 
-Até a virada da RXSync (fases 1 a 7): ~31 a 43 sessões. Com 2 ou 3 programadores em paralelo, sem conflito (o motor e
+Até a virada da RXSync (fases 1 a 7): ~32 a 45 sessões. Com 2 ou 3 programadores em paralelo, sem conflito (o motor e
 a RXSync são repositórios diferentes até a fase 7), dá umas 2 a 4 semanas de calendário; a fase 7 é uma janela só, de
 madrugada. Margem de erro: as fases 4 e 5 são as menos certas (o painel e os prompts são os maiores textos).
 
@@ -203,9 +206,10 @@ madrugada. Margem de erro: as fases 4 e 5 são as menos certas (o painel e os pr
 
 - **O site da RXSync e o Google:** o maior ativo (o que traz cliente pelo Google e pelo ChatGPT). Mitigação: a virada
   mantém os endereços de webhook (`/webhook/cadastro`, `/webhook/painel-entrada`, `/webhook/central`,
-  `/webhook/formulario-site`, `/webhook/chat-maria`, `/webhook/retomada/parar`, `/webhook/mini-teste-*`), então nenhum
-  arquivo do site muda; o painel (`/painel/`) e a Central (`/central/`) continuam nos mesmos endereços, só com o código
-  montado do motor. Nenhum endereço público muda; se um precisar, só com 301 e o ok do Jean.
+  `/webhook/formulario-site`, `/webhook/chat-maria`, `/webhook/retomada/parar`, `/webhook/mini-teste-*`), então nenhuma
+  página pública, endereço, conteúdo ou guia muda; o painel (`/painel/`) e a Central (`/central/`) são remontados nos
+  mesmos endereços (e mudam no `rxsync` os scripts que os montam e conferem). Se um endereço público precisar mudar, só
+  com 301 e o ok do Jean.
 - **As clínicas ativas durante a virada:** a troca dos workflows é instantânea, mas um erro afeta todas. Mitigação: a
   fase 6 prova a igualdade antes; a virada é de madrugada, com o snapshot do dia, a cópia dos workflows antigos pronta
   para voltar e a conferência das conversas do dia seguinte. Sem mover dado, a volta é só republicar os workflows.
@@ -213,6 +217,12 @@ madrugada. Margem de erro: as fases 4 e 5 são as menos certas (o painel e os pr
   quebraria o 0011. Mitigação: a página fala com cada uma separadamente, com a entrada de cada uma.
 - **Saúde misturada com outra área:** o risco que mais pesa na LGPD. Mitigação: saúde nunca vai para a geral (regra do
   ADR); uma área de saúde nova entra na instalação de saúde.
+- **O RLS na instalação geral:** o RLS do Postgres não vale para o dono da tabela sem `FORCE ROW LEVEL SECURITY`, e o
+  usuário do n8n hoje é o dono das tabelas (ADR 0012: o usuário próprio é dono do banco). Além disso, a marca precisa ir
+  em cada consulta (`SET LOCAL` de uma variável da marca, dentro da mesma transação), porque o n8n reaproveita as
+  conexões: uma marca deixada na conexão por uma consulta vale para a próxima, de outra marca. Mitigação: `FORCE ROW
+  LEVEL SECURITY` (ou um usuário do n8n que não seja o dono), a marca posta em cada consulta pelas funções `rx_*` e um
+  teste que roda as consultas de uma marca e confere que nada de outra aparece. É o que deixa a fase 3 maior.
 - **A memória da VPS:** um n8n, um Postgres e uma Evolution a mais. Não há medida do uso de hoje no repositório:
   medir antes da fase 9 (recurso compartilhado: pare e pergunte).
 - **O motor andar atrás da RXSync:** enquanto o motor é construído, a RXSync continua mudando (o cliente esperando vem
@@ -238,6 +248,12 @@ madrugada. Margem de erro: as fases 4 e 5 são as menos certas (o painel e os pr
   conhecimento da Maria) ou é apagado como o da AVX? Sugestão: fica, só com a marca (sem código).
 - **Q7. Quando começa:** a segunda etapa só começa quando a RXSync, a Maria e a AVX estiverem fechadas (BACKLOG). Este
   estudo não muda isso. Sugestão: manter.
+- **Q8. O critério de qual instalação recebe cada área:** algumas áreas que parecem comuns recebem dado de saúde, inclusive
+  documentos e fotos (estética facial e corporal, nutrição, academia e personal, podologia, terapias). Sugestão: vai para
+  a instalação de saúde toda área em que o cliente final pode contar ou mandar algo sobre a própria saúde ou o corpo
+  (queixa, restrição, lesão, medida, foto, exame) ou que tem conselho profissional de saúde; vai para a geral só a área
+  em que isso não acontece no uso normal (salão de cabelo, barbearia, estética automotiva, pet sem veterinário). Na
+  dúvida, saúde. A área entra na lista do ADR 0023 com o motivo.
 
 ## 4. A pesquisa: como o mercado organiza
 
@@ -259,8 +275,8 @@ madrugada. Margem de erro: as fases 4 e 5 são as menos certas (o painel e os pr
 - **Mindbody e Booker:** a Mindbody (estúdios de fitness) comprou a Booker (salões e spas) em 2018 e somou cerca de 10
   mil salões e spas ao marketplace: duas marcas por área na mesma empresa, com a integração das tecnologias como risco
   declarado. Mostra que a marca por área existe no mercado, mesmo com um motor por trás.
-- **O n8n por instalação:** a referência de mercado para produção é de 4 núcleos e 8 GB de RAM (16 GB com muitos
-  fluxos ao mesmo tempo), com o Postgres em disco NVMe. É o que torna o silo total caro numa VPS compartilhada.
+- **O n8n por instalação:** a referência de mercado para produção é de 4 núcleos e 8 GB de RAM no mínimo (16 GB com
+  muitos fluxos ao mesmo tempo), com o Postgres em disco NVMe. É o que torna o silo total caro numa VPS compartilhada.
 - **LGPD, art. 11:** dado de saúde é dado pessoal sensível, com regras próprias de tratamento. É o motivo de saúde
   nunca dividir instalação com outra área.
 

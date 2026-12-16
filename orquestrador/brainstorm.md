@@ -37,7 +37,7 @@ Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fi
 - **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
 - **Meta:** com o motor pronto, uma área nova sai em um dia (o site do modelo, a configuração da marca e as ligações).
 - **Primeiro passo:** a análise de viabilidade e tamanho saiu em 16/12/2026
-  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)). **Em aberto:** as questões Q1 a Q7 dela.
+  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)). **Em aberto:** as questões Q1 a Q8 dela.
 - **O ADR novo** (muda a independência entre projetos, ADR 0011) é o [ADR 0023](../adr/0023-motor-white-label.md),
   proposto: um código, duas instalações (saúde e geral).
 
