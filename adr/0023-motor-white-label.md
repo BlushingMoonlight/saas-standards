@@ -33,8 +33,8 @@ marca, não a instalação.
    saúde. Áreas previstas: salão de beleza, cabeleireiro, estética automotiva e outras; a ordem se decide quando a
    construção começar.
 4. **A mesma empresa, outra fachada.** Todas as marcas ficam na mesma empresa, com o mesmo CNPJ; muda só a fachada
-   (nome, site, marca). Os Termos e a Política de cada site nomeiam essa empresa como controladora. A cobrança é uma
-   conta só do Asaas (ADR 0011, item 3: uma conta por empresa), com a marca na descrição da cobrança; o jeito exato se
+   (nome, site, marca). A fachada vale para o marketing: os Termos e a Política de cada site identificam a empresa,
+   como a lei exige, e a nomeiam como controladora. A cobrança é uma conta só do Asaas (ADR 0011, item 3: uma conta por empresa), com a marca na descrição da cobrança; o jeito exato se
    confirma na construção.
 5. **A separação dos dados é condição obrigatória**, porque saúde e as outras áreas dividem o banco. Nada do motor vai
    para produção sem as quatro:
@@ -56,7 +56,7 @@ marca, não a instalação.
    conselho profissional de saúde; na dúvida, saúde. Marca de saúde tem a linguagem do conselho (a do CFM na RXSync),
    os documentos de LGPD do art. 11, os prazos de guarda de saúde e os recursos de saúde (urgência, convênios,
    responsável técnico, pré-consulta, leitura de documentos), que nunca ligam numa marca comum. A lista das marcas, com
-   o motivo:
+   o motivo (**classificação inicial, revista quando a área for construída**):
 
    | Marca ou área | Regras | Motivo |
    |---|---|---|
