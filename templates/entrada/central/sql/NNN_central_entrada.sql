@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS central_entrada.pessoas (
   user_handle   text        NOT NULL UNIQUE DEFAULT translate(rtrim(encode(gen_random_bytes(16), 'base64'), '='), '+/', '-_'),
   criada_em     timestamptz NOT NULL DEFAULT now()
 );
+-- Quem instalou o kit antes destas colunas: o ADD COLUMN vem antes dos COMMENT (que exigem a coluna). O e-mail único na
+-- tabela inteira sai: o e-mail é único só entre quem não saiu (o índice pessoas_email, abaixo), e o de quem saiu fica livre.
+ALTER TABLE central_entrada.pessoas DROP CONSTRAINT IF EXISTS pessoas_email_key;
+ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_em timestamptz;
+ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_por bigint;
 COMMENT ON TABLE central_entrada.pessoas IS 'Quem entra na Central: o dono (gravado por SQL num PR) e os administradores (por convite).';
 COMMENT ON COLUMN central_entrada.pessoas.id IS 'Número da pessoa.';
 COMMENT ON COLUMN central_entrada.pessoas.email IS 'E-mail de entrada, em minúsculas; o código só vai para este endereço. Único entre quem não foi removido (pessoas_email): o e-mail de quem saiu fica livre para ser convidado de novo.';
@@ -60,11 +65,6 @@ COMMENT ON COLUMN central_entrada.pessoas.removida_por IS 'Quem removeu (pessoas
 COMMENT ON COLUMN central_entrada.pessoas.user_handle IS 'Identificador aleatório da pessoa na passkey (user.id do WebAuthn); nunca o e-mail.';
 COMMENT ON COLUMN central_entrada.pessoas.criada_em IS 'Quando a pessoa foi gravada.';
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_um_dono ON central_entrada.pessoas ((papel)) WHERE papel = 'dono' AND situacao <> 'removida';
--- O e-mail é único só entre quem não saiu: a pessoa removida guarda o e-mail (o histórico) e ele fica livre. Quem
--- instalou o kit antes desta regra tinha o e-mail único na tabela inteira: o ALTER abaixo tira a trava.
-ALTER TABLE central_entrada.pessoas DROP CONSTRAINT IF EXISTS pessoas_email_key;
-ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_em timestamptz;
-ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_por bigint;
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_email ON central_entrada.pessoas (email) WHERE situacao <> 'removida';
 
 CREATE TABLE IF NOT EXISTS central_entrada.passkeys (

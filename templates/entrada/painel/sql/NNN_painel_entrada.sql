@@ -70,9 +70,16 @@ CREATE TABLE IF NOT EXISTS painel_entrada.pessoas (
   aceite_versao text        NOT NULL DEFAULT '',
   removida_em   timestamptz,
   removida_por  bigint,
+  ref           text        NOT NULL DEFAULT translate(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+/', '-_'),
   user_handle   text        NOT NULL UNIQUE DEFAULT translate(rtrim(encode(gen_random_bytes(16), 'base64'), '='), '+/', '-_'),
   criada_em     timestamptz NOT NULL DEFAULT now()
 );
+-- Quem instalou o kit antes destas colunas: o ADD COLUMN vem antes dos COMMENT (que exigem a coluna). O e-mail único na
+-- tabela inteira sai: o e-mail é único só entre quem não saiu (o índice pessoas_email, abaixo), e o de quem saiu fica livre.
+ALTER TABLE painel_entrada.pessoas DROP CONSTRAINT IF EXISTS pessoas_email_key;
+ALTER TABLE painel_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_em timestamptz;
+ALTER TABLE painel_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_por bigint;
+ALTER TABLE painel_entrada.pessoas ADD COLUMN IF NOT EXISTS ref text NOT NULL DEFAULT translate(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+/', '-_');
 COMMENT ON TABLE painel_entrada.pessoas IS 'Quem entra no painel: o dono da conta (quem criou ou quem a Central convidou) e a equipe (por convite do dono).';
 COMMENT ON COLUMN painel_entrada.pessoas.id IS 'Número da pessoa.';
 COMMENT ON COLUMN painel_entrada.pessoas.conta_id IS 'A conta da pessoa (um e-mail entra numa conta só).';
@@ -87,15 +94,12 @@ COMMENT ON COLUMN painel_entrada.pessoas.aceite_em IS 'Quando aceitou os Termos 
 COMMENT ON COLUMN painel_entrada.pessoas.aceite_versao IS 'As versões aceitas (config aceite), a prova do aceite.';
 COMMENT ON COLUMN painel_entrada.pessoas.removida_em IS 'Quando o dono removeu a pessoa da equipe (Pessoas › "Remover"); vazio = não foi removida.';
 COMMENT ON COLUMN painel_entrada.pessoas.removida_por IS 'Quem removeu (pessoas.id do dono).';
+COMMENT ON COLUMN painel_entrada.pessoas.ref IS 'Identificador sorteado que a lista de Pessoas mostra (o "Remover" usa): o mesmo formato do convite pendente, para a lista não dizer quem é cliente; sorteado de novo a cada troca de e-mail.';
 COMMENT ON COLUMN painel_entrada.pessoas.user_handle IS 'Identificador aleatório da pessoa na passkey (user.id do WebAuthn); nunca o e-mail.';
 COMMENT ON COLUMN painel_entrada.pessoas.criada_em IS 'Quando a pessoa foi gravada.';
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_um_dono ON painel_entrada.pessoas (conta_id) WHERE papel = 'dono' AND situacao <> 'removida';
--- Um e-mail entra numa conta só, mas só entre quem não saiu: a pessoa removida guarda o e-mail (o histórico) e ele fica
--- livre. Quem instalou o kit antes desta regra tinha o e-mail único na tabela inteira: o ALTER abaixo tira a trava.
-ALTER TABLE painel_entrada.pessoas DROP CONSTRAINT IF EXISTS pessoas_email_key;
-ALTER TABLE painel_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_em timestamptz;
-ALTER TABLE painel_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_por bigint;
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_email ON painel_entrada.pessoas (email) WHERE situacao <> 'removida';
+CREATE UNIQUE INDEX IF NOT EXISTS pessoas_ref ON painel_entrada.pessoas (ref);
 
 -- O convite pendente para um e-mail que já entra noutra conta (ou já tem convite noutra): o dono vê "Convidado" na
 -- lista, igual a quem não tem conta, e a lista não diz quem é cliente (OWASP, mensagens que não revelam a conta).
@@ -107,6 +111,7 @@ CREATE TABLE IF NOT EXISTS painel_entrada.convites (
   email         text        NOT NULL,
   convidado_por bigint      NOT NULL,
   convite_ate   timestamptz NOT NULL,
+  ref           text        NOT NULL UNIQUE DEFAULT translate(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+/', '-_'),
   criado_em     timestamptz NOT NULL DEFAULT now(),
   fim_em        timestamptz,
   motivo_fim    text
@@ -116,6 +121,7 @@ COMMENT ON COLUMN painel_entrada.convites.id IS 'Número do convite.';
 COMMENT ON COLUMN painel_entrada.convites.conta_id IS 'A conta que convidou.';
 COMMENT ON COLUMN painel_entrada.convites.email IS 'O e-mail convidado, em minúsculas.';
 COMMENT ON COLUMN painel_entrada.convites.convidado_por IS 'Quem convidou (pessoas.id do dono).';
+COMMENT ON COLUMN painel_entrada.convites.ref IS 'Identificador sorteado que a lista mostra, no mesmo formato do de pessoas.ref (nada na lista diz de qual tabela veio); vira o ref da pessoa quando o convite é usado.';
 COMMENT ON COLUMN painel_entrada.convites.convite_ate IS 'Até quando aparece como convidado (7 dias, como o convite comum).';
 COMMENT ON COLUMN painel_entrada.convites.criado_em IS 'Quando o dono convidou.';
 COMMENT ON COLUMN painel_entrada.convites.fim_em IS 'Quando saiu da lista (removido pelo dono, virou convite de verdade ou foi substituído); vazio = pendente.';
@@ -1007,14 +1013,15 @@ BEGIN
       || ' em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. Vale só a chave nova.')) ELSE '{}' END;
   ELSIF p_acao = 'pessoas' THEN
     -- A lista junta as pessoas da conta e os convites pendentes (painel_entrada.convites) no mesmo formato: o convidado
-    -- que já tem conta noutra aparece igual a quem não tem. O id leva a origem (p = pessoa, c = convite), para o "Remover".
+    -- que já tem conta noutra aparece igual a quem não tem: o id é o ref sorteado nas duas tabelas (nada diz a origem),
+    -- o nome só vai de quem já entra, e a ordem é o dono e depois o e-mail (não a data, que diria qual tabela é).
     RETURN painel_entrada.r(jsonb_build_object('ok', true, 'dono', p.papel = 'dono',
       'pessoas', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', x.id, 'email', x.email, 'nome', x.nome, 'papel', x.papel,
-                   'situacao', x.situacao, 'convite_ate', x.convite_ate) ORDER BY x.papel = 'dono' DESC, x.criada_em), '[]')
-                   FROM (SELECT 'p' || id AS id, email, nome, papel, situacao, convite_ate, criada_em FROM painel_entrada.pessoas
+                   'situacao', x.situacao, 'convite_ate', x.convite_ate) ORDER BY x.papel = 'dono' DESC, x.email), '[]')
+                   FROM (SELECT ref AS id, email, CASE WHEN situacao = 'ativa' THEN nome ELSE '' END AS nome, papel, situacao, convite_ate FROM painel_entrada.pessoas
                           WHERE conta_id = p.conta_id AND (situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()))
                          UNION ALL
-                         SELECT 'c' || id, email, '', 'equipe', 'convidada', convite_ate, criado_em FROM painel_entrada.convites
+                         SELECT ref, email, '', 'equipe', 'convidada', convite_ate FROM painel_entrada.convites
                           WHERE conta_id = p.conta_id AND fim_em IS NULL AND convite_ate > now()) x)));
   ELSIF p_acao = 'convidar' THEN
     -- O dono convida a equipe (fluxo, seção 6): o convite vale 7 dias. Um e-mail entra numa conta só.
@@ -1077,16 +1084,14 @@ BEGIN
     -- livre para criar conta ou ser convidado de novo; o histórico fica no registro.
     IF p.papel <> 'dono' THEN RETURN painel_entrada.r('{"ok": false, "so_dono": true}'); END IF;
     IF NOT painel_entrada.confirmado_recente(s) THEN RETURN painel_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
-    IF COALESCE(d->>'id', '') ~ '^c\d{1,18}$' THEN
-      UPDATE painel_entrada.convites SET fim_em = now(), motivo_fim = 'removido'
-       WHERE id = substr(d->>'id', 2)::bigint AND conta_id = p.conta_id AND fim_em IS NULL;
-      GET DIAGNOSTICS n = ROW_COUNT;
-      IF n = 0 THEN RETURN painel_entrada.r('{"ok": false, "nao_achou": true}'); END IF;
-      PERFORM painel_entrada.registrar('pessoa_removida', s.pessoa_id, jsonb_build_object('convite', substr(d->>'id', 2)), p_ip, p_nav);
+    UPDATE painel_entrada.convites SET fim_em = now(), motivo_fim = 'removido'
+     WHERE ref = COALESCE(d->>'id', '') AND conta_id = p.conta_id AND fim_em IS NULL RETURNING id INTO v_id;
+    IF v_id IS NOT NULL THEN
+      PERFORM painel_entrada.registrar('pessoa_removida', s.pessoa_id, jsonb_build_object('convite', v_id), p_ip, p_nav);
       RETURN painel_entrada.r('{"ok": true}');
     END IF;
     SELECT id, email, situacao INTO v_id, v_antigo, v_sit FROM painel_entrada.pessoas
-     WHERE id = CASE WHEN COALESCE(d->>'id', '') ~ '^p\d{1,18}$' THEN substr(d->>'id', 2)::bigint END
+     WHERE ref = COALESCE(d->>'id', '')
        AND conta_id = p.conta_id AND papel = 'equipe' AND situacao <> 'removida' FOR UPDATE;
     IF v_id IS NULL THEN RETURN painel_entrada.r('{"ok": false, "nao_achou": true}'); END IF;
     PERFORM painel_entrada.remover_pessoa(v_id, p.id, p_ip, p_nav);
@@ -1182,8 +1187,9 @@ BEGIN
   IF k.id IS NULL THEN RETURN p; END IF;
   UPDATE painel_entrada.convites SET fim_em = now(), motivo_fim = CASE WHEN id = k.id THEN 'usado' ELSE 'substituido' END
    WHERE email = p_email AND fim_em IS NULL;
-  INSERT INTO painel_entrada.pessoas (conta_id, email, papel, situacao, convite_ate, convidado_por)
-  VALUES (k.conta_id, p_email, 'equipe', 'convidada', k.convite_ate, k.convidado_por) RETURNING * INTO p;
+  -- O ref do convite passa à pessoa: na lista do dono, o convite pendente vira o convite comum sem mudar nada.
+  INSERT INTO painel_entrada.pessoas (conta_id, email, papel, situacao, convite_ate, convidado_por, ref)
+  VALUES (k.conta_id, p_email, 'equipe', 'convidada', k.convite_ate, k.convidado_por, k.ref) RETURNING * INTO p;
   RETURN p;
 END $$;
 
@@ -1195,7 +1201,10 @@ DECLARE v_antigo text := (SELECT email FROM painel_entrada.pessoas WHERE id = p_
 BEGIN
   PERFORM painel_entrada.encerrar_tudo(p_pessoa, 'email_trocado', NULL);
   UPDATE painel_entrada.passkeys SET removida_em = now() WHERE pessoa_id = p_pessoa AND removida_em IS NULL;
-  UPDATE painel_entrada.pessoas SET email = p_email_novo, situacao = 'convidada', convite_ate = now() + interval '7 days' WHERE id = p_pessoa;
+  -- O ref é sorteado de novo: na lista, a troca comum e a troca para um e-mail que já tem conta (que vira convite
+  -- pendente, com ref novo) ficam iguais.
+  UPDATE painel_entrada.pessoas SET email = p_email_novo, situacao = 'convidada', convite_ate = now() + interval '7 days',
+         ref = translate(rtrim(encode(gen_random_bytes(12), 'base64'), '='), '+/', '-_') WHERE id = p_pessoa;
   PERFORM painel_entrada.registrar('email_trocado', p_pessoa, jsonb_build_object('por', p_quem), p_ip, p_nav);
   RETURN painel_entrada.r('{"ok": true}') || jsonb_build_object('email', painel_entrada.email(p_pessoa, 'convite para o painel',
       p_quem || ' trocou o seu e-mail de entrada no painel da ' || painel_entrada.cfg('marca') || ' para este. Abra ' || painel_entrada.cfg('origem')

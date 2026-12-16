@@ -179,7 +179,8 @@ corta o acesso na hora e o e-mail pode ser convidado de novo), a [OWASP Session 
   painel, a Central da empresa troca o e-mail dele).
 - **A lista não diz quem é cliente (painel):** convidar um e-mail que já entra noutra conta responde igual e grava um
   convite pendente numa tabela própria, que aparece na lista como "Convidado", igual a quem não tem conta; só o dono
-  daquele e-mail recebe o aviso de que já entra noutra conta. A troca do e-mail de alguém da equipe para um e-mail que
+  daquele e-mail recebe o aviso de que já entra noutra conta. Nada na resposta diz de qual tabela veio: o id é sorteado
+  nas duas (e de novo a cada troca de e-mail), o nome só vai de quem já entra e a ordem é pelo e-mail. A troca do e-mail de alguém da equipe para um e-mail que
   já tem conta faz o mesmo: o e-mail antigo sai, com tudo dele, e o novo aparece como convidado. Se o e-mail ficar
   livre no prazo, a primeira entrada pelo código vira o convite de verdade. Na Central (só do dono), o "Convidar" diz
   que o e-mail já está na lista.

@@ -94,6 +94,10 @@ bash templates/entrada/central/teste/rodar.sh
 node templates/entrada/central/teste/workflow.mjs
 ```
 
+O `rodar.sh` também prova a atualização: num banco novo, roda o SQL da `main` (o que uma empresa já rodou) e depois o
+novo, duas vezes, e o mesmo teste. Ele pega o SQL da `main` pelo git (`origin/main`); fora do repositório, passe o
+arquivo antigo em `SQL_ANTERIOR=/caminho/do/NNN_central_entrada.sql`.
+
 O primeiro precisa do Postgres 14 ou mais novo instalado (`initdb`, `pg_ctl`, `psql`) e roda o SQL duas vezes, para
 conferir que ele pode rodar de novo. Os casos: o normal, o código errado, o código vencido, muitas tentativas, a conta
 com passkey e a recuperação (com os 10 códigos novos depois dela), o erro de um que não trava o outro (o e-mail, o

@@ -162,7 +162,9 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      [reinstating a former member](https://docs.github.com/en/organizations/managing-membership-in-your-organization/reinstating-a-former-member-of-your-organization)).
   2. **A lista de Pessoas do painel não diz quem é cliente:** o convidado que já tem conta noutra fica numa tabela
      própria (`painel_entrada.convites`, como o revisor da #113 sugeriu) e aparece como "Convidado", igual a quem não
-     tem; a troca do e-mail de alguém da equipe para um e-mail que já tem conta faz o mesmo. Se o e-mail ficar livre no
+     tem, com a resposta igual nos dois casos (o id é um `ref` sorteado nas duas tabelas e de novo a cada troca de
+     e-mail; o nome só de quem já entra; a ordem pelo e-mail); a troca do e-mail de alguém da equipe para um e-mail que
+     já tem conta faz o mesmo. O `ja_entra` continua na Central, que só a empresa usa. Se o e-mail ficar livre no
      prazo, a primeira entrada pelo código vira o convite de verdade
      ([OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), as
      respostas que não revelam a conta).
@@ -170,5 +172,6 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      ganhou as mensagens de pronto, de espera (o limite) e de erro.
   4. **O passo do Traefik** entrou na lista de instalação dos dois LEIA-ME (o passo 10), com o como conferir: o
      `traefik.yml` sem `forwardedHeaders.insecure` nem uma faixa larga em `trustedIPs`, e a prova com um `X-Real-Ip`
-     falso no endereço de teste do webhook
+     falso no endereço de teste do webhook. O `rodar.sh` dos dois kits passou a provar também a atualização (o SQL da
+     `main` e depois o novo)
      ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).

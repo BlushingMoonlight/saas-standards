@@ -57,7 +57,8 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
   quando o e-mail já tem conta (com um código que nunca vale, quando há código), e só o dono daquele e-mail recebe o
   aviso. O "Convidar" e a troca pelo dono passam pelos limites de envio e por um teto de 20 por dia por conta. **A lista
   de Pessoas também não diz:** o convidado que já entra noutra conta fica numa tabela própria (`convites`) e aparece
-  como "Convidado", igual a quem não tem conta; a troca do e-mail de alguém da equipe para um e-mail que já tem conta
+  como "Convidado", igual a quem não tem conta, com um id sorteado do mesmo formato (o `ref`, nas duas tabelas), os
+  mesmos campos e a ordem pelo e-mail (nunca pela data); a troca do e-mail de alguém da equipe para um e-mail que já tem conta
   tira o antigo e mostra o novo como convidado, igual a uma troca comum. Se o e-mail ficar livre no prazo do convite (a
   pessoa saiu da outra conta), a primeira entrada pelo código vira o convite de verdade.
 - **Remover alguém da equipe** (Pessoas › "Remover", só o dono, com a confirmação recente do Face ID, ou a entrada
@@ -114,6 +115,10 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
 su postgres -c "bash templates/entrada/painel/teste/rodar.sh"
 node templates/entrada/painel/teste/workflow.mjs
 ```
+
+O `rodar.sh` também prova a atualização: num banco novo, roda o SQL da `main` (o que uma empresa já rodou) e depois o
+novo, duas vezes, e o mesmo teste. Ele pega o SQL da `main` pelo git (`origin/main`); fora do repositório, passe o
+arquivo antigo em `SQL_ANTERIOR=/caminho/do/NNN_painel_entrada.sql`.
 
 Os casos: criar conta (o lead no primeiro passo, a conta com o mínimo, o e-mail que já tem conta, a Maria desligada e
 ligada), entrar (o código, o Face ID oferecido, o lembrado em 0 toques, a cópia, a passkey, as 2 horas), os limites de
