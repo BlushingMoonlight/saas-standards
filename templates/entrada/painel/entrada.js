@@ -392,7 +392,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
     if (!campo.checkValidity()) return campo.reportValidity();
     const r = await perigosa('pessoa_trocar_email', { email_atual: estado.trocar, email_novo: campo.value.trim() });
     if (r.ok) { j.hidden = true; return pessoas(); }
-    if (r.ja_entra) return mensagem($('[data-msg]', j), 'erro', 'Este e-mail já está na lista.', 'Use outro e-mail.');
+    if (r.limite) return mensagem($('[data-msg]', j), 'espera', 'Muitos pedidos agora.', ` Tente de novo às ${r.ate_hora}.`);
     if (r.email_invalido) return mensagem($('[data-msg]', j), 'erro', 'E-mail inválido.', 'Confira o endereço.');
     falha($('[data-msg]', j));
   }

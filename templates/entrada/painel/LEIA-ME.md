@@ -51,7 +51,13 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
   pede** (o aparelho lembrado, senão o IP): 1 por minuto, 3 por hora e 10 por dia; mais um teto de 30 por dia por
   e-mail (para a caixa não ser inundada; o aparelho lembrado não conta) e de 20 por hora por IP, somando os e-mails.
   Quem gasta os envios de um e-mail de fora não trava o código da pessoa num aparelho novo (saas-standards#112).
-- O limite de erros vale por aparelho lembrado, por e-mail e por IP, nunca para todos (o mesmo da Central).
+- O limite de erros vale por aparelho lembrado, por e-mail e por IP, nunca para todos (o mesmo da Central). A
+  lembrança errada conta erro no IP, e o desafio da passkey tem um teto de 60 por hora por IP.
+- **Nada diz quem é cliente:** o "Criar conta", o "Convidar", o "Trocar o e-mail" e a troca pelo dono respondem igual
+  quando o e-mail já tem conta (com um código que nunca vale, quando há código), e só o dono daquele e-mail recebe o
+  aviso. O "Convidar" e a troca pelo dono passam pelos limites de envio e por um teto de 20 por dia por conta.
+- No "Criar conta", o nome e o WhatsApp de um pedido só chegam ao lead com o código certo (antes, ninguém provou que é
+  dono do e-mail); o lead novo fica gravado já no primeiro passo.
 - E-mail que não existe recebe a mesma resposta, no mesmo tempo, e nenhum e-mail.
 - **Trocar o e-mail:** a própria pessoa, em Segurança › "Trocar o e-mail" (pede o Face ID de agora, ou a entrada pelo
   código há menos de 10 minutos; o código vai ao e-mail novo); o dono, para alguém da equipe, em Pessoas; a Central da
@@ -78,6 +84,19 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
 9. **A Política da empresa** diz o lead, a base legal e o prazo, no mesmo PR que liga o kit.
 10. **Prove no aparelho de verdade:** criar conta, entrar pelo código, ativar o Face ID, sair, entrar com o Face ID e
     abrir de novo (lembrado), num iPhone, num iPad e num Android.
+
+## A conferir na instalação e o que ficou para decidir
+
+- **Na instalação, confira que o Traefik sempre grava o `X-Real-Ip`** (e substitui o que vier do navegador): os limites
+  por IP contam por ele (o workflow lê o `x-real-ip`, senão o primeiro `x-forwarded-for`). Se o proxy deixar passar o
+  cabeçalho que o pedido trouxe, quem pede pode trocar de "IP" a cada pedido e contornar os limites por IP.
+- **O e-mail removido fica travado:** o e-mail de entrada é único (um e-mail entra numa conta só), e quem sai fica
+  gravado como "removida"; esse e-mail não entra em outra conta nem volta a ser convidado (a decidir).
+- **Falta remover alguém da equipe:** o dono convida e troca o e-mail, mas o kit ainda não tem "Remover" em Pessoas
+  (a decidir: o fluxo, o que acontece com as sessões, as chaves e o histórico da pessoa).
+- **A lista de Pessoas ainda deixa perceber:** o "Convidar" e o "Trocar o e-mail" respondem igual quando o e-mail já
+  tem conta e nada muda no banco, mas o convidado não aparece na lista do dono depois (a decidir: mostrar o convite
+  pendente igual, ou aceitar o risco, que tem o limite de 20 por dia por conta).
 
 ## Como rodar os testes
 

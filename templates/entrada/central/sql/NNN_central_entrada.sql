@@ -405,7 +405,10 @@ CREATE OR REPLACE FUNCTION central_entrada.retomar(d jsonb, p_ip text, p_nav tex
 DECLARE r jsonb; l central_entrada.lembrancas; v_lembr text; v_chal text := central_entrada.b64url(gen_random_bytes(32)); p central_entrada.pessoas;
 BEGIN
   r := central_entrada.resposta_bloqueio(p_ip, NULL, central_entrada.aparelho_de(NULL, d->>'lembranca')); IF r IS NOT NULL THEN RETURN r; END IF;
-  IF COALESCE(d->>'lembranca', '') !~ '^[0-9a-f]{64}$' THEN RETURN central_entrada.r('{"ok": false, "esquecer": true}'); END IF;
+  IF COALESCE(d->>'lembranca', '') !~ '^[0-9a-f]{64}$' THEN
+    PERFORM central_entrada.errou('lembranca_errada', NULL, p_ip, p_nav, NULL, NULL);   -- conta no limite do IP (50 em 15 minutos)
+    RETURN central_entrada.r('{"ok": false, "esquecer": true}');
+  END IF;
   SELECT * INTO l FROM central_entrada.lembrancas WHERE atual_hash = central_entrada.sha(d->>'lembranca') AND desativado_em IS NULL FOR UPDATE;
   IF FOUND THEN
     v_lembr := central_entrada.sorteio(32);
@@ -415,7 +418,10 @@ BEGIN
     -- Folga de rede: a anterior vale enquanto a nova nunca foi usada, por 24 horas, do mesmo tipo de aparelho, e devolve
     -- a MESMA nova. Fora disso é cópia: esquece o aparelho e avisa.
     SELECT * INTO l FROM central_entrada.lembrancas WHERE anterior_hash = central_entrada.sha(d->>'lembranca') AND desativado_em IS NULL FOR UPDATE;
-    IF NOT FOUND THEN RETURN central_entrada.r('{"ok": false, "esquecer": true}'); END IF;
+    IF NOT FOUND THEN
+      PERFORM central_entrada.errou('lembranca_errada', NULL, p_ip, p_nav, NULL, NULL);   -- conta no limite do IP (50 em 15 minutos)
+      RETURN central_entrada.r('{"ok": false, "esquecer": true}');
+    END IF;
     IF l.atual_pendente IS NULL OR l.anterior_ate <= now() OR l.tipo_aparelho <> split_part(COALESCE(p_nav, ''), ' · ', 1) THEN
       UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'copia' WHERE id = l.id;
       PERFORM central_entrada.registrar('copia', l.pessoa_id, jsonb_build_object('aparelho', l.id), p_ip, p_nav);
@@ -454,6 +460,11 @@ CREATE OR REPLACE FUNCTION central_entrada.passkey_desafio(d jsonb, p_ip text) R
 DECLARE r jsonb; v_chal text := central_entrada.b64url(gen_random_bytes(32));
 BEGIN
   r := central_entrada.resposta_bloqueio(p_ip, NULL, central_entrada.aparelho_de(NULL, d->>'lembranca')); IF r IS NOT NULL THEN RETURN r; END IF;
+  -- Teto por IP: 60 desafios sem pessoa por hora (a tela Entrar pede um a cada abertura; mais que isso é robô).
+  IF (SELECT count(*) FROM central_entrada.desafios WHERE para = 'passkey' AND pessoa_id IS NULL AND ip = left(COALESCE(p_ip, ''), 80)
+        AND criado_em > now() - interval '1 hour') >= 60 THEN
+    RETURN central_entrada.r(jsonb_build_object('ok', false, 'limite', true));
+  END IF;
   INSERT INTO central_entrada.desafios (para, token_hash, expira_em, ip)
   VALUES ('passkey', central_entrada.sha(v_chal), now() + interval '5 minutes', left(COALESCE(p_ip, ''), 80));
   RETURN central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_chal, 'rp_id', central_entrada.cfg('rp_id')));
@@ -633,7 +644,7 @@ BEGIN
   SELECT * INTO p FROM central_entrada.pessoas WHERE id = k.pessoa_id;
   IF NOT COALESCE(p_assinatura_ok, false)
      OR x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now()
-     OR cd->>'type' <> 'webauthn.get' OR cd->>'origin' <> central_entrada.cfg('origem')
+     OR cd->>'type' IS DISTINCT FROM 'webauthn.get' OR cd->>'origin' IS DISTINCT FROM central_entrada.cfg('origem')
      OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0
      OR (x.pessoa_id IS NOT NULL AND x.pessoa_id <> k.pessoa_id)
@@ -707,7 +718,7 @@ BEGIN
   UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id;
   v_flags := get_byte(ad, 32);
   v_len := (get_byte(ad, 53) << 8) | get_byte(ad, 54);
-  IF cd->>'type' <> 'webauthn.create' OR cd->>'origin' <> central_entrada.cfg('origem')
+  IF cd->>'type' IS DISTINCT FROM 'webauthn.create' OR cd->>'origin' IS DISTINCT FROM central_entrada.cfg('origem')
      OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0 OR (v_flags & 64) = 0
      OR length(ad) < 55 + v_len OR substring(ad FROM 56 FOR v_len) <> v_cred

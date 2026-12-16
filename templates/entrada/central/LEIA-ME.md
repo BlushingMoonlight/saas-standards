@@ -69,6 +69,14 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
 10. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
     iPhone, num iPad e num Android. Esta é a prova real da passkey que o kit ainda não teve.
 
+## A conferir na instalação e o que ficou para decidir
+
+- **Na instalação, confira que o Traefik sempre grava o `X-Real-Ip`** (e substitui o que vier do navegador): os limites
+  por IP contam por ele (o workflow lê o `x-real-ip`, senão o primeiro `x-forwarded-for`). Se o proxy deixar passar o
+  cabeçalho que o pedido trouxe, quem pede pode trocar de "IP" a cada pedido e contornar os limites por IP.
+- **O e-mail removido fica travado:** o e-mail de entrada é único na tabela de pessoas, e quem sai fica gravado como
+  "removida"; esse e-mail não volta a ser convidado (a decidir: liberar o e-mail de quem saiu, ou reativar a pessoa).
+
 ## Como rodar os testes
 
 ```
