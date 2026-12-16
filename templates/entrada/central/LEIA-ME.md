@@ -5,7 +5,7 @@ jeito normal de entrar, o código no e-mail para o primeiro acesso, os 10 códig
 aparelho" e o "Sair de todos os aparelhos". A decisão é o [ADR 0022](../../../adr/0022-entrada-padrao.md); o fluxo, o
 [`fluxo.md`](../fluxo.md); as telas, os passos, os textos e os estados são os do
 [protótipo](../prototipo/index.html) que o Jean aprovou em 15/12/2026. O kit do painel (os clientes e os usuários)
-fica em `templates/entrada/painel/`.
+está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
 
 ## O que vem no kit
 
@@ -17,19 +17,23 @@ fica em `templates/entrada/painel/`.
 | `sql/NNN_central_dono.sql` | Define o dono (o e-mail e o primeiro nome), por PR no `-sistema` da empresa. |
 | `sql/NNN_central_reiniciar.sql` | A emergência: o dono perdeu o aparelho e os 10 códigos. Apaga as chaves, as sessões, os aparelhos e os códigos dele; ele entra de novo pelo código no e-mail. |
 | `teste/rodar.sh`, `teste/teste.sql` | O teste do SQL num Postgres local, que some no fim. |
-| `teste/workflow.mjs` | O teste dos dois códigos do workflow (a conferência do pedido e a da assinatura), sem o n8n. |
+| `teste/workflow.mjs` | O teste dos nós de código do workflow (a conferência do pedido, a da assinatura e a separação dos e-mails), sem o n8n. |
+| `capturas/` | A tela nova "Tirar as chaves antigas", a 390 px e 820 px. |
 
 ## A segurança, em uma linha cada (o ADR 0022 e a pesquisa, NIST SP 800-63B e OWASP)
 
-- O código no e-mail tem 6 dígitos, vale 10 minutos e uma vez, e aceita 5 erros; 1 por minuto, 3 por hora e 10 por dia
-  por e-mail. Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
+- O código no e-mail tem 6 dígitos, vale 10 minutos e uma vez, e aceita 5 erros. Os envios contam por e-mail e por quem
+  pede (o aparelho lembrado, senão o IP): 1 por minuto, 3 por hora e 10 por dia; mais um teto de 30 por dia por e-mail
+  (o aparelho lembrado não conta) e de 20 por hora por IP. Quem gasta os envios de fora não trava o código num aparelho
+  novo (saas-standards#112). Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
 - O limite de erros nunca vale para todos: 5 erros num aparelho lembrado param só ele; 10 erros num e-mail param esse
   e-mail só para os aparelhos desconhecidos; 50 erros num IP param esse IP só para os aparelhos desconhecidos; tudo por
   15 minutos. A passkey nunca para pelo e-mail. E-mail que não existe recebe a mesma resposta, no mesmo tempo (a página
   não diz se a conta existe) e nenhum e-mail.
 - "Não consigo entrar" leva a três saídas: não recebi o código (o spam, o e-mail certo, reenviar com espera), perdi o
   aparelho ou o Face ID (o código no e-mail mais um código de recuperação; depois, 10 códigos novos) e perdi o acesso ao
-  e-mail (o dono troca o e-mail do administrador; o dono entra pelo Face ID ou pela emergência).
+  e-mail (o dono troca o e-mail do administrador, e o e-mail antigo recebe o aviso; o dono entra pelo Face ID ou pela
+  emergência). Depois da recuperação, a tela oferece na hora "Tirar as chaves antigas" (a do aparelho perdido).
 - Os códigos de recuperação têm 16 letras (80 bits, NIST SP 800-63B-4, 4.2.1.1). O banco guarda só o resumo dos
   códigos, das sessões e das lembranças (SHA-256; bcrypt com sal nos códigos de recuperação), nunca o valor; a lembrança nova fica em claro só até a página confirmar que a guardou. Ela muda a cada
   uso; a cópia de uma lembrança antiga esquece o aparelho e avisa por e-mail. Na Central, o aparelho lembrado ainda
@@ -75,4 +79,5 @@ node templates/entrada/central/teste/workflow.mjs
 O primeiro precisa do Postgres 14 ou mais novo instalado (`initdb`, `pg_ctl`, `psql`) e roda o SQL duas vezes, para
 conferir que ele pode rodar de novo. Os casos: o normal, o código errado, o código vencido, muitas tentativas, a conta
 com passkey e a recuperação (com os 10 códigos novos depois dela), o erro de um que não trava o outro (o e-mail, o
-aparelho lembrado e o IP), o aparelho lembrado, sair de todos, a troca do e-mail do administrador pelo dono e o dono.
+aparelho lembrado e o IP), o aparelho lembrado, sair de todos, a troca do e-mail do administrador pelo dono, o dono e as
+três pendências da saas-standards#112 (os limites de envio por quem pede, o aviso ao e-mail antigo e as chaves antigas).

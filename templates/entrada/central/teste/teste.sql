@@ -364,5 +364,83 @@ BEGIN
   RAISE NOTICE 'ok: o dono (ação fora da lista, o e-mail do administrador trocado pelo dono, emergência e troca do dono)';
 END $$;
 
+-- ===================================================================== 9) as três pendências do kit (saas-standards#112)
+DO $$
+DECLARE r jsonb; i int; v_carla bigint := (SELECT id FROM central_entrada.pessoas WHERE email = 'carla@exemplo.com.br'); v_lembr text;
+        v_des text; v_s text; v_cred bytea := gen_random_bytes(16); v_eve bigint; v_old bigint;
+BEGIN
+  -- 9.1 Os limites de envio contam por e-mail E por quem pede: alguém de fora gasta os envios do e-mail da Carla num
+  -- IP; a Carla, noutro IP (aparelho novo) e no aparelho lembrado dela, ainda recebe o código.
+  DELETE FROM central_entrada.desafios; DELETE FROM central_entrada.registro WHERE evento IN ('erro', 'bloqueio');
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.1', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', '1º envio';
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.1', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', 'o mesmo IP, antes de 1 minuto: limite';
+  UPDATE central_entrada.desafios SET criado_em = now() - interval '2 hours';
+  FOR i IN 1..9 LOOP
+    INSERT INTO central_entrada.desafios (para, pessoa_id, email_hash, token_hash, expira_em, ip, criado_em)
+    VALUES ('codigo', v_carla, central_entrada.sha('carla@exemplo.com.br'), central_entrada.sha('t' || i), now(), '10.0.9.1', now() - interval '3 hours');
+  END LOOP;
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.1', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', '10 no dia, do mesmo IP: o IP de fora para';
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.2', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r ? 'email', 'a Carla, num aparelho novo noutro IP, recebe o código ' || r::text;
+  v_lembr := central_entrada.lembrar(v_carla, NULL, 'passkey', '10.0.9.1', 'iPad · Safari');
+  r := central_entrada.pedido('entrar_email', NULL, jsonb_build_object('email', 'carla@exemplo.com.br', 'lembranca', v_lembr), '10.0.9.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'no aparelho lembrado, até no mesmo IP de quem gastou, o código sai';
+  -- O teto da caixa (30 por dia de aparelhos desconhecidos) e o do IP (20 por hora, somando os e-mails).
+  INSERT INTO central_entrada.desafios (para, email_hash, token_hash, expira_em, ip, criado_em)
+  SELECT 'codigo', central_entrada.sha('carla@exemplo.com.br'), central_entrada.sha('u' || g), now(), '10.0.8.' || g, now() - interval '5 hours'
+    FROM generate_series(1, 30) g;
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', '30 no dia de aparelhos desconhecidos: a caixa não é inundada';
+  UPDATE central_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE aparelho IS NOT NULL;   -- passou o minuto
+  r := central_entrada.pedido('entrar_email', NULL, jsonb_build_object('email', 'carla@exemplo.com.br', 'lembranca', v_lembr), '10.0.9.3', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o aparelho lembrado da Carla não conta no teto da caixa';
+  INSERT INTO central_entrada.desafios (para, email_hash, token_hash, expira_em, ip, criado_em)
+  SELECT 'codigo', central_entrada.sha('z' || g || '@exemplo.com.br'), central_entrada.sha('v' || g), now(), '10.0.9.4', now() - interval '10 minutes'
+    FROM generate_series(1, 20) g;
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "outra@exemplo.com.br"}', '10.0.9.4', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', '20 por hora do mesmo IP, somando os e-mails: o IP para';
+  DELETE FROM central_entrada.desafios;
+  RAISE NOTICE 'ok: 9.1 os limites de envio por e-mail e por quem pede (o aparelho lembrado ou o IP), com o teto da caixa e o do IP';
+
+  -- 9.2 O aviso também ao e-mail antigo, quando o dono troca o e-mail de um administrador.
+  v_s := central_entrada.abrir_sessao(v_carla, 'passkey', NULL, true, '10.0.9.5', 'iPad · Safari')->>'sessao';
+  PERFORM central_entrada.pedido('convidar', v_s, '{"email": "eva@exemplo.com.br"}', '10.0.9.5', 'iPad · Safari');
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "eva@exemplo.com.br", "email_novo": "eva.nova@exemplo.com.br"}', '10.0.9.5', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'eva.nova@exemplo.com.br', 'o convite vai ao novo';
+  ASSERT r->'emails'->0->>'para' = 'eva@exemplo.com.br' AND r->'emails'->0->>'texto' LIKE '%e•••@exemplo.com.br%', 'o aviso vai ao antigo, com o novo mascarado ' || r::text;
+  RAISE NOTICE 'ok: 9.2 o aviso ao e-mail antigo na troca do e-mail de um administrador';
+
+  -- 9.3 Depois de uma recuperação, a tela oferece tirar as chaves antigas (a do aparelho perdido) na hora.
+  INSERT INTO central_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo, aparelho, criada_em)
+  VALUES (v_carla, 'cred-carla-perdido', 'x', -7, 'iPhone · Safari', now() - interval '20 days') RETURNING id INTO v_old;
+  PERFORM central_entrada.gerar_codigos(v_carla);
+  UPDATE central_entrada.recuperacao SET codigo_hash = crypt('CARL2345CARL2345', gen_salt('bf', 8))
+   WHERE id = (SELECT min(id) FROM central_entrada.recuperacao WHERE pessoa_id = v_carla AND usado_em IS NULL AND cancelado_em IS NULL);
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.0.9.6', 'Mac · Safari');
+  v_des := r->'resposta'->>'desafio';
+  r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', pg_temp.codigo_do_email(r)), '10.0.9.6', 'Mac · Safari');
+  r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', 'CARL-2345-CARL-2345'), '10.0.9.6', 'Mac · Safari');
+  v_s := r->'resposta'->>'sessao';
+  r := central_entrada.pedido('chaves_antigas_remover', v_s, '{}', '10.0.9.6', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'antes da chave nova, nada sai (a sessão restrita só ativa o Face ID)';
+  r := central_entrada.pedido('passkey_opcoes', v_s, '{}', '10.0.9.6', 'Mac · Safari');
+  r := central_entrada.pedido('passkey_criar', v_s, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
+         'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.9.6', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND jsonb_array_length(r->'resposta'->'chaves_antigas') = 1, 'a resposta lista a chave antiga ' || r::text;
+  r := central_entrada.pedido('chaves_antigas_remover', v_s, '{}', '10.0.9.6', 'Mac · Safari');
+  ASSERT r->'resposta'->>'removidas' = '1' AND r->'email'->>'assunto' LIKE '%antigas removidas', 'a antiga sai, com aviso';
+  ASSERT (SELECT removida_em IS NOT NULL FROM central_entrada.passkeys WHERE id = v_old), 'a chave do aparelho perdido saiu';
+  ASSERT (SELECT count(*) FROM central_entrada.passkeys WHERE pessoa_id = v_carla AND removida_em IS NULL) = 1, 'a chave nova ficou';
+  v_s := central_entrada.abrir_sessao(v_carla, 'passkey', NULL, true, '10.0.9.6', 'iPad · Safari')->>'sessao';
+  ASSERT (central_entrada.pedido('chaves_antigas_remover', v_s, '{}', '10.0.9.6', 'iPad · Safari'))->'resposta'->>'prazo' = 'true',
+    'fora de uma recuperação, as chaves saem uma a uma, em Segurança › Chaves de acesso';
+  RAISE NOTICE 'ok: 9.3 tirar as chaves antigas na hora, depois da recuperação';
+END $$;
+
 SELECT central_entrada.limpar();
 \echo 'Todos os testes do kit da Central passaram.'

@@ -129,5 +129,18 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      (50 em 15 minutos), como a OWASP (o "device cookie") e o NIST (3.2.2) pedem; a passkey nunca para pelo e-mail. O
      teste do SQL prova que o erro de um não trava o outro. O detalhe está na seção 5 do
      [`fluxo.md`](../templates/entrada/fluxo.md).
-- **Próxima sessão:** o kit do painel (os clientes e os usuários), em `templates/entrada/painel/`, com a captura do
-  lead da seção 5.1 do [`orquestrador/brainstorm.md`](../orquestrador/brainstorm.md).
+- **16/12/2026:** o kit do painel (os clientes e os usuários) saiu, em
+  [`templates/entrada/painel/`](../templates/entrada/painel/LEIA-ME.md), no mesmo jeito do da Central e com tudo o que é
+  igual vindo de lá: as telas do protótipo (com as capturas a 390 px e 820 px), o workflow
+  `NN - Sistema - Entrada do painel`, o SQL (o esquema `painel_entrada`: as contas, as pessoas, os leads e a regra
+  toda), o teste do SQL num Postgres local, o do workflow e o LEIA-ME. O que é só do painel: a passkey oferecida
+  ("Agora não"), o código que entra mesmo com passkey, o aparelho lembrado que abre direto, 2 horas sem uso, a equipe
+  por convite do dono, e o **"Criar conta" que captura o lead** (brainstorm, seção 5.1): o mínimo do cadastro
+  progressivo da RXSync (o nome, o e-mail, o WhatsApp, um aceite e o código), o lead gravado no primeiro passo mesmo que
+  a pessoa pare, com a origem e a base legal, e o aviso à Maria por um ponto de ligação desligado, sem chave e sem
+  endereço. Saíram junto, nos dois kits, as três pendências da saas-standards#112: os limites de envio do código também
+  por quem pede (o aparelho lembrado ou o IP); o aviso também ao e-mail antigo em toda troca de e-mail; e a tela "Tirar
+  as chaves antigas?" logo depois da recuperação. **Ficou de fora:** a prova real no iPhone, no iPad e no Android (com
+  a primeira empresa que ligar); o aceite dos Termos pelo convidado no primeiro acesso (cada empresa decide); a regra
+  da RXSync de um teste por WhatsApp (é do negócio dela, não da entrada); a retomada de quem parou (a cadência da
+  Maria e do e-mail é de cada empresa); e a adoção por cada empresa, na segunda etapa (decisão 9).

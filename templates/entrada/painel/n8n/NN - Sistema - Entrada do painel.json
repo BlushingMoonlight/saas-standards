@@ -1,0 +1,502 @@
+{
+  "id": "TROQUE-painel-entrada",
+  "name": "NN - Sistema - Entrada do painel",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## NN - Sistema - Entrada do painel (kit do saas-standards, ADR 0022)\n\nA entrada dos clientes e dos usuários: passkey oferecida, código no e-mail, \"lembrar este aparelho\" e a criação de conta, que grava o lead já no primeiro passo.\n\n**A regra fica no banco** (esquema `painel_entrada`, o SQL do kit). Este workflow só: confere a lista fechada de ações, chama uma função fixa com parâmetros, confere a assinatura da passkey com o `crypto` e manda cada e-mail **só para o endereço que o banco devolve** (o \"email\" e os \"emails\", como o aviso ao e-mail antigo numa troca).\n\n**Responde à página antes de mandar o e-mail:** assim o tempo da resposta não diz se a conta existe.\n\n**A Maria (desligada):** o nó \"Avisar a Maria (desligado)\" só recebe o lead com a config `maria = ligada` no banco. Para ligar: o endereço da API dela, a credencial com a chave da empresa (nunca no repositório) e o nó ligado.\n\n**Não guarda execuções** (nem as com erro): passam por aqui códigos, tokens e lembranças.\n\n**Troque na empresa:** o número NN, o endereço permitido do Webhook (allowedOrigins), a credencial do Postgres, a do Resend e o remetente do e-mail. Precisa de `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no serviço do n8n.",
+        "height": 420,
+        "width": 520
+      },
+      "id": "c1f857eb-f25c-4dcc-9474-aa75f9c55aa8",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "painel-entrada",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://exemplo.com.br"
+        }
+      },
+      "id": "2bbcfbab-7fa4-4c11-ad16-86ccf6494b3f",
+      "name": "Webhook (entrada)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "08b081ec-dda6-4924-9707-5b5d647cce0a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Entrada do painel (kit do saas-standards, ADR 0022). Lista FECHADA de ações; cada uma vai a uma função fixa do\n// banco (painel_entrada.pedido, ou painel_entrada.passkey_entrar depois de conferir a assinatura). Nunca SQL montado.\n// A sessão vem no cabeçalho x-painel-sessao (nunca no endereço). Este workflow não guarda execuções (códigos e tokens).\nconst h = $json.headers || {};\nconst b = $json.body || {};\nconst acao = String(b.acao || '').trim();\nconst ACOES = ['retomar', 'lembranca_usada', 'passkey_desafio', 'passkey_entrar', 'entrar_email', 'entrar_codigo', 'conta_pedir',\n  'conta_confirmar', 'eu', 'passkey_opcoes', 'passkey_criar', 'seguranca', 'reconfirmar_desafio', 'aparelho_esquecer', 'sair',\n  'sair_todos', 'passkey_remover', 'chaves_antigas_remover', 'pessoas', 'convidar', 'pessoa_trocar_email', 'email_trocar',\n  'email_confirmar'];\nconst recusa = () => [{ json: { caminho: 'recusar', r: { resposta: { ok: false, acao_invalida: true } } } }];\n// O cabeçalho próprio obriga o navegador a perguntar antes (CORS): outro site não consegue chamar este endereço.\nif (h['x-painel-entrada'] !== '1') return recusa();\nif (!ACOES.includes(acao)) return recusa();\nconst dados = (b.dados && typeof b.dados === 'object' && !Array.isArray(b.dados)) ? { ...b.dados } : {};\nif (JSON.stringify(dados).length > 8000) return recusa();\n// Só texto e número simples entram; a assinatura conferida aqui nunca vem da página.\nfor (const k of Object.keys(dados)) if (k.startsWith('_') || k === 'assinatura_ok' || !['string', 'number', 'boolean'].includes(typeof dados[k])) delete dados[k];\nconst sessao = String(h['x-painel-sessao'] || '').trim().toLowerCase();\nif (sessao && !/^[0-9a-f]{64}$/.test(sessao)) return recusa();\n// IP (o proxy do servidor põe nos cabeçalhos) e o aparelho resumido. O iPad se apresenta como Mac no Safari: a página\n// manda a dica x-painel-aparelho, conferida contra uma lista.\nconst ip = String(h['x-real-ip'] || String(h['x-forwarded-for'] || '').split(',')[0] || '').trim().slice(0, 45);\nconst ua = String(h['user-agent'] || '');\nconst dica = String(h['x-painel-aparelho'] || '');\nconst APARELHOS = ['iPad', 'iPhone', 'Mac', 'Android', 'Windows', 'Linux'];\nconst aparelho = APARELHOS.includes(dica) ? dica : /iPad/.test(ua) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'\n  : /Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /Linux/.test(ua) ? 'Linux' : 'outro';\nconst nav = /CriOS|Chrome\\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\\//.test(ua) ? 'Firefox' : /EdgiOS|Edg\\//.test(ua) ? 'Edge' : /Safari\\//.test(ua) ? 'Safari' : 'navegador ?';\nreturn [{ json: { caminho: acao === 'passkey_entrar' ? 'passkey' : 'direto', acao, sessao, dados, ip, nav: aparelho + ' · ' + nav } }];"
+      },
+      "id": "a6ffb5e2-28b5-4e15-bc33-b89814a3c449",
+      "name": "Conferir o pedido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9ba101a9-8ad9-40a4-9bcd-5e5fef7315d1",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "recusar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Recusar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6d9f04fa-e4cf-4137-9683-eb6056f2dc30",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "passkey",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Passkey"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0a85aeaa-fd6a-4a9f-8c48-f2976e60eba0",
+                    "leftValue": "={{ $json.caminho }}",
+                    "rightValue": "direto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Direto"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "931544f3-2fd8-41f5-91d4-4f6b74a043ff",
+      "name": "Qual caminho?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A chave pública da credencial (nada secreto), para conferir a assinatura. Função fixa: painel_entrada.passkey_chave.\nSELECT painel_entrada.passkey_chave($1::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ String($json.dados.credencial || '') ] }}"
+        }
+      },
+      "id": "ec21f90d-6364-40bd-a8ac-ac128f3f207a",
+      "name": "Ler a chave da passkey",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        700,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TROQUE",
+          "name": "Postgres (TROQUE)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Confere a assinatura da passkey com o crypto do Node (o n8n precisa de NODE_FUNCTION_ALLOW_BUILTIN=crypto):\n// a assinatura é sobre authenticatorData + SHA-256(clientDataJSON), com a chave pública guardada no banco (SPKI).\n// Todo o resto (o desafio, o type, a origem, o rpIdHash, UP e UV, o dono e o contador) o banco confere em seguida.\nconst crypto = require('crypto');\nconst d = $('Conferir o pedido').first().json.dados;\nconst k = ($json.r || {});\nlet ok = false;\ntry {\n  if (k.chave && d.assinatura && d.autenticador && d.cliente) {\n    const b = s => Buffer.from(String(s), 'base64url');\n    const chave = crypto.createPublicKey({ key: b(k.chave), format: 'der', type: 'spki' });\n    const assinado = Buffer.concat([b(d.autenticador), crypto.createHash('sha256').update(b(d.cliente)).digest()]);\n    // -7 = ES256 (a assinatura vem em DER, o padrão do Node), -257 = RS256, -8 = Ed25519 (sem hash separado).\n    ok = crypto.verify(k.algoritmo === -8 ? null : 'sha256', assinado, chave, b(d.assinatura)) === true;\n  }\n} catch (e) { ok = false; }\nconst dados = { ...d }; delete dados.assinatura;\nreturn [{ json: { assinatura_ok: ok, dados } }];"
+      },
+      "id": "a55ad19b-06b9-4f35-8bb7-82bcb5da4fa9",
+      "name": "Conferir a assinatura",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Entrar (ou confirmar o Face ID de novo) com a passkey: o banco confere o resto. Função fixa: painel_entrada.passkey_entrar.\nSELECT painel_entrada.passkey_entrar($1::jsonb, $2::boolean, $3::text, $4::text, $5::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ JSON.stringify($json.dados), $json.assinatura_ok ? 'true' : 'false', $('Conferir o pedido').first().json.sessao, $('Conferir o pedido').first().json.ip, $('Conferir o pedido').first().json.nav ] }}"
+        }
+      },
+      "id": "971b5584-843e-4eef-bcdd-d76a06c0626e",
+      "name": "Entrar com a passkey",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1140,
+        0
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TROQUE",
+          "name": "Postgres (TROQUE)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Todas as outras ações: a lista fechada mora também no banco. Função fixa: painel_entrada.pedido.\nSELECT painel_entrada.pedido($1::text, $2::text, $3::jsonb, $4::text, $5::text) AS r;",
+        "options": {
+          "queryReplacement": "={{ [ $json.acao, $json.sessao, JSON.stringify($json.dados), $json.ip, $json.nav ] }}"
+        }
+      },
+      "id": "da12a792-6e3e-4d06-aabd-60dfba4c167c",
+      "name": "Chamar a função do painel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        700,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "TROQUE",
+          "name": "Postgres (TROQUE)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// A resposta da função do banco (ou a recusa do \"Conferir o pedido\"). Falha do banco: a página mostra \"Tente de novo\".\n// Os e-mails: o \"email\" e cada um dos \"emails\" (o aviso ao e-mail antigo numa troca), sempre para o endereço do banco.\nconst j = $json;\nconst r = (j && j.r && typeof j.r === 'object') ? j.r : null;\nif (!r || !r.resposta) return [{ json: { resposta: { ok: false, falha: true }, emails: [] } }];\nconst emails = [r.email, ...(Array.isArray(r.emails) ? r.emails : [])].filter(e => e && typeof e.para === 'string' && e.para);\n// O lead para a Maria só vem com a config maria = ligada no banco (painel_entrada.maria).\nconst maria = (r.maria && typeof r.maria === 'object') ? r.maria : null;\nreturn [{ json: { resposta: r.resposta, emails, maria } }];"
+      },
+      "id": "78848c26-d9ec-4153-af7f-dcb27c0dac95",
+      "name": "Juntar a resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Um item por e-mail (nenhum = o workflow para aqui, depois de responder a página).\nreturn ($('Juntar a resposta').first().json.emails || []).map(email => ({ json: { email } }));"
+      },
+      "id": "0403f2dd-a826-468a-a158-517a0e45aff4",
+      "name": "Separar os e-mails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.resend.com/emails",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ from: 'Clínica Exemplo <nao-responda@exemplo.com.br>', to: [$json.email.para], subject: $json.email.assunto, text: $json.email.texto }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c0a1a8c7-5ab1-4ef2-b0bc-f6bd2064a0c7",
+      "name": "Mandar o e-mail",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TROQUE",
+          "name": "Resend (TROQUE)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($('Juntar a resposta').first().json.resposta) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "0559a8ea-aacd-4aa2-8f78-a36fa5955153",
+      "name": "Responder",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1600,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// O lead da criação de conta para a Maria (brainstorm 5.1; ADR 0014): nada sai com a Maria desligada no banco.\nconst m = $('Juntar a resposta').first().json.maria;\nreturn m ? [{ json: { lead: m } }] : [];"
+      },
+      "id": "54c1369c-1503-4ff3-9096-b114117a78b2",
+      "name": "Separar o lead da Maria",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1820,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ tipo: 'lead', lead: $json.lead }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "54fc19cf-2b29-4d0f-85e4-19ff69fa834b",
+      "name": "Avisar a Maria (desligado)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2060,
+        220
+      ],
+      "disabled": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TROQUE",
+          "name": "Maria (TROQUE)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Desligado no kit. Para ligar: o endereço da API da Maria no campo URL, a credencial com a chave da empresa, o nó ligado e a config maria = ligada no banco. Nada disso vai para o repositório."
+    }
+  ],
+  "connections": {
+    "Webhook (entrada)": {
+      "main": [
+        [
+          {
+            "node": "Conferir o pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir o pedido": {
+      "main": [
+        [
+          {
+            "node": "Qual caminho?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qual caminho?": {
+      "main": [
+        [
+          {
+            "node": "Juntar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ler a chave da passkey",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Chamar a função do painel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ler a chave da passkey": {
+      "main": [
+        [
+          {
+            "node": "Conferir a assinatura",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Conferir a assinatura": {
+      "main": [
+        [
+          {
+            "node": "Entrar com a passkey",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Entrar com a passkey": {
+      "main": [
+        [
+          {
+            "node": "Juntar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Juntar a resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder": {
+      "main": [
+        [
+          {
+            "node": "Separar os e-mails",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Separar o lead da Maria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar os e-mails": {
+      "main": [
+        [
+          {
+            "node": "Mandar o e-mail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar a função do painel": {
+      "main": [
+        [
+          {
+            "node": "Juntar a resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separar o lead da Maria": {
+      "main": [
+        [
+          {
+            "node": "Avisar a Maria (desligado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

@@ -48,4 +48,13 @@ for (const [nome, tipo, opcoes, alg] of [
   assert.equal(caso(tipo, opcoes, alg, true).assinatura_ok, false, nome + ': assinatura adulterada');
 }
 assert.equal(rodar('Conferir a assinatura', { r: {} }, { 'Conferir o pedido': { dados: { assinatura: 'x' } } }).assinatura_ok, false, 'credencial desconhecida');
+
+// 3) Juntar a resposta e Separar os e-mails: o "email" e cada um dos "emails" (o aviso ao e-mail antigo numa troca).
+const junta = rodar('Juntar a resposta', { r: { resposta: { ok: true }, email: { para: 'novo@exemplo.com.br' },
+  emails: [{ para: 'antigo@exemplo.com.br' }, { assunto: 'sem para' }] } });
+assert.deepEqual(junta.emails.map(e => e.para), ['novo@exemplo.com.br', 'antigo@exemplo.com.br'], 'os dois e-mails, nada sem "para"');
+const separar = new Function('$json', '$', 'require', codigo('Separar os e-mails'));
+assert.equal(separar({}, () => ({ first: () => ({ json: junta }) }), require).length, 2, 'um item por e-mail');
+assert.equal(separar({}, () => ({ first: () => ({ json: { emails: [] } }) }), require).length, 0, 'sem e-mail: nada sai');
+assert.equal(rodar('Juntar a resposta', {}).resposta.falha, true, 'falha do banco: "Tente de novo"');
 console.log('Todos os testes do workflow do kit da Central passaram.');

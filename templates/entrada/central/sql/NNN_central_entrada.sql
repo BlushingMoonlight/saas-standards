@@ -108,7 +108,10 @@ COMMENT ON COLUMN central_entrada.desafios.criado_em IS 'Quando foi sorteado (os
 COMMENT ON COLUMN central_entrada.desafios.expira_em IS 'Até quando vale.';
 COMMENT ON COLUMN central_entrada.desafios.usado_em IS 'Quando foi usado (uso único).';
 COMMENT ON COLUMN central_entrada.desafios.ip IS 'IP de quem pediu.';
+ALTER TABLE central_entrada.desafios ADD COLUMN IF NOT EXISTS aparelho text;
+COMMENT ON COLUMN central_entrada.desafios.aparelho IS 'O aparelho lembrado que pediu o código (l + o número da lembrança); vazio = aparelho desconhecido (os limites de envio contam pelo IP).';
 CREATE INDEX IF NOT EXISTS desafios_email ON central_entrada.desafios (email_hash, criado_em);
+CREATE INDEX IF NOT EXISTS desafios_ip ON central_entrada.desafios (ip, criado_em) WHERE para = 'codigo';
 
 CREATE TABLE IF NOT EXISTS central_entrada.lembrancas (
   id             bigserial   PRIMARY KEY,
@@ -368,6 +371,11 @@ CREATE OR REPLACE FUNCTION central_entrada.email(p_pessoa bigint, p_assunto text
   SELECT jsonb_build_object('para', email, 'assunto', central_entrada.cfg('marca') || ': ' || p_assunto, 'texto', p_texto)
     FROM central_entrada.pessoas WHERE id = p_pessoa;
 $$;
+-- O e-mail para um endereço que o banco já tinha e vai deixar de ter (o aviso ao e-mail antigo numa troca). O workflow
+-- manda o "email" e cada um dos "emails" da resposta.
+CREATE OR REPLACE FUNCTION central_entrada.email_para(p_para text, p_assunto text, p_texto text) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT jsonb_build_object('para', p_para, 'assunto', central_entrada.cfg('marca') || ': ' || p_assunto, 'texto', p_texto);
+$$;
 
 -- Os 10 códigos de recuperação novos (cancela os antigos). Devolve os códigos em claro, só desta vez.
 CREATE OR REPLACE FUNCTION central_entrada.gerar_codigos(p_pessoa bigint) RETURNS jsonb LANGUAGE plpgsql AS $$
@@ -451,35 +459,61 @@ BEGIN
   RETURN central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_chal, 'rp_id', central_entrada.cfg('rp_id')));
 END $$;
 
+-- Os limites de envio do código (saas-standards#112): contam por e-mail E por quem pede, nunca só pelo e-mail. Antes,
+-- alguém de fora gastava os envios do dia de um e-mail e travava o código da pessoa num aparelho novo. Agora:
+--   por e-mail e por quem pede (o aparelho lembrado da pessoa, senão o IP): 1 por minuto, 3 por hora e 10 por dia;
+--   por e-mail, de todos os aparelhos e IPs juntos: 30 por dia (só para a caixa de quem recebe não ser inundada; o
+--     aparelho lembrado da pessoa não conta nem para neste teto);
+--   por IP, somando os e-mails: 20 por hora (quem pede de um IP só não manda e-mail a muita gente).
+-- Devolve a resposta de limite (com a hora de pedir de novo) ou vazio.
+DROP FUNCTION IF EXISTS central_entrada.limite_envio(text, text, text, text);
+CREATE OR REPLACE FUNCTION central_entrada.limite_envio(p_email text, p_eh text, p_aparelho text, p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
+DECLARE v_ip text := left(COALESCE(p_ip, ''), 80); v_n1 int; v_n60 int; v_n24 int; v_ate timestamptz; v_total int; v_ipn int;
+BEGIN
+  SELECT count(*) FILTER (WHERE criado_em > now() - interval '1 minute'), count(*) FILTER (WHERE criado_em > now() - interval '1 hour'), count(*),
+         CASE WHEN count(*) >= 10 THEN min(criado_em) + interval '1 day'
+              WHEN count(*) FILTER (WHERE criado_em > now() - interval '1 hour') >= 3
+                THEN (array_agg(criado_em ORDER BY criado_em DESC) FILTER (WHERE criado_em > now() - interval '1 hour'))[3] + interval '1 hour'
+              ELSE max(criado_em) + interval '1 minute' END
+    INTO v_n1, v_n60, v_n24, v_ate
+    FROM central_entrada.desafios
+   WHERE email_hash = p_eh AND para = 'codigo' AND criado_em > now() - interval '1 day'
+     AND CASE WHEN p_aparelho IS NOT NULL THEN aparelho = p_aparelho ELSE aparelho IS NULL AND ip = v_ip END;
+  IF NOT (v_n1 >= 1 OR v_n60 >= 3 OR v_n24 >= 10) AND p_aparelho IS NULL THEN
+    SELECT count(*), min(criado_em) + interval '1 day' INTO v_total, v_ate FROM central_entrada.desafios
+     WHERE email_hash = p_eh AND para = 'codigo' AND aparelho IS NULL AND criado_em > now() - interval '1 day';
+    IF v_total < 30 THEN
+      SELECT count(*), min(criado_em) + interval '1 hour' INTO v_ipn, v_ate FROM central_entrada.desafios
+       WHERE ip = v_ip AND para = 'codigo' AND aparelho IS NULL AND criado_em > now() - interval '1 hour';
+      IF v_ipn < 20 THEN RETURN NULL; END IF;
+    END IF;
+  ELSIF NOT (v_n1 >= 1 OR v_n60 >= 3 OR v_n24 >= 10) THEN
+    RETURN NULL;
+  END IF;
+  RETURN central_entrada.r(jsonb_build_object('ok', false, 'limite', true, 'por_hora', v_n60 >= 3, 'ate', v_ate,
+    'ate_hora', central_entrada.hora(v_ate), 'email_mascarado', central_entrada.mascarar(p_email)));
+END $$;
+
 -- "Continuar" na tela Entrar: sorteia o código (10 minutos, uso único, 5 erros) e devolve o token que só esta aba
 -- recebe. E-mail desconhecido: a mesma resposta, com um desafio que não vale (não diz se a conta existe).
--- Limites de envio por e-mail: 1 por minuto, 3 por hora, 10 por dia.
+-- Os limites de envio: central_entrada.limite_envio (por e-mail e por quem pede).
 CREATE OR REPLACE FUNCTION central_entrada.entrar_email(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r jsonb; v_email text := lower(btrim(COALESCE(d->>'email', ''))); v_eh text; p central_entrada.pessoas;
-        v_token text := central_entrada.sorteio(32); v_cod text; v_ate timestamptz; v_n1 int; v_n60 int; v_n24 int;
+        v_token text := central_entrada.sorteio(32); v_cod text; v_ap text;
 BEGIN
   IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 200 THEN
     RETURN central_entrada.r('{"ok": false, "email_invalido": true}');
   END IF;
   v_eh := central_entrada.sha(v_email);
-  SELECT count(*) FILTER (WHERE criado_em > now() - interval '1 minute'), count(*) FILTER (WHERE criado_em > now() - interval '1 hour'), count(*)
-    INTO v_n1, v_n60, v_n24 FROM central_entrada.desafios WHERE email_hash = v_eh AND para = 'codigo' AND criado_em > now() - interval '1 day';
-  IF v_n1 >= 1 OR v_n60 >= 3 OR v_n24 >= 10 THEN
-    SELECT CASE WHEN v_n24 >= 10 THEN min(criado_em) FILTER (WHERE criado_em > now() - interval '1 day') + interval '1 day'
-                WHEN v_n60 >= 3 THEN (array_agg(criado_em ORDER BY criado_em DESC) FILTER (WHERE criado_em > now() - interval '1 hour'))[3] + interval '1 hour'
-                ELSE max(criado_em) + interval '1 minute' END
-      INTO v_ate FROM central_entrada.desafios WHERE email_hash = v_eh AND para = 'codigo' AND criado_em > now() - interval '1 day';
-    RETURN central_entrada.r(jsonb_build_object('ok', false, 'limite', true, 'por_hora', v_n60 >= 3, 'ate', v_ate,
-      'ate_hora', central_entrada.hora(v_ate), 'email_mascarado', central_entrada.mascarar(v_email)));
-  END IF;
   SELECT * INTO p FROM central_entrada.pessoas WHERE email = v_email
      AND (situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()));
   -- E-mail sem conta: sempre aparelho desconhecido (senão o limite diferente diria que a conta não existe).
-  r := central_entrada.resposta_bloqueio(p_ip, v_eh, CASE WHEN p.id IS NOT NULL THEN central_entrada.aparelho_de(p.id, d->>'lembranca') END);
-  IF r IS NOT NULL THEN RETURN r; END IF;
+  v_ap := CASE WHEN p.id IS NOT NULL THEN central_entrada.aparelho_de(p.id, d->>'lembranca') END;
+  r := central_entrada.limite_envio(v_email, v_eh, v_ap, p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
+  r := central_entrada.resposta_bloqueio(p_ip, v_eh, v_ap); IF r IS NOT NULL THEN RETURN r; END IF;
   v_cod := lpad(((('x' || encode(gen_random_bytes(4), 'hex'))::bit(32)::bigint) % 1000000)::text, 6, '0');
-  INSERT INTO central_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip)
-  VALUES ('codigo', p.id, v_eh, central_entrada.sha(v_token), central_entrada.sha(v_cod), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80));
+  INSERT INTO central_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip, aparelho)
+  VALUES ('codigo', p.id, v_eh, central_entrada.sha(v_token), central_entrada.sha(v_cod), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80), v_ap);
   r := central_entrada.r(jsonb_build_object('ok', true, 'desafio', v_token, 'email_mascarado', central_entrada.mascarar(v_email),
     'reenviar_em', now() + interval '60 seconds'));
   IF p.id IS NOT NULL THEN
@@ -695,11 +729,21 @@ BEGIN
     v_codigos := central_entrada.gerar_codigos(s.pessoa_id);
   END IF;
   PERFORM central_entrada.registrar('passkey_criada', s.pessoa_id, jsonb_build_object('sessao', s.id), p_ip, p_nav);
-  RETURN central_entrada.r(jsonb_build_object('ok', true, 'lembranca', v_lembr, 'codigos', v_codigos))
+  -- Depois de uma recuperação, a página oferece tirar na hora as chaves antigas (a do aparelho perdido; #112).
+  RETURN central_entrada.r(jsonb_build_object('ok', true, 'lembranca', v_lembr, 'codigos', v_codigos,
+      'chaves_antigas', CASE WHEN s.como = 'recuperacao' THEN central_entrada.chaves_antigas(s) END))
     || jsonb_build_object('email', central_entrada.email(s.pessoa_id, 'chave de acesso nova',
       'Uma chave de acesso nova foi criada em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || ', IP ' || COALESCE(NULLIF(p_ip, ''), '?')
       || '. Se não foi você, abra Segurança › Chaves de acesso e remova a chave.'));
 END $$;
+
+-- As chaves de acesso de antes desta sessão (a do aparelho perdido está entre elas), para a tela "Tirar as chaves
+-- antigas" logo depois de uma recuperação (saas-standards#112). Só o aparelho e as datas, nunca a chave.
+CREATE OR REPLACE FUNCTION central_entrada.chaves_antigas(s central_entrada.sessoes) RETURNS jsonb LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'aparelho', aparelho, 'criada_em', criada_em, 'ultimo_uso_em', ultimo_uso_em)
+           ORDER BY criada_em), '[]')
+    FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em < s.criada_em;
+$$;
 
 -- Segurança › Aparelhos e Segurança › Chaves de acesso (sem lembrança, sessão nem chave).
 CREATE OR REPLACE FUNCTION central_entrada.seguranca(s central_entrada.sessoes) RETURNS jsonb LANGUAGE sql STABLE AS $$
@@ -729,7 +773,7 @@ END $$;
 -- página com a resposta e manda o e-mail só para o "para" que veio daqui.
 CREATE OR REPLACE FUNCTION central_entrada.pedido(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text)
 RETURNS jsonb LANGUAGE plpgsql AS $$
-DECLARE d jsonb := COALESCE(p_dados, '{}'); s central_entrada.sessoes; p central_entrada.pessoas; v_id bigint; v_email text; n int;
+DECLARE d jsonb := COALESCE(p_dados, '{}'); s central_entrada.sessoes; p central_entrada.pessoas; v_id bigint; v_email text; n int; v_antigo text;
 BEGIN
   -- ---------- sem sessão
   IF p_acao = 'retomar' THEN RETURN central_entrada.retomar(d, p_ip, p_nav);
@@ -739,7 +783,8 @@ BEGIN
   ELSIF p_acao = 'entrar_codigo' THEN RETURN central_entrada.entrar_codigo(d, p_ip, p_nav);
   ELSIF p_acao = 'recuperar' THEN RETURN central_entrada.recuperar(d, p_ip, p_nav);
   ELSIF p_acao NOT IN ('eu', 'passkey_opcoes', 'passkey_criar', 'seguranca', 'reconfirmar_desafio', 'aparelho_esquecer', 'sair',
-                       'sair_todos', 'passkey_remover', 'codigos_novos', 'pessoas', 'convidar', 'pessoa_trocar_email') THEN
+                       'sair_todos', 'passkey_remover', 'codigos_novos', 'pessoas', 'convidar', 'pessoa_trocar_email',
+                       'chaves_antigas_remover') THEN
     RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
   END IF;
 
@@ -816,6 +861,22 @@ BEGIN
     RETURN central_entrada.r('{"ok": true}') || jsonb_build_object('email', central_entrada.email(v_id, 'convite para a Central',
       'Você foi convidado para a ' || central_entrada.cfg('marca') || '. Abra ' || central_entrada.cfg('origem')
       || ', digite este e-mail e toque em "Continuar". O convite vale até ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo' + interval '7 days', 'DD/MM') || '.'));
+  ELSIF p_acao = 'chaves_antigas_remover' THEN
+    -- "Tirar as chaves antigas", logo depois de uma recuperação (saas-standards#112): só na sessão aberta pela
+    -- recuperação, até 30 minutos depois, com a chave nova já criada nela (o Face ID de agora). Tira todas as chaves
+    -- de antes desta sessão; a nova fica.
+    IF s.como <> 'recuperacao' OR s.criada_em <= now() - interval '30 minutes' THEN RETURN central_entrada.r('{"ok": false, "prazo": true}'); END IF;
+    IF NOT central_entrada.faceid_recente(s.id, interval '30 minutes')
+       OR NOT EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em >= s.criada_em) THEN
+      RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}');
+    END IF;
+    UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em < s.criada_em;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    PERFORM central_entrada.registrar('passkey_removida', s.pessoa_id, jsonb_build_object('antigas', n), p_ip, p_nav);
+    RETURN central_entrada.r(jsonb_build_object('ok', true, 'removidas', n)) || CASE WHEN n > 0 THEN jsonb_build_object('email',
+      central_entrada.email(s.pessoa_id, 'chaves de acesso antigas removidas',
+      'Depois da recuperação do acesso, ' || n || CASE WHEN n = 1 THEN ' chave de acesso antiga foi removida' ELSE ' chaves de acesso antigas foram removidas' END
+      || ' em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. Vale só a chave nova.')) ELSE '{}' END;
   ELSIF p_acao = 'pessoa_trocar_email' THEN
     -- O administrador perdeu o e-mail: o dono é o contato de recuperação dele (NIST SP 800-63B-4, 4.2, "recovery
     -- contacts"). Pede o Face ID do dono; tudo do e-mail antigo sai e o convite vai para o novo (vale 7 dias).
@@ -823,7 +884,7 @@ BEGIN
     IF NOT central_entrada.faceid_recente(s.id, interval '5 minutes') THEN RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
     v_email := lower(btrim(COALESCE(d->>'email_novo', '')));
     IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 200 THEN RETURN central_entrada.r('{"ok": false, "email_invalido": true}'); END IF;
-    SELECT id INTO v_id FROM central_entrada.pessoas WHERE email = lower(btrim(COALESCE(d->>'email_atual', '')))
+    SELECT id, email INTO v_id, v_antigo FROM central_entrada.pessoas WHERE email = lower(btrim(COALESCE(d->>'email_atual', '')))
        AND papel = 'administrador' AND situacao <> 'removida' FOR UPDATE;
     IF v_id IS NULL THEN RETURN central_entrada.r('{"ok": false}'); END IF;
     IF EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE email = v_email) THEN RETURN central_entrada.r('{"ok": false, "ja_entra": true}'); END IF;
@@ -833,9 +894,13 @@ BEGIN
     UPDATE central_entrada.pessoas SET email = v_email, situacao = 'convidada', convite_ate = now() + interval '7 days', convidado_por = p.id
      WHERE id = v_id;
     PERFORM central_entrada.registrar('email_trocado', v_id, jsonb_build_object('por', p.id), p_ip, p_nav);
+    -- O aviso vai também ao e-mail antigo (saas-standards#112): se a troca não foi pedida, a pessoa fica sabendo.
     RETURN central_entrada.r('{"ok": true}') || jsonb_build_object('email', central_entrada.email(v_id, 'convite para a Central',
       'O dono da ' || central_entrada.cfg('marca') || ' trocou o seu e-mail de entrada para este. Abra ' || central_entrada.cfg('origem')
-      || ', digite este e-mail e toque em "Continuar". O convite vale até ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo' + interval '7 days', 'DD/MM') || '.'));
+      || ', digite este e-mail e toque em "Continuar". O convite vale até ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo' + interval '7 days', 'DD/MM') || '.'),
+      'emails', jsonb_build_array(central_entrada.email_para(v_antigo, 'e-mail de entrada trocado',
+      'O dono da ' || central_entrada.cfg('marca') || ' trocou o seu e-mail de entrada para ' || central_entrada.mascarar(v_email)
+      || '. Este e-mail não entra mais na Central, e as chaves de acesso e os aparelhos dele saíram. Se você não pediu a troca, fale com o dono da Central.')));
   END IF;
   RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
 END $$;

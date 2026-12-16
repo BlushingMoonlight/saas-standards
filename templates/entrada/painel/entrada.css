@@ -1,0 +1,116 @@
+/* Kit do painel (ADR 0022): o estilo das telas de entrada, igual ao protótipo aprovado em 15/12/2026
+   (templates/entrada/prototipo/). Cada empresa troca só as variáveis da marca, logo abaixo. */
+
+/* ===== A marca de cada empresa: troque só estas variáveis ===== */
+:root {
+  --cor-fundo: #F4F4F2;          /* fundo da página */
+  --cor-superficie: #FFFFFF;     /* cartões e telas */
+  --cor-texto: #1A1A1A;          /* texto principal (contraste 17:1 no branco) */
+  --cor-texto-suave: #555555;    /* texto de apoio (7,4:1 no branco) */
+  --cor-borda: #D4D4D0;          /* linhas de separação */
+  --cor-borda-campo: #8A8A85;    /* contorno de campos e botões (3,5:1 no branco) */
+  --cor-principal: #1F4FD1;      /* a ação principal (6,8:1 com o texto branco) */
+  --cor-principal-texto: #FFFFFF;
+  --cor-erro: #B42318;           /* 6,6:1 no branco */
+  --cor-erro-fundo: #FDECEA;
+  --cor-espera: #8A5A00;         /* 5,6:1 no branco */
+  --cor-espera-fundo: #FFF4DB;
+  --cor-ok: #1E6B34;             /* 6,6:1 no branco */
+  --cor-ok-fundo: #E6F4EA;
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --canto: 12px;                 /* cantos de cartões e janelas */
+  --canto-campo: 10px;           /* cantos de campos e botões */
+  /* tamanhos (nada abaixo de 12 px) */
+  --letra-pequena: 13px;
+  --letra: 16px;
+  --letra-titulo: 22px;
+  --alvo: 44px;                  /* altura mínima de tudo que se toca */
+  --espaco: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cor-fundo); color: var(--cor-texto); font: var(--letra)/1.5 var(--fonte); }
+a { color: var(--cor-principal); }
+[hidden] { display: none !important; }
+
+/* ===== A moldura: uma tela por vez, no meio, até 440 px ===== */
+.moldura { max-width: 440px; margin: 0 auto; padding: var(--espaco); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.moldura--dentro { justify-content: flex-start; }
+.tela h1 { font-size: var(--letra-titulo); line-height: 1.25; margin: 0; }
+.janela h2 { font-size: 20px; margin: 0; }
+.janela-fundo { position: fixed; inset: 0; background: rgba(0,0,0,.45); padding: 24px 12px; display: flex; align-items: center; justify-content: center; }
+.janela { max-width: 440px; }
+
+/* ===== As telas (copiadas do protótipo) ===== */
+.tela { background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--canto);
+  padding: 20px var(--espaco); min-height: 360px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.tela-marca { font-size: var(--letra-pequena); font-weight: 700; color: var(--cor-texto-suave); letter-spacing: .02em; }
+.tela h3, .tela h1 { font-size: var(--letra-titulo); line-height: 1.25; margin: 0; }
+.tela p { margin: 0; }
+.suave { color: var(--cor-texto-suave); }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 600; font-size: 15px; }
+.entrada { min-height: var(--alvo); padding: 10px 12px; border: 1px solid var(--cor-borda-campo); border-radius: var(--canto-campo);
+  font: inherit; color: var(--cor-texto); background: var(--cor-superficie); width: 100%; }
+.entrada::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.entrada--codigo { font-family: var(--fonte-mono); font-size: 22px; letter-spacing: .3em; text-align: center; }
+.entrada--erro { border: 2px solid var(--cor-erro); }
+.entrada[disabled] { background: var(--cor-fundo); color: var(--cor-texto-suave); }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--alvo); padding: 0 18px;
+  border-radius: var(--canto-campo); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; width: 100%;
+  border: 1px solid var(--cor-borda-campo); background: var(--cor-superficie); color: var(--cor-texto); }
+.botao--principal { background: var(--cor-principal); border-color: var(--cor-principal); color: var(--cor-principal-texto); }
+.botao--perigo { background: var(--cor-superficie); border: 2px solid var(--cor-erro); color: var(--cor-erro); }
+.botao--perigo-cheio { background: var(--cor-erro); border-color: var(--cor-erro); color: #FFFFFF; }
+.botao[disabled] { opacity: 1; background: var(--cor-fundo); border-color: var(--cor-borda); color: var(--cor-texto-suave); cursor: default; }
+.botao--pequeno { width: auto; }
+.ligacao { display: inline-flex; align-items: center; min-height: var(--alvo); font-weight: 600; color: var(--cor-principal);
+  background: none; border: 0; padding: 0; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-family: inherit; }
+.ligacao[aria-disabled="true"] { color: var(--cor-texto-suave); text-decoration: none; cursor: default; }
+.ligacoes { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.mensagem { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--canto-campo); font-size: 15px; border: 1px solid currentColor; }
+.mensagem strong { display: block; }
+.mensagem--erro { color: var(--cor-erro); background: var(--cor-erro-fundo); }
+.mensagem--espera { color: var(--cor-espera); background: var(--cor-espera-fundo); }
+.mensagem--ok { color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.mensagem > span:last-child { color: var(--cor-texto); }
+.mensagem > span:last-child strong { color: inherit; }
+.marca-estado { font-weight: 700; flex: none; }
+.sugestao-teclado { border: 1px dashed var(--cor-borda); border-radius: var(--canto-campo); padding: 8px 12px; font-size: var(--letra-pequena);
+  color: var(--cor-texto-suave); background: var(--cor-fundo); }
+.sugestao-teclado b { color: var(--cor-texto); }
+.empurra { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.codigos { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(19ch + 20px), 1fr)); gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
+.codigos li { border: 1px solid var(--cor-borda); border-radius: 8px; padding: 6px 8px; text-align: center; }
+.lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
+.lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
+.lista .item-texto { min-width: 0; }
+.lista .item-texto strong { display: block; }
+.lista .item-texto span { display: block; font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
+.rotulo-este { font-size: var(--letra-pequena); font-weight: 600; color: var(--cor-ok); }
+.janela { background: var(--cor-superficie); border-radius: var(--canto); padding: var(--espaco); display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.janela h3 { font-size: 20px; margin: 0; }
+.cabecalho-app { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.menu-conta { border: 1px solid var(--cor-borda); border-radius: var(--canto); padding: 4px 0; }
+.menu-conta .ligacao, .menu-conta button { display: flex; width: 100%; padding: 0 12px; text-decoration: none; }
+.caminho { font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
+.passos { margin: 0; padding-left: 20px; }
+.passos li { margin: 4px 0; }
+.carregando { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: girar .9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .carregando { animation: none; } }
+.faceid { font-size: var(--letra-pequena); color: var(--cor-texto-suave); text-align: center; border: 1px dashed var(--cor-borda);
+  border-radius: var(--canto-campo); padding: 8px; }
+
+/* Não consigo entrar: as três saídas, uma embaixo da outra */
+.opcoes { display: flex; flex-direction: column; gap: 10px; }
+.opcoes .botao { justify-content: flex-start; text-align: left; }
+
+/* ===== Só do painel: a nota de apoio e o aceite do "Criar conta" (a caixa com alvo de 44 px) ===== */
+.nota { font-size: var(--letra-pequena); color: var(--cor-texto-suave); margin: 4px 0 0; }
+.aceite { display: flex; gap: 10px; align-items: flex-start; min-height: var(--alvo); font-size: var(--letra-pequena); color: var(--cor-texto-suave); cursor: pointer; }
+.aceite input { width: 24px; height: 24px; margin: 10px; flex: none; accent-color: var(--cor-principal); }
+.aceite span { padding-top: 10px; }
