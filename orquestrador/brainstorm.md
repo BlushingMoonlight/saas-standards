@@ -4,7 +4,7 @@ Para o orquestrador e para o Jean. Guarda as ideias e as definições das conver
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
 
-Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fica na lista central (saas-standards#88). O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
+Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fica na lista central (saas-standards#88). O Toada foi encerrado em 11/12/2026 (ADR 0020) e saiu deste documento.
 
 ## 1. A ordem do trabalho
 
@@ -33,13 +33,20 @@ Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fi
   só mudam, por trás, os endereços do servidor. Endereço público que mudar, só com redirecionamento 301 e com o ok do
   Jean. É o site que traz clientes pelo Google e pelo ChatGPT.
 - **Cada área tem o seu site,** criado separadamente a partir de um modelo, no padrão de SEO e GEO da RXSync, com
-  domínio, Termos e Política próprios.
+  domínio, Termos e Política próprios. **Definido (16/12):** um site por nicho, como especialista; ninguém de fora sabe
+  que o motor é o mesmo; todas as marcas na mesma empresa e no mesmo CNPJ (muda só a fachada). Áreas previstas: salão
+  de beleza, cabeleireiro, estética automotiva e outras.
 - **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
 - **Meta:** com o motor pronto, uma área nova sai em um dia (o site do modelo, a configuração da marca e as ligações).
 - **Primeiro passo:** a análise de viabilidade e tamanho saiu em 16/12/2026
-  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)). **Em aberto:** as questões Q1 a Q8 dela.
-- **O ADR novo** (muda a independência entre projetos, ADR 0011) é o [ADR 0023](../adr/0023-motor-white-label.md),
-  proposto: um código, duas instalações (saúde e geral).
+  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)), e o Jean respondeu todas as questões dela no
+  mesmo dia.
+- **O ADR** (muda a independência entre projetos, ADR 0011) é o [ADR 0023](../adr/0023-motor-white-label.md), aceito
+  em 16/12/2026, sem data para começar: **um código e uma instalação para todas as marcas** (o site é um por nicho; o
+  sistema é um para todo mundo). A RXSync é clonada para um repositório e um projeto novos, o motor é construído lá, a
+  RXSync é plugada nele e o projeto antigo e o `rxsync-sistema` são apagados por último; até lá, a RXSync segue em
+  paralelo. A separação dos dados (inclusive os de saúde) é pelo banco, como condição obrigatória; o critério de saúde
+  decide as regras de cada marca. Cerca de 46 a 66 sessões de 1 hora.
 
 ## 5. Painel e Central (o vocabulário de todas as empresas)
 
@@ -86,8 +93,9 @@ Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fi
   conversa com os clientes de cada marca do motor white label: a RXSync, o salão, a estética automotiva...).
 - **A Maria não manda no motor:** trabalha para ele pela API, só no que o Jean liga (touch points) e na lista fechada de
   comandos. Se a IA da Maria errar, o atendimento das marcas continua de pé.
-- **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro (a saúde
-  talvez num banco à parte, pela LGPD; a análise decide). Uma Central para todas as marcas dele.
+- **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro, inclusive
+  a saúde (decidido em 16/12, ADR 0023: o RLS, a marca em cada consulta e o teste da separação). Uma Central para todas
+  as marcas dele, num subdomínio do `duartecavalheiro.com`.
 - A AVX fica fora do motor, com a sua Central.
 
 ### 6.1 As portas entre a Maria e as empresas (06/12)

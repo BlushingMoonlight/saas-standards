@@ -2,7 +2,7 @@
 
 > **AVX (09/12/2026, DEC-221 da AVX):** a AVX sai do Dokploy por inteiro (o n8n, a Evolution e o Headscale); fica só o site no GitHub Pages, e quem chega por ele vai à Maria (ADR 0014).
 
-- **Status:** aceito (exceção da API da Maria pelo ADR 0014, 04/12/2026)
+- **Status:** aceito (exceção da API da Maria pelo ADR 0014, 04/12/2026; emenda do ADR 0023, 16/12/2026: as marcas do motor white label dividem um projeto, porque são fachadas da mesma empresa)
 - **Data:** 2026-12-01
 
 ## Contexto
