@@ -94,6 +94,15 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   as telas do fluxo nos dois kits (Central e painel), cada uma com o caso normal, o de erro e o de espera, num visual
   neutro (a cor, a fonte e os cantos são variáveis no topo do arquivo, para cada empresa pôr a sua marca), com as
   capturas a 390 px e 820 px em `templates/entrada/prototipo/capturas/`. É só tela: nada chama o navegador nem o n8n.
-- **Depois:** o Jean aprova o protótipo no iPad, no iPhone e num Android; então vêm os kits
-  (`templates/entrada/central/` e `templates/entrada/painel/`: as telas com a marca por variáveis, o workflow do n8n
-  e o SQL), e a prova real da passkey (o `getPublicKey()` e o contador 0) fica para o kit, com o n8n de verdade.
+- **15/12/2026, 21h52:** o Jean aprovou o protótipo; as telas, os passos, os textos e os estados dele valem para os kits.
+- **16/12/2026:** o kit da Central (o dono e os administradores) saiu, em
+  [`templates/entrada/central/`](../templates/entrada/central/LEIA-ME.md): as telas a partir do protótipo (com as
+  variáveis da marca no topo do `entrada.css`), o workflow `NN - Sistema - Entrada da Central` (ele só chama as
+  funções do banco e confere a assinatura da passkey com o `crypto` do Node), o SQL (o esquema `central_entrada`, com a
+  regra toda no banco), o SQL do dono e o do reinício (sempre num PR do `-sistema`, nunca num segredo do GitHub), o
+  teste do SQL num Postgres local (o caso normal, o código errado, o vencido, muitas tentativas, o aparelho lembrado e
+  sair de todos), o teste do workflow e o LEIA-ME de como uma empresa copia e liga. A prova real da passkey (o
+  `getPublicKey()` e o contador 0 no iPhone, no iPad e no Android) fica para a primeira empresa que ligar o kit, com o
+  n8n de verdade.
+- **Próxima sessão:** o kit do painel (os clientes e os usuários), em `templates/entrada/painel/`, com a captura do
+  lead da seção 5.1 do [`orquestrador/brainstorm.md`](../orquestrador/brainstorm.md).
