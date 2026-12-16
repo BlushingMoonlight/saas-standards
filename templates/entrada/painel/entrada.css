@@ -87,6 +87,7 @@ a { color: var(--cor-principal); }
 .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
 .lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
 .lista .item-texto { min-width: 0; }
+.lista .item-acoes { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 .lista .item-texto strong { display: block; }
 .lista .item-texto span { display: block; font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
 .rotulo-este { font-size: var(--letra-pequena); font-weight: 600; color: var(--cor-ok); }

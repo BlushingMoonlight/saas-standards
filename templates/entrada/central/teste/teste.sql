@@ -442,5 +442,58 @@ BEGIN
   RAISE NOTICE 'ok: 9.3 tirar as chaves antigas na hora, depois da recuperação';
 END $$;
 
+-- ===================================================================== 10) remover um administrador e o e-mail livre de novo
+DO $$
+DECLARE r jsonb; v_carla bigint := (SELECT id FROM central_entrada.pessoas WHERE email = 'carla@exemplo.com.br' AND situacao = 'ativa');
+        v_s text; v_rafa bigint; v_rs jsonb; v_lembr text; v_sim bigint;
+BEGIN
+  v_s := central_entrada.abrir_sessao(v_carla, 'passkey', NULL, true, '10.0.10.1', 'iPad · Safari')->>'sessao';
+  PERFORM central_entrada.pedido('convidar', v_s, '{"email": "rafa@exemplo.com.br"}', '10.0.10.1', 'iPad · Safari');
+  v_rafa := (SELECT id FROM central_entrada.pessoas WHERE email = 'rafa@exemplo.com.br' AND situacao <> 'removida');
+  -- O Rafa entra, com a chave, os códigos de recuperação e o aparelho lembrado.
+  v_rs := central_entrada.abrir_sessao(v_rafa, 'passkey', NULL, true, '10.0.10.2', 'iPhone · Safari');
+  INSERT INTO central_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo) VALUES (v_rafa, 'cred-rafa', 'x', -7);
+  PERFORM central_entrada.gerar_codigos(v_rafa);
+  v_lembr := central_entrada.lembrar(v_rafa, (v_rs->>'sessao_id')::bigint, 'passkey', '10.0.10.2', 'iPhone · Safari');
+  r := central_entrada.pedido('pessoas', v_s, '{}', '10.0.10.1', 'iPad · Safari');
+  ASSERT r->'resposta'->'pessoas' @> jsonb_build_array(jsonb_build_object('id', v_rafa::text, 'email', 'rafa@exemplo.com.br', 'situacao', 'ativa')), 'a lista leva o id ' || r::text;
+
+  -- Os casos de erro: sem o Face ID de agora, pede; o administrador não remove; o dono não sai por aqui.
+  UPDATE central_entrada.sessoes SET faceid_em = now() - interval '1 hour' WHERE token_hash = central_entrada.sha(v_s);
+  ASSERT (central_entrada.pedido('pessoa_remover', v_s, jsonb_build_object('id', v_rafa), '10.0.10.1', 'iPad · Safari'))->'resposta'->>'pedir_faceid' = 'true', 'remover pede o Face ID';
+  ASSERT (central_entrada.pedido('pessoa_remover', v_rs->>'sessao', jsonb_build_object('id', v_carla), '10.0.10.2', 'iPhone · Safari'))->'resposta'->>'so_dono' = 'true', 'só o dono remove';
+  UPDATE central_entrada.sessoes SET faceid_em = now() WHERE token_hash = central_entrada.sha(v_s);
+  ASSERT (central_entrada.pedido('pessoa_remover', v_s, jsonb_build_object('id', v_carla), '10.0.10.1', 'iPad · Safari'))->'resposta'->>'nao_achou' = 'true', 'o dono não se remove (só por SQL num PR)';
+
+  -- O caso normal: o Rafa perde a entrada na hora (a sessão, o aparelho lembrado, a chave e os códigos) e recebe o aviso.
+  r := central_entrada.pedido('pessoa_remover', v_s, jsonb_build_object('id', v_rafa), '10.0.10.1', 'iPad · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'para' = 'rafa@exemplo.com.br' AND r->'email'->>'assunto' LIKE '%saiu da Central', 'remover: ok e o aviso ' || r::text;
+  ASSERT (central_entrada.pedido('eu', v_rs->>'sessao', '{}', '10.0.10.2', 'iPhone · Safari'))->'resposta'->>'sair' = 'true', 'a sessão do Rafa cai na hora';
+  ASSERT (central_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', v_lembr), '10.0.10.2', 'iPhone · Safari'))->'resposta'->>'ok' = 'false', 'o aparelho lembrado não abre mais';
+  ASSERT central_entrada.passkey_chave('cred-rafa') = '{}'::jsonb, 'a chave do Rafa sai';
+  ASSERT NOT EXISTS (SELECT 1 FROM central_entrada.recuperacao WHERE pessoa_id = v_rafa AND usado_em IS NULL AND cancelado_em IS NULL), 'os códigos de recuperação saem';
+  ASSERT NOT (central_entrada.pedido('pessoas', v_s, '{}', '10.0.10.1', 'iPad · Safari'))->'resposta'->'pessoas' @> '[{"email": "rafa@exemplo.com.br"}]', 'o Rafa sai da lista';
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "rafa@exemplo.com.br"}', '10.0.10.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND NOT r ? 'email', 'o e-mail removido não recebe código (e a resposta é a mesma)';
+
+  -- O e-mail fica livre: o dono convida de novo; o convite nunca usado sai sem aviso; e a troca para ele vale.
+  r := central_entrada.pedido('convidar', v_s, '{"email": "rafa@exemplo.com.br"}', '10.0.10.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'rafa@exemplo.com.br', 'o e-mail removido pode ser convidado de novo ' || r::text;
+  ASSERT (SELECT count(*) FROM central_entrada.pessoas WHERE email = 'rafa@exemplo.com.br') = 2, 'a linha antiga fica (o histórico), a nova é outra';
+  r := central_entrada.pedido('pessoa_remover', v_s, jsonb_build_object('id', (SELECT id FROM central_entrada.pessoas WHERE email = 'rafa@exemplo.com.br' AND situacao = 'convidada')), '10.0.10.1', 'iPad · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND NOT r ? 'email', 'tirar um convite não usado: sem aviso';
+  PERFORM central_entrada.pedido('convidar', v_s, '{"email": "sim@exemplo.com.br"}', '10.0.10.1', 'iPad · Safari');
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "sim@exemplo.com.br", "email_novo": "rafa@exemplo.com.br"}', '10.0.10.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'trocar para um e-mail removido: vale ' || r::text;
+  -- A limpeza tira a pessoa removida depois de 12 meses, quando nada mais aponta para ela.
+  UPDATE central_entrada.pessoas SET removida_em = now() - interval '13 months' WHERE id = v_rafa;
+  DELETE FROM central_entrada.passkeys WHERE pessoa_id = v_rafa; DELETE FROM central_entrada.lembrancas WHERE pessoa_id = v_rafa;
+  DELETE FROM central_entrada.sessoes WHERE pessoa_id = v_rafa; DELETE FROM central_entrada.recuperacao WHERE pessoa_id = v_rafa;
+  DELETE FROM central_entrada.desafios WHERE pessoa_id = v_rafa;
+  PERFORM central_entrada.limpar();
+  ASSERT NOT EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE id = v_rafa), 'a limpeza tira a pessoa removida há 12 meses';
+  RAISE NOTICE 'ok: 10 remover um administrador (o normal, os erros e o pedido do Face ID); a entrada cai na hora; o e-mail fica livre';
+END $$;
+
 SELECT central_entrada.limpar();
 \echo 'Todos os testes do kit da Central passaram.'

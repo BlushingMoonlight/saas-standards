@@ -50,6 +50,7 @@ pessoa lê; o kit usa os mesmos em todas as empresas.
 | **Códigos de recuperação** (só a Central, uma vez) | os 10 códigos, para guardar fora do aparelho | "Já guardei" | "Copiar" |
 | **Recuperar** (só a Central) | o campo "Código de recuperação" | "Entrar" | "Não tenho nenhum código" (explica a emergência, seção 6) |
 | **Segurança › Aparelhos** | a lista: aparelho, como entrou (Face ID, código, lembrado), último uso, cidade aproximada | "Sair de todos os aparelhos" | "Esquecer" em cada um; "Chaves de acesso": a lista das passkeys, com "Remover" |
+| **Pessoas** (só o dono) | a lista: e-mail, papel, convite e até quando vale; o campo "E-mail de quem convidar" | "Convidar" | "Trocar o e-mail" e "Remover" em quem já entra; "Remover" no convite (seção 6.1) |
 
 ## 3. Entrar
 
@@ -156,6 +157,39 @@ num PR do repositório `-sistema` dela, como a RXSync já faz com o `central_ace
 No painel, o dono é quem criou a conta (o cadastro progressivo) ou quem a Central convidou (na AVX, o titular da casa).
 Ele convida a equipe ou os moradores pelo mesmo "Convidar".
 
+### 6.1 Pessoas: convidar, trocar o e-mail e remover (o dono)
+
+O dono cuida de quem entra, em Pessoas (na Central, os administradores; no painel, a equipe). O desenho segue o que os
+grandes produtos fazem ao tirar alguém de uma organização (o [GitHub](https://docs.github.com/en/organizations/managing-membership-in-your-organization/removing-a-member-from-your-organization)
+corta o acesso na hora e o e-mail pode ser convidado de novo), a [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+(a sessão é encerrada no servidor, não só na página) e a [NIST SP 800-63B-4](https://csrc.nist.gov/pubs/sp/800/63/B/4/final)
+(os autenticadores de quem sai deixam de valer). Pedido em 15/12/2026 pelo Jean (as pendências da saas-standards#113).
+
+| Ação | Quem | O que acontece | Toques |
+|---|---|---|---|
+| "Convidar" | dono | o convite vai ao e-mail e vale 7 dias; a pessoa aparece na lista como convidada | 4 (menu, Pessoas, e-mail, "Convidar") |
+| "Trocar o e-mail" (só quem já entra) | dono | seção 5 ("Perdi o acesso ao e-mail"); o e-mail antigo recebe o aviso | 5 + Face ID |
+| "Remover" | dono | janela própria de confirmação (nunca o `confirm()` do navegador) → pede o Face ID (no painel, a confirmação recente: o Face ID, ou a entrada pelo código há pouco em quem não tem chave) → **a pessoa perde a entrada na hora:** as sessões abertas, os aparelhos lembrados, os códigos em aberto e as chaves dela saem (na Central, também os códigos de recuperação); ela recebe um aviso no e-mail. O convite ainda não usado só deixa de valer, sem aviso. | 4 + Face ID |
+
+- **O e-mail de quem saiu fica livre:** um e-mail entra numa conta só, mas a regra vale só entre quem não saiu. Depois de
+  removido, o e-mail pode criar conta nova (painel) ou ser convidado de novo (os dois kits). O convite da equipe que
+  venceu sem uso também não trava o e-mail.
+- **O histórico fica:** a pessoa removida continua no banco, com quando e quem removeu, e o registro guarda o evento; ela
+  sai na limpeza 12 meses depois (o mesmo prazo do registro). O dono não sai por aqui (na Central, só por SQL num PR; no
+  painel, a Central da empresa troca o e-mail dele).
+- **A lista não diz quem é cliente (painel):** convidar um e-mail que já entra noutra conta responde igual e grava um
+  convite pendente numa tabela própria, que aparece na lista como "Convidado", igual a quem não tem conta; só o dono
+  daquele e-mail recebe o aviso de que já entra noutra conta. Nada na resposta diz de qual tabela veio: o id é sorteado
+  nas duas (e de novo a cada troca de e-mail), o nome só vai de quem já entra e a ordem é pelo e-mail. A troca do e-mail de alguém da equipe para um e-mail que
+  já tem conta faz o mesmo: o e-mail antigo sai, com tudo dele, e o novo aparece como convidado. Se o e-mail ficar
+  livre no prazo, a primeira entrada pelo código vira o convite de verdade. Na Central (só do dono), o "Convidar" diz
+  que o e-mail já está na lista.
+- **Na lista:** quem já entra tem "Trocar o e-mail" e "Remover"; o convite tem só "Remover" (o convite errado sai e
+  outro é feito).
+- **Os estados da janela "Remover":** confirmando (o que sai e que o e-mail fica livre), a espera ("Removendo.", com a
+  ação travada até o banco responder), o erro (o Face ID não confirmou; não deu certo agora) e o pronto (a lista sem a
+  pessoa, com "saiu").
+
 ## 7. A conta começada é um lead (só o painel)
 
 "Criar conta" pede o mínimo do cadastro progressivo da RXSync (o nome, o e-mail, o WhatsApp e um aceite; DEC-280 do
@@ -182,13 +216,15 @@ não gera lead (Q5); o e-mail que já tem conta recebe a mesma resposta na pági
 
 ## 9. O que o kit grava (os dados, sem SQL ainda)
 
-- **pessoas:** e-mail, papel (dono, administrador, equipe, morador), situação, convite;
+- **pessoas:** e-mail (único só entre quem não saiu), papel (dono, administrador, equipe, morador), situação, convite,
+  quando e quem removeu;
+- **convites pendentes** (painel): a conta, o e-mail que já entra noutra conta, quem convidou e o prazo;
 - **passkeys:** o id da credencial, a chave pública, o contador, o aparelho, criada e último uso;
 - **códigos:** o resumo do código, o resumo do desafio, o prazo, os erros, para quê (entrar, recuperar, convite);
 - **lembranças e sessões:** só os resumos, os prazos, o aparelho e o IP;
 - **códigos de recuperação** (Central): só os resumos e quando cada um foi usado;
 - **registro** (12 meses): entrada, entrada errada e o motivo, bloqueio, recuperação, passkey criada ou removida,
-  sair de todos. Nunca o código, a lembrança, a sessão nem a chave.
+  sair de todos, pessoa removida. Nunca o código, a lembrança, a sessão nem a chave.
 
 Uma função fixa no banco por ação, chamada por um workflow do n8n (a faixa de cada empresa), nunca SQL montado com o
 pedido; o e-mail sai direto do workflow, só para o endereço do banco.

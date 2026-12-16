@@ -25,7 +25,7 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
 
 | Arquivo | O que é |
 |---|---|
-| `index.html`, `entrada.css`, `entrada.js` | As telas: Entrar, Criar conta, Não consigo entrar e as três saídas, Código, Ativar o Face ID, Tirar as chaves antigas, e dentro: Segurança › Aparelhos, Chaves de acesso e Trocar o e-mail, e Pessoas (só o dono). A marca são as variáveis no topo do `entrada.css`. |
+| `index.html`, `entrada.css`, `entrada.js` | As telas: Entrar, Criar conta, Não consigo entrar e as três saídas, Código, Ativar o Face ID, Tirar as chaves antigas, e dentro: Segurança › Aparelhos, Chaves de acesso e Trocar o e-mail, e Pessoas (só o dono: "Convidar", "Trocar o e-mail" e "Remover"). A marca são as variáveis no topo do `entrada.css`. |
 | `n8n/NN - Sistema - Entrada do painel.json` | O workflow: a lista fechada de ações, a assinatura da passkey com o `crypto`, uma função fixa do banco, os e-mails só para o endereço do banco, e o nó "Avisar a Maria (desligado)", sem endereço e sem chave. |
 | `sql/NNN_painel_entrada.sql` | O esquema `painel_entrada`: as contas, as pessoas, os leads e toda a regra. Pode rodar de novo. |
 | `teste/rodar.sh`, `teste/teste.sql`, `teste/workflow.mjs` | O teste do SQL num Postgres local (que some no fim) e o dos nós de código do workflow. |
@@ -55,7 +55,18 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
   lembrança errada conta erro no IP, e o desafio da passkey tem um teto de 60 por hora por IP.
 - **Nada diz quem é cliente:** o "Criar conta", o "Convidar", o "Trocar o e-mail" e a troca pelo dono respondem igual
   quando o e-mail já tem conta (com um código que nunca vale, quando há código), e só o dono daquele e-mail recebe o
-  aviso. O "Convidar" e a troca pelo dono passam pelos limites de envio e por um teto de 20 por dia por conta.
+  aviso. O "Convidar" e a troca pelo dono passam pelos limites de envio e por um teto de 20 por dia por conta. **A lista
+  de Pessoas também não diz:** o convidado que já entra noutra conta fica numa tabela própria (`convites`) e aparece
+  como "Convidado", igual a quem não tem conta, com um id sorteado do mesmo formato (o `ref`, nas duas tabelas), os
+  mesmos campos e a ordem pelo e-mail (nunca pela data); a troca do e-mail de alguém da equipe para um e-mail que já tem conta
+  tira o antigo e mostra o novo como convidado, igual a uma troca comum. Se o e-mail ficar livre no prazo do convite (a
+  pessoa saiu da outra conta), a primeira entrada pelo código vira o convite de verdade.
+- **Remover alguém da equipe** (Pessoas › "Remover", só o dono, com a confirmação recente do Face ID, ou a entrada
+  pelo código há pouco em quem não tem chave): a pessoa perde a entrada na hora (as sessões, os aparelhos lembrados, os
+  códigos em aberto e as chaves dela saem) e recebe um aviso; o convite ainda não usado só deixa de valer. **O e-mail de
+  quem saiu fica livre** para criar conta ou ser convidado de novo (o e-mail é único só entre quem não saiu), e o
+  convite que venceu sem uso também não trava o e-mail. A pessoa removida fica no banco só para o histórico e sai na
+  limpeza 12 meses depois (NIST SP 800-63B-4, a invalidação dos autenticadores; OWASP, Session Management).
 - No "Criar conta", o nome e o WhatsApp de um pedido só chegam ao lead com o código certo (antes, ninguém provou que é
   dono do e-mail); o lead novo fica gravado já no primeiro passo.
 - E-mail que não existe recebe a mesma resposta, no mesmo tempo, e nenhum e-mail.
@@ -82,21 +93,21 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
 7. **Libere o `crypto` no n8n:** `NODE_FUNCTION_ALLOW_BUILTIN=crypto`.
 8. **Ligue a limpeza:** `SELECT painel_entrada.limpar();` uma vez por dia.
 9. **A Política da empresa** diz o lead, a base legal e o prazo, no mesmo PR que liga o kit.
-10. **Prove no aparelho de verdade:** criar conta, entrar pelo código, ativar o Face ID, sair, entrar com o Face ID e
+10. **Confira que o Traefik grava o IP de quem pede.** Os limites por IP contam pelo `x-real-ip` (senão, pelo primeiro
+   `x-forwarded-for`); se o proxy deixar passar o cabeçalho que o pedido trouxe, quem pede troca de "IP" a cada pedido e
+   fura os limites por IP. O Traefik do Dokploy apaga os `X-Forwarded-*` e o `X-Real-Ip` que chegam de fora e grava o
+   IP da conexão, **desde que o ponto de entrada não confie no pedido**
+   ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)). Como conferir:
+   - no Dokploy, em Traefik › `traefik.yml`, os `entryPoints` `web` e `websecure` **não** têm
+     `forwardedHeaders.insecure: true`, e o `forwardedHeaders.trustedIPs`, se existir, tem só os IPs de um proxy ou CDN
+     que fica na frente (nunca uma faixa larga como `0.0.0.0/0`);
+   - a prova, uma vez: no n8n, abra o workflow `NN - Sistema - Entrada do painel`, toque no nó "Webhook (entrada)" e em "Listen for test
+     event"; mande um POST ao endereço de teste com o cabeçalho falso
+     `curl -X POST -H 'x-real-ip: 203.0.113.9' -H 'x-forwarded-for: 203.0.113.9' https://<n8n da empresa>/webhook-test/<caminho>`
+     (do computador ou de um atalho do app Atalhos); no nó, o `x-real-ip` que chegou tem de ser o IP de verdade de
+     quem mandou, nunca o `203.0.113.9`. Se vier o falso, corrija o `traefik.yml` antes de ligar a entrada.
+11. **Prove no aparelho de verdade:** criar conta, entrar pelo código, ativar o Face ID, sair, entrar com o Face ID e
     abrir de novo (lembrado), num iPhone, num iPad e num Android.
-
-## A conferir na instalação e o que ficou para decidir
-
-- **Na instalação, confira que o Traefik sempre grava o `X-Real-Ip`** (e substitui o que vier do navegador): os limites
-  por IP contam por ele (o workflow lê o `x-real-ip`, senão o primeiro `x-forwarded-for`). Se o proxy deixar passar o
-  cabeçalho que o pedido trouxe, quem pede pode trocar de "IP" a cada pedido e contornar os limites por IP.
-- **O e-mail removido fica travado:** o e-mail de entrada é único (um e-mail entra numa conta só), e quem sai fica
-  gravado como "removida"; esse e-mail não entra em outra conta nem volta a ser convidado (a decidir).
-- **Falta remover alguém da equipe:** o dono convida e troca o e-mail, mas o kit ainda não tem "Remover" em Pessoas
-  (a decidir: o fluxo, o que acontece com as sessões, as chaves e o histórico da pessoa).
-- **A lista de Pessoas ainda deixa perceber:** o "Convidar" e o "Trocar o e-mail" respondem igual quando o e-mail já
-  tem conta e nada muda no banco, mas o convidado não aparece na lista do dono depois (a decidir: mostrar o convite
-  pendente igual, ou aceitar o risco, que tem o limite de 20 por dia por conta).
 
 ## Como rodar os testes
 
@@ -105,7 +116,13 @@ su postgres -c "bash templates/entrada/painel/teste/rodar.sh"
 node templates/entrada/painel/teste/workflow.mjs
 ```
 
+O `rodar.sh` também prova a atualização: num banco novo, roda o SQL da `main` (o que uma empresa já rodou) e depois o
+novo, duas vezes, e o mesmo teste. Ele pega o SQL da `main` pelo git (`origin/main`); fora do repositório, passe o
+arquivo antigo em `SQL_ANTERIOR=/caminho/do/NNN_painel_entrada.sql`.
+
 Os casos: criar conta (o lead no primeiro passo, a conta com o mínimo, o e-mail que já tem conta, a Maria desligada e
 ligada), entrar (o código, o Face ID oferecido, o lembrado em 0 toques, a cópia, a passkey, as 2 horas), os limites de
 envio por quem pede, muitas tentativas, trocar o e-mail (o próprio, o da equipe e o do dono pela Central, com o aviso
-ao antigo), perdi o aparelho (tirar as chaves antigas), sair de todos e a limpeza do lead.
+ao antigo), perdi o aparelho (tirar as chaves antigas), sair de todos, a limpeza do lead, a lista de Pessoas que não diz
+quem é cliente e remover alguém da equipe (o normal, o pedido do Face ID e os erros; a entrada que cai na hora; o e-mail
+livre para criar conta e para um convite novo; o convite pendente que vira de verdade; o convite vencido; a limpeza).

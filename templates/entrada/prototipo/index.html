@@ -110,6 +110,7 @@ a { color: var(--cor-principal); }
 .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
 .lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
 .lista .item-texto { min-width: 0; }
+.lista .item-acoes { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 .lista .item-texto strong { display: block; }
 .lista .item-texto span { display: block; font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
 .rotulo-este { font-size: var(--letra-pequena); font-weight: 600; color: var(--cor-ok); }
@@ -668,7 +669,7 @@ a { color: var(--cor-principal); }
         <h3>Pessoas</h3>
         <ul class="lista">
           <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono · definido por SQL num PR</span></span></li>
-          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span><button class="botao botao--pequeno" type="button">Trocar o e-mail</button></li>
+          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span><button class="botao botao--pequeno" type="button">Remover</button></li>
         </ul>
         <div class="campo">
           <label for="c-conv">E-mail de quem convidar</label>
@@ -678,6 +679,80 @@ a { color: var(--cor-principal); }
           <button class="botao botao--principal" type="button">Convidar</button>
         </div>
         <p class="nota">O dono não tem tela: entra pelo SQL do kit, num PR do repositório da empresa. O primeiro acesso dele é Entrar → Código → Ativar o Face ID → Códigos de recuperação.</p>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">6. Pessoas: remover um administrador (o dono)</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Pessoas · "Remover"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Pessoas</span>
+        <h3>Pessoas</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono · definido por SQL num PR</span></span></li>
+          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador</span></span>
+            <span class="item-acoes"><button class="botao botao--pequeno" type="button">Trocar o e-mail</button><button class="botao botao--pequeno" type="button">Remover</button></span></li>
+          <li><span class="item-texto"><strong>caio@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
+        <p class="nota">Quem já entra tem "Trocar o e-mail" e "Remover"; o convite tem só "Remover" (o convite errado sai e outro é feito). Toques: menu, Pessoas, "Remover" e "Remover" na janela (4 + Face ID).</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · confirmar</strong><span class="estado estado--espera">Confirmando</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="6-rem-t">
+          <h3 id="6-rem-t">Remover bruno@exemplo.com.br?</h3>
+          <p>A pessoa sai dos administradores na hora: as sessões, os aparelhos lembrados, as chaves de acesso e os códigos de recuperação dela saem, e ela recebe um aviso. O e-mail fica livre para um convite novo. Pede o Face ID.</p>
+          <button class="botao botao--perigo-cheio" type="button">Remover</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · cortando a entrada</strong><span class="estado estado--espera">Espera</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="6-rem2-t">
+          <h3 id="6-rem2-t">Remover bruno@exemplo.com.br?</h3>
+          <div class="mensagem mensagem--espera" role="status"><span class="marca-estado">Espera</span>
+            <span><strong>Removendo.</strong>bruno@exemplo.com.br perde a entrada agora.</span></div>
+          <button class="botao botao--perigo-cheio" type="button" disabled aria-busy="true">Removendo…</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · o Face ID não confirmou</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="6-rem3-t">
+          <h3 id="6-rem3-t">Remover bruno@exemplo.com.br?</h3>
+          <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+            <span><strong>O Face ID não confirmou.</strong>Tente de novo.</span></div>
+          <button class="botao botao--perigo-cheio" type="button">Remover</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · feito</strong><span class="estado estado--normal">Pronto</span></p>
+      <div class="tela">
+        <span class="caminho">Pessoas</span>
+        <h3>Pessoas</h3>
+        <div class="mensagem mensagem--ok" role="status"><span class="marca-estado">Pronto</span>
+          <span><strong>bruno@exemplo.com.br saiu.</strong>A entrada caiu em todos os aparelhos.</span></div>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono · definido por SQL num PR</span></span></li>
+          <li><span class="item-texto"><strong>caio@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
       </div>
     </article>
 
@@ -936,6 +1011,80 @@ a { color: var(--cor-principal); }
           <button class="ligacao" role="menuitem" type="button">Sair</button>
         </div>
         <p class="nota">"Sair" encerra a sessão e esquece este aparelho (2 toques).</p>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">5. Pessoas: remover alguém da equipe (o dono)</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Pessoas · "Remover"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Pessoas</span>
+        <h3>Pessoas</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono da conta</span></span></li>
+          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Equipe</span></span>
+            <span class="item-acoes"><button class="botao botao--pequeno" type="button">Trocar o e-mail</button><button class="botao botao--pequeno" type="button">Remover</button></span></li>
+          <li><span class="item-texto"><strong>caio@exemplo.com.br</strong><span>Equipe · convite enviado, vale até 22/12</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
+        <p class="nota">Quem já entra tem "Trocar o e-mail" e "Remover"; o convite tem só "Remover" (o convite errado sai e outro é feito). O convidado que já tem conta noutra aparece igual ao que não tem: a lista não diz quem é cliente. Toques: menu, Pessoas, "Remover" e "Remover" na janela (4 + Face ID).</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · confirmar</strong><span class="estado estado--espera">Confirmando</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="5-rem-t">
+          <h3 id="5-rem-t">Remover bruno@exemplo.com.br?</h3>
+          <p>A pessoa sai da equipe na hora: as sessões, os aparelhos lembrados e as chaves de acesso dela saem, e ela recebe um aviso. O e-mail fica livre para um convite novo. Pede o Face ID.</p>
+          <button class="botao botao--perigo-cheio" type="button">Remover</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · cortando a entrada</strong><span class="estado estado--espera">Espera</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="5-rem2-t">
+          <h3 id="5-rem2-t">Remover bruno@exemplo.com.br?</h3>
+          <div class="mensagem mensagem--espera" role="status"><span class="marca-estado">Espera</span>
+            <span><strong>Removendo.</strong>bruno@exemplo.com.br perde a entrada agora.</span></div>
+          <button class="botao botao--perigo-cheio" type="button" disabled aria-busy="true">Removendo…</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · o Face ID não confirmou</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="5-rem3-t">
+          <h3 id="5-rem3-t">Remover bruno@exemplo.com.br?</h3>
+          <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+            <span><strong>O Face ID não confirmou.</strong>Tente de novo.</span></div>
+          <button class="botao botao--perigo-cheio" type="button">Remover</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Remover · feito</strong><span class="estado estado--normal">Pronto</span></p>
+      <div class="tela">
+        <span class="caminho">Pessoas</span>
+        <h3>Pessoas</h3>
+        <div class="mensagem mensagem--ok" role="status"><span class="marca-estado">Pronto</span>
+          <span><strong>bruno@exemplo.com.br saiu.</strong>A entrada caiu em todos os aparelhos.</span></div>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono da conta</span></span></li>
+          <li><span class="item-texto"><strong>caio@exemplo.com.br</strong><span>Equipe · convite enviado, vale até 22/12</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
       </div>
     </article>
 

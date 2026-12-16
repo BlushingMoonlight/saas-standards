@@ -36,26 +36,36 @@ ON CONFLICT (chave) DO NOTHING;
 
 CREATE TABLE IF NOT EXISTS central_entrada.pessoas (
   id            bigserial   PRIMARY KEY,
-  email         text        NOT NULL UNIQUE,
+  email         text        NOT NULL,
   nome          text        NOT NULL DEFAULT '',
   papel         text        NOT NULL CHECK (papel IN ('dono', 'administrador')),
   situacao      text        NOT NULL DEFAULT 'ativa' CHECK (situacao IN ('ativa', 'convidada', 'removida')),
   convite_ate   timestamptz,
   convidado_por bigint,
+  removida_em   timestamptz,
+  removida_por  bigint,
   user_handle   text        NOT NULL UNIQUE DEFAULT translate(rtrim(encode(gen_random_bytes(16), 'base64'), '='), '+/', '-_'),
   criada_em     timestamptz NOT NULL DEFAULT now()
 );
+-- Quem instalou o kit antes destas colunas: o ADD COLUMN vem antes dos COMMENT (que exigem a coluna). O e-mail único na
+-- tabela inteira sai: o e-mail é único só entre quem não saiu (o índice pessoas_email, abaixo), e o de quem saiu fica livre.
+ALTER TABLE central_entrada.pessoas DROP CONSTRAINT IF EXISTS pessoas_email_key;
+ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_em timestamptz;
+ALTER TABLE central_entrada.pessoas ADD COLUMN IF NOT EXISTS removida_por bigint;
 COMMENT ON TABLE central_entrada.pessoas IS 'Quem entra na Central: o dono (gravado por SQL num PR) e os administradores (por convite).';
 COMMENT ON COLUMN central_entrada.pessoas.id IS 'Número da pessoa.';
-COMMENT ON COLUMN central_entrada.pessoas.email IS 'E-mail de entrada, em minúsculas; o código só vai para este endereço.';
+COMMENT ON COLUMN central_entrada.pessoas.email IS 'E-mail de entrada, em minúsculas; o código só vai para este endereço. Único entre quem não foi removido (pessoas_email): o e-mail de quem saiu fica livre para ser convidado de novo.';
 COMMENT ON COLUMN central_entrada.pessoas.nome IS 'Primeiro nome para o "Olá" do aparelho lembrado; vazio = só "Olá".';
 COMMENT ON COLUMN central_entrada.pessoas.papel IS 'dono (só um ativo, pelo SQL do dono) ou administrador (por convite).';
 COMMENT ON COLUMN central_entrada.pessoas.situacao IS 'ativa, convidada (até entrar pela primeira vez) ou removida.';
 COMMENT ON COLUMN central_entrada.pessoas.convite_ate IS 'Até quando o convite vale (7 dias); vazio para quem já entrou.';
 COMMENT ON COLUMN central_entrada.pessoas.convidado_por IS 'Quem convidou (pessoas.id); vazio para o dono.';
+COMMENT ON COLUMN central_entrada.pessoas.removida_em IS 'Quando saiu (o "Remover" do dono em Pessoas, ou a troca do dono por SQL); vazio = não saiu.';
+COMMENT ON COLUMN central_entrada.pessoas.removida_por IS 'Quem removeu (pessoas.id do dono); vazio na troca do dono por SQL.';
 COMMENT ON COLUMN central_entrada.pessoas.user_handle IS 'Identificador aleatório da pessoa na passkey (user.id do WebAuthn); nunca o e-mail.';
 COMMENT ON COLUMN central_entrada.pessoas.criada_em IS 'Quando a pessoa foi gravada.';
 CREATE UNIQUE INDEX IF NOT EXISTS pessoas_um_dono ON central_entrada.pessoas ((papel)) WHERE papel = 'dono' AND situacao <> 'removida';
+CREATE UNIQUE INDEX IF NOT EXISTS pessoas_email ON central_entrada.pessoas (email) WHERE situacao <> 'removida';
 
 CREATE TABLE IF NOT EXISTS central_entrada.passkeys (
   id            bigserial   PRIMARY KEY,
@@ -145,7 +155,7 @@ COMMENT ON COLUMN central_entrada.lembrancas.vence_em IS 'criado_em + 90 dias (o
 COMMENT ON COLUMN central_entrada.lembrancas.ultimo_uso_em IS 'Último uso (30 dias sem uso = vencido).';
 COMMENT ON COLUMN central_entrada.lembrancas.ultimo_ip IS 'IP do último uso.';
 COMMENT ON COLUMN central_entrada.lembrancas.desativado_em IS 'Esquecido, sair, cópia, sair de todos, recuperação, troca do dono, reinício ou vencido.';
-COMMENT ON COLUMN central_entrada.lembrancas.motivo_fim IS 'esquecido, sair, copia, sair_todos, recuperacao, email_trocado, dono_trocado, reinicio ou vencido.';
+COMMENT ON COLUMN central_entrada.lembrancas.motivo_fim IS 'esquecido, sair, copia, sair_todos, recuperacao, email_trocado, dono_trocado, reinicio, removida ou vencido.';
 
 CREATE TABLE IF NOT EXISTS central_entrada.sessoes (
   id              bigserial   PRIMARY KEY,
@@ -177,7 +187,7 @@ COMMENT ON COLUMN central_entrada.sessoes.ultimo_uso_em IS 'Último pedido (30 m
 COMMENT ON COLUMN central_entrada.sessoes.ip IS 'IP ao abrir.';
 COMMENT ON COLUMN central_entrada.sessoes.navegador IS 'Aparelho e navegador ao abrir.';
 COMMENT ON COLUMN central_entrada.sessoes.encerrada_em IS 'Quando foi encerrada; vazio = aberta (se dentro do prazo).';
-COMMENT ON COLUMN central_entrada.sessoes.motivo_fim IS 'sair, sair_todos, esquecido, recuperacao, email_trocado, dono_trocado ou reinicio.';
+COMMENT ON COLUMN central_entrada.sessoes.motivo_fim IS 'sair, sair_todos, esquecido, recuperacao, email_trocado, dono_trocado, reinicio ou removida.';
 
 CREATE TABLE IF NOT EXISTS central_entrada.recuperacao (
   id           bigserial   PRIMARY KEY,
@@ -211,7 +221,7 @@ ALTER TABLE central_entrada.registro ADD COLUMN IF NOT EXISTS aparelho text;
 COMMENT ON TABLE central_entrada.registro IS 'O registro da entrada (12 meses). Nunca o código, a lembrança, a sessão nem a chave.';
 COMMENT ON COLUMN central_entrada.registro.id IS 'Número do registro.';
 COMMENT ON COLUMN central_entrada.registro.quando IS 'Quando aconteceu.';
-COMMENT ON COLUMN central_entrada.registro.evento IS 'entrada, erro, bloqueio, recuperacao, passkey_criada, passkey_removida, codigos_novos, aparelho_lembrado, aparelho_esquecido, copia, saida, saida_todos, convite, email_trocado, dono_definido, dono_trocado ou reinicio.';
+COMMENT ON COLUMN central_entrada.registro.evento IS 'entrada, erro, bloqueio, recuperacao, passkey_criada, passkey_removida, codigos_novos, aparelho_lembrado, aparelho_esquecido, copia, saida, saida_todos, convite, email_trocado, dono_definido, dono_trocado, reinicio ou pessoa_removida.';
 COMMENT ON COLUMN central_entrada.registro.pessoa_id IS 'A pessoa, quando se sabe.';
 COMMENT ON COLUMN central_entrada.registro.detalhes IS 'O que ajuda a entender (o motivo do erro, como entrou); nunca segredo.';
 COMMENT ON COLUMN central_entrada.registro.ip IS 'IP do pedido (os limites por IP contam por aqui).';
@@ -785,6 +795,7 @@ END $$;
 CREATE OR REPLACE FUNCTION central_entrada.pedido(p_acao text, p_sessao text, p_dados jsonb, p_ip text, p_nav text)
 RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE d jsonb := COALESCE(p_dados, '{}'); s central_entrada.sessoes; p central_entrada.pessoas; v_id bigint; v_email text; n int; v_antigo text;
+        v_sit text;
 BEGIN
   -- ---------- sem sessão
   IF p_acao = 'retomar' THEN RETURN central_entrada.retomar(d, p_ip, p_nav);
@@ -795,7 +806,7 @@ BEGIN
   ELSIF p_acao = 'recuperar' THEN RETURN central_entrada.recuperar(d, p_ip, p_nav);
   ELSIF p_acao NOT IN ('eu', 'passkey_opcoes', 'passkey_criar', 'seguranca', 'reconfirmar_desafio', 'aparelho_esquecer', 'sair',
                        'sair_todos', 'passkey_remover', 'codigos_novos', 'pessoas', 'convidar', 'pessoa_trocar_email',
-                       'chaves_antigas_remover') THEN
+                       'pessoa_remover', 'chaves_antigas_remover') THEN
     RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
   END IF;
 
@@ -854,7 +865,7 @@ BEGIN
         'Os códigos de recuperação foram trocados em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. Os antigos não valem mais.'));
   ELSIF p_acao = 'pessoas' THEN
     RETURN central_entrada.r(jsonb_build_object('ok', true, 'dono', p.papel = 'dono',
-      'pessoas', (SELECT COALESCE(jsonb_agg(jsonb_build_object('email', email, 'papel', papel, 'situacao', situacao, 'convite_ate', convite_ate)
+      'pessoas', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id::text, 'email', email, 'papel', papel, 'situacao', situacao, 'convite_ate', convite_ate)
                    ORDER BY papel = 'dono' DESC, criada_em), '[]')
                    FROM central_entrada.pessoas WHERE situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()))));
   ELSIF p_acao = 'convidar' THEN
@@ -866,7 +877,7 @@ BEGIN
     END IF;
     INSERT INTO central_entrada.pessoas (email, papel, situacao, convite_ate, convidado_por)
     VALUES (v_email, 'administrador', 'convidada', now() + interval '7 days', p.id)
-    ON CONFLICT (email) DO UPDATE SET papel = 'administrador', situacao = 'convidada', convite_ate = now() + interval '7 days', convidado_por = p.id
+    ON CONFLICT (email) WHERE situacao <> 'removida' DO UPDATE SET papel = 'administrador', situacao = 'convidada', convite_ate = now() + interval '7 days', convidado_por = p.id
     RETURNING id INTO v_id;
     PERFORM central_entrada.registrar('convite', s.pessoa_id, jsonb_build_object('convidado', v_id), p_ip, p_nav);
     RETURN central_entrada.r('{"ok": true}') || jsonb_build_object('email', central_entrada.email(v_id, 'convite para a Central',
@@ -898,7 +909,7 @@ BEGIN
     SELECT id, email INTO v_id, v_antigo FROM central_entrada.pessoas WHERE email = lower(btrim(COALESCE(d->>'email_atual', '')))
        AND papel = 'administrador' AND situacao <> 'removida' FOR UPDATE;
     IF v_id IS NULL THEN RETURN central_entrada.r('{"ok": false}'); END IF;
-    IF EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE email = v_email) THEN RETURN central_entrada.r('{"ok": false, "ja_entra": true}'); END IF;
+    IF EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE email = v_email AND situacao <> 'removida') THEN RETURN central_entrada.r('{"ok": false, "ja_entra": true}'); END IF;
     PERFORM central_entrada.encerrar_tudo(v_id, 'email_trocado', NULL);
     UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = v_id AND removida_em IS NULL;
     UPDATE central_entrada.recuperacao SET cancelado_em = now() WHERE pessoa_id = v_id AND usado_em IS NULL AND cancelado_em IS NULL;
@@ -912,6 +923,28 @@ BEGIN
       'emails', jsonb_build_array(central_entrada.email_para(v_antigo, 'e-mail de entrada trocado',
       'O dono da ' || central_entrada.cfg('marca') || ' trocou o seu e-mail de entrada para ' || central_entrada.mascarar(v_email)
       || '. Este e-mail não entra mais na Central, e as chaves de acesso e os aparelhos dele saíram. Se você não pediu a troca, fale com o dono da Central.')));
+  ELSIF p_acao = 'pessoa_remover' THEN
+    -- O dono remove um administrador, ou um convite (fluxo, seção 6.1). Pede o Face ID do dono (a ação perigosa, ADR
+    -- 0022, decisão 4). A pessoa perde a entrada na hora: as sessões, os aparelhos lembrados, os códigos em aberto, as
+    -- chaves e os códigos de recuperação dela saem (NIST SP 800-63B-4, a invalidação; OWASP, Session Management). O
+    -- e-mail fica livre para ser convidado de novo; o histórico fica no registro.
+    IF p.papel <> 'dono' THEN RETURN central_entrada.r('{"ok": false, "so_dono": true}'); END IF;
+    IF NOT central_entrada.faceid_recente(s.id, interval '5 minutes') THEN RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
+    SELECT id, email, situacao INTO v_id, v_antigo, v_sit FROM central_entrada.pessoas
+     WHERE id = CASE WHEN COALESCE(d->>'id', '') ~ '^\d{1,18}$' THEN (d->>'id')::bigint END
+       AND papel = 'administrador' AND situacao <> 'removida' FOR UPDATE;
+    IF v_id IS NULL THEN RETURN central_entrada.r('{"ok": false, "nao_achou": true}'); END IF;
+    PERFORM central_entrada.encerrar_tudo(v_id, 'removida', NULL);
+    UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = v_id AND removida_em IS NULL;
+    UPDATE central_entrada.recuperacao SET cancelado_em = now() WHERE pessoa_id = v_id AND usado_em IS NULL AND cancelado_em IS NULL;
+    UPDATE central_entrada.pessoas SET situacao = 'removida', convite_ate = NULL, removida_em = now(), removida_por = p.id WHERE id = v_id;
+    PERFORM central_entrada.registrar('pessoa_removida', v_id, jsonb_build_object('por', p.id), p_ip, p_nav);
+    -- Quem já entrava recebe o aviso; o convite que nunca foi usado, não.
+    RETURN central_entrada.r('{"ok": true}') || CASE WHEN v_sit = 'ativa' THEN jsonb_build_object('email',
+      central_entrada.email_para(v_antigo, 'você saiu da Central',
+      'O dono da ' || central_entrada.cfg('marca') || ' tirou você dos administradores. Este e-mail não entra mais na Central, e as '
+      || 'sessões, os aparelhos lembrados, as chaves de acesso e os códigos de recuperação dele saíram. Se isso não era esperado, fale com o dono.'))
+      ELSE '{}' END;
   END IF;
   RETURN central_entrada.r('{"ok": false, "acao_invalida": true}');
 END $$;
@@ -933,11 +966,11 @@ BEGIN
     PERFORM central_entrada.encerrar_tudo(v_antigo.id, 'dono_trocado', NULL);
     UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = v_antigo.id AND removida_em IS NULL;
     UPDATE central_entrada.recuperacao SET cancelado_em = now() WHERE pessoa_id = v_antigo.id AND usado_em IS NULL AND cancelado_em IS NULL;
-    UPDATE central_entrada.pessoas SET situacao = 'removida' WHERE id = v_antigo.id;
+    UPDATE central_entrada.pessoas SET situacao = 'removida', removida_em = now() WHERE id = v_antigo.id;
   END IF;
   INSERT INTO central_entrada.pessoas (email, nome, papel, situacao)
   VALUES (v_email, COALESCE(btrim(p_nome), ''), 'dono', 'ativa')
-  ON CONFLICT (email) DO UPDATE SET papel = 'dono', situacao = 'ativa', convite_ate = NULL, nome = COALESCE(NULLIF(btrim(p_nome), ''), central_entrada.pessoas.nome)
+  ON CONFLICT (email) WHERE situacao <> 'removida' DO UPDATE SET papel = 'dono', situacao = 'ativa', convite_ate = NULL, nome = COALESCE(NULLIF(btrim(p_nome), ''), central_entrada.pessoas.nome)
   RETURNING id INTO v_id;
   PERFORM central_entrada.registrar(CASE WHEN v_antigo.id IS NULL THEN 'dono_definido' ELSE 'dono_trocado' END, v_id,
     jsonb_build_object('antigo', v_antigo.id), '', 'SQL por PR');
@@ -971,5 +1004,13 @@ BEGIN
   GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('aparelhos', n);
   DELETE FROM central_entrada.passkeys WHERE removida_em < now() - interval '30 days';
   DELETE FROM central_entrada.recuperacao WHERE COALESCE(usado_em, cancelado_em) < now() - interval '30 days';
+  -- A pessoa removida some 12 meses depois (o mesmo prazo do registro), quando nada mais aponta para ela.
+  DELETE FROM central_entrada.pessoas x WHERE x.situacao = 'removida' AND x.removida_em < now() - interval '12 months'
+     AND NOT EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE pessoa_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM central_entrada.lembrancas WHERE pessoa_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM central_entrada.sessoes WHERE pessoa_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM central_entrada.recuperacao WHERE pessoa_id = x.id)
+     AND NOT EXISTS (SELECT 1 FROM central_entrada.desafios WHERE pessoa_id = x.id);
+  GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('removidas', n);
   RETURN r;
 END $$;

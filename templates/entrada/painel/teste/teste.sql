@@ -271,18 +271,31 @@ BEGIN
   r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.8.1', 'Mac · Safari');
   v_s := r->'resposta'->>'sessao';
   v_gil := (SELECT id FROM painel_entrada.pessoas WHERE email = 'gil@exemplo.com.br'); v_conta := (SELECT conta_id FROM painel_entrada.pessoas WHERE id = v_gil);
-  -- 1) "Convidar" um e-mail que já tem conta: a mesma resposta de um e-mail livre; nada muda; o e-mail que sai é o aviso.
+  -- 1) "Convidar" um e-mail que já tem conta: a mesma resposta de um e-mail livre; a pessoa não muda de conta; o e-mail
+  --    que sai é o aviso; e a lista do Gil mostra o convite igual ao de quem não tem conta (saas-standards#113).
   v_n := (SELECT count(*) FROM painel_entrada.pessoas);
   r := painel_entrada.pedido('convidar', v_s, '{"email": "ana.outra@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
   ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'texto' LIKE '%já entra numa conta%', 'convidar quem já tem conta: ok e o aviso ' || r::text;
   ASSERT (SELECT count(*) FROM painel_entrada.pessoas) = v_n AND (SELECT conta_id <> v_conta FROM painel_entrada.pessoas WHERE email = 'ana.outra@exemplo.com.br'), 'nada muda no banco';
   r := painel_entrada.pedido('convidar', v_s, '{"email": "hugo@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
   ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'texto' LIKE '%Você foi convidado%', 'e-mail livre: a mesma resposta, com o convite';
-  -- 1) "Trocar o e-mail" de alguém da equipe para um e-mail que já tem conta: a mesma resposta, nada muda.
+  r := painel_entrada.pedido('pessoas', v_s, '{}', '10.1.8.1', 'Mac · Safari');
+  ASSERT (SELECT count(*) FROM jsonb_array_elements(r->'resposta'->'pessoas') e
+           WHERE e->>'email' IN ('ana.outra@exemplo.com.br', 'hugo@exemplo.com.br') AND e->>'situacao' = 'convidada' AND e->>'papel' = 'equipe' AND e->>'nome' = '') = 2,
+    'na lista, o convidado que já tem conta e o que não tem aparecem iguais ' || r::text;
+  -- 1) "Trocar o e-mail" de alguém da equipe para um e-mail que já tem conta: a mesma resposta e o mesmo efeito na lista
+  --    (o e-mail antigo sai, o novo aparece como convidado); só o dono do e-mail novo recebe o aviso de que já entra.
   UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_s);
   r := painel_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "hugo@exemplo.com.br", "email_novo": "ana.outra@exemplo.com.br"}', '10.1.8.5', 'Mac · Safari');
-  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'para' = 'ana.outra@exemplo.com.br' AND NOT r ? 'emails', 'troca para quem já tem conta: ok, nada muda ' || r::text;
-  ASSERT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = 'hugo@exemplo.com.br'), 'o Hugo continua com o e-mail dele';
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'para' = 'ana.outra@exemplo.com.br' AND r->'email'->>'texto' LIKE '%já entra numa conta%'
+     AND r->'emails'->0->>'para' = 'hugo@exemplo.com.br', 'troca para quem já tem conta: a mesma resposta, e o aviso ao antigo ' || r::text;
+  ASSERT (SELECT situacao = 'removida' FROM painel_entrada.pessoas WHERE email = 'hugo@exemplo.com.br'), 'o e-mail antigo sai, como numa troca';
+  ASSERT (SELECT conta_id <> v_conta FROM painel_entrada.pessoas WHERE email = 'ana.outra@exemplo.com.br' AND situacao <> 'removida'), 'a Ana Outra não muda de conta';
+  r := painel_entrada.pedido('pessoas', v_s, '{}', '10.1.8.1', 'Mac · Safari');
+  ASSERT NOT r->'resposta'->'pessoas' @> '[{"email": "hugo@exemplo.com.br"}]' AND r->'resposta'->'pessoas' @> '[{"email": "ana.outra@exemplo.com.br", "situacao": "convidada"}]',
+    'na lista: o Hugo saiu e o e-mail novo aparece como convidado ' || r::text;
+  ASSERT (SELECT e->>'id' FROM jsonb_array_elements(r->'resposta'->'pessoas') e WHERE e->>'email' = 'ana.outra@exemplo.com.br') ~ '^[A-Za-z0-9_-]{16}$',
+    'o convite pendente da troca tem um id sorteado';
   -- 2) Os limites: o mesmo e-mail (1 por minuto) e o teto de 20 convites por dia por conta.
   r := painel_entrada.pedido('convidar', v_s, '{"email": "hugo@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
   ASSERT r->'resposta'->>'limite' = 'true', 'convidar de novo antes de 1 minuto: limite';
@@ -293,6 +306,8 @@ BEGIN
   r := painel_entrada.pedido('convidar', v_s, '{"email": "p99@exemplo.com.br"}', '10.1.8.99', 'Mac · Safari');
   ASSERT r->'resposta'->>'limite' = 'true' AND r->'resposta'->>'por_conta' = 'true', '20 convites (e trocas) por dia por conta ' || r::text;
   ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = 'p99@exemplo.com.br'), 'o 21º não grava ninguém';
+  -- O limite vale igual para o convite pendente (quem já tem conta): nada grava depois do teto.
+  ASSERT (SELECT count(*) FROM painel_entrada.convites WHERE conta_id = v_conta AND fim_em IS NULL) = 1, 'um convite pendente só, renovado';
   RAISE NOTICE 'ok: 8.1 e 8.2 o convidar e a troca pelo dono não dizem quem é cliente e têm limite (e-mail, IP e 20 por dia por conta)';
 
   -- 3) O "Criar conta" de novo, com outro nome e outro WhatsApp, não muda o lead antes do código certo.
@@ -314,5 +329,118 @@ BEGIN
   PERFORM painel_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', repeat('a', 64)), '10.1.8.201', 'Mac · Safari');
   ASSERT (SELECT count(*) FROM painel_entrada.registro WHERE evento = 'erro' AND ip = '10.1.8.201') = 1, 'a lembrança errada conta erro no IP';
   RAISE NOTICE 'ok: 8.5 o teto por IP da passkey e a lembrança errada';
+END $$;
+
+-- ===================================================================== 9) remover alguém da equipe e o e-mail livre de novo
+DO $$
+DECLARE r jsonb; v_lia text; v_mo text; v_rui text; v_tom text; v_lembr text; v_conta_lia bigint; v_rui_id bigint; v_id text;
+BEGIN
+  -- Duas contas: a da Lia e a do Mo. O Mo convida o Tom, e o Tom entra (fica ativo na conta do Mo).
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Lia", "email": "lia@exemplo.com.br", "whatsapp": "4733331111", "aceite": true}', '10.1.9.1', 'iPad · Safari');
+  v_lia := (painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.1', 'iPad · Safari'))->'resposta'->>'sessao';
+  v_conta_lia := (SELECT conta_id FROM painel_entrada.pessoas WHERE email = 'lia@exemplo.com.br');
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Mo", "email": "mo@exemplo.com.br", "whatsapp": "4733332222", "aceite": true}', '10.1.9.2', 'iPad · Safari');
+  v_mo := (painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.2', 'iPad · Safari'))->'resposta'->>'sessao';
+  PERFORM painel_entrada.pedido('convidar', v_mo, '{"email": "tom@exemplo.com.br"}', '10.1.9.2', 'iPad · Safari');
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('tom@exemplo.com.br');
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "tom@exemplo.com.br"}', '10.1.9.3', 'iPhone · Safari');
+  v_tom := (painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.3', 'iPhone · Safari'))->'resposta'->>'sessao';
+  ASSERT v_tom IS NOT NULL, 'o Tom entra na conta do Mo';
+
+  -- A Lia convida o Rui (sem conta) e o Tom (já entra na conta do Mo): os dois aparecem iguais, como convidados.
+  PERFORM painel_entrada.pedido('convidar', v_lia, '{"email": "rui@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('tom@exemplo.com.br');
+  r := painel_entrada.pedido('convidar', v_lia, '{"email": "tom@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb, 'convidar o Tom: a mesma resposta';
+  r := painel_entrada.pedido('pessoas', v_lia, '{}', '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta'->'pessoas' @> '[{"email": "rui@exemplo.com.br", "situacao": "convidada", "papel": "equipe", "nome": ""}, {"email": "tom@exemplo.com.br", "situacao": "convidada", "papel": "equipe", "nome": ""}]',
+    'o convidado que já tem conta aparece igual ' || r::text;
+  ASSERT (SELECT count(DISTINCT (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(e) k)) FROM jsonb_array_elements(r->'resposta'->'pessoas') e) = 1, 'os mesmos campos em todos';
+  -- A resposta é igual nos dois casos (saas-standards#114): tirando o e-mail e o id, os valores batem, e o id dos dois é
+  -- um sorteado do mesmo formato, que não diz de qual tabela veio.
+  ASSERT (SELECT count(DISTINCT (e - 'email' - 'id')) FROM jsonb_array_elements(r->'resposta'->'pessoas') e
+           WHERE e->>'email' IN ('rui@exemplo.com.br', 'tom@exemplo.com.br')) = 1, 'o Rui (sem conta) e o Tom (com conta) iguais ' || r::text;
+  ASSERT (SELECT bool_and(e->>'id' ~ '^[A-Za-z0-9_-]{16}$') FROM jsonb_array_elements(r->'resposta'->'pessoas') e), 'todo id é sorteado, no mesmo formato';
+  ASSERT (SELECT array_agg(x.e->>'email' ORDER BY x.n) FROM jsonb_array_elements(r->'resposta'->'pessoas') WITH ORDINALITY x(e, n)) =
+         ARRAY['lia@exemplo.com.br', 'rui@exemplo.com.br', 'tom@exemplo.com.br']::text[], 'a ordem é o dono e depois o e-mail, não a data';
+
+  -- O Rui entra e ativa uma chave; fica com o aparelho lembrado.
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('rui@exemplo.com.br');
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "rui@exemplo.com.br"}', '10.1.9.4', 'iPhone · Safari');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.4', 'iPhone · Safari');
+  v_rui := r->'resposta'->>'sessao'; v_lembr := r->'resposta'->>'lembranca';
+  PERFORM painel_entrada.pedido('lembranca_usada', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.9.4', 'iPhone · Safari');
+  v_rui_id := (SELECT id FROM painel_entrada.pessoas WHERE email = 'rui@exemplo.com.br' AND situacao = 'ativa');
+  INSERT INTO painel_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo, aparelho) VALUES (v_rui_id, 'cred-rui', pg_temp.chave_falsa(), -7, 'iPhone');
+
+  -- Os casos de erro: sem a confirmação recente, pede o Face ID; quem é da equipe não remove; o dono não sai por aqui.
+  UPDATE painel_entrada.sessoes SET criada_em = now() - interval '1 hour', faceid_em = NULL WHERE token_hash = painel_entrada.sha(v_lia);
+  r := painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE id = v_rui_id)), '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'pedir_faceid' = 'true', 'remover pede o Face ID ' || r::text;
+  ASSERT (painel_entrada.pedido('pessoa_remover', v_rui, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE id = v_rui_id)), '10.1.9.4', 'iPhone · Safari'))->'resposta'->>'so_dono' = 'true', 'só o dono remove';
+  UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_lia);
+  ASSERT (painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE email = 'lia@exemplo.com.br')), '10.1.9.1', 'iPad · Safari'))->'resposta'->>'nao_achou' = 'true', 'o dono não se remove';
+  ASSERT (painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE email = 'tom@exemplo.com.br' AND situacao = 'ativa')), '10.1.9.1', 'iPad · Safari'))->'resposta'->>'nao_achou' = 'true', 'nem alguém de outra conta';
+
+  -- O caso normal: a Lia remove o Rui, que perde a entrada na hora (a sessão, o aparelho lembrado e a chave) e recebe o aviso.
+  r := painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE id = v_rui_id)), '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'para' = 'rui@exemplo.com.br' AND r->'email'->>'assunto' LIKE '%saiu da equipe', 'remover: ok e o aviso ' || r::text;
+  ASSERT (painel_entrada.pedido('eu', v_rui, '{}', '10.1.9.4', 'iPhone · Safari'))->'resposta'->>'sair' = 'true', 'a sessão do Rui cai na hora';
+  ASSERT (painel_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.9.4', 'iPhone · Safari'))->'resposta'->>'ok' = 'false', 'o aparelho lembrado não abre mais';
+  ASSERT painel_entrada.passkey_chave('cred-rui') = '{}'::jsonb, 'a chave do Rui sai';
+  ASSERT NOT (painel_entrada.pedido('pessoas', v_lia, '{}', '10.1.9.1', 'iPad · Safari'))->'resposta'->'pessoas' @> '[{"email": "rui@exemplo.com.br"}]', 'o Rui sai da lista';
+  ASSERT EXISTS (SELECT 1 FROM painel_entrada.registro WHERE evento = 'pessoa_removida' AND pessoa_id = v_rui_id), 'o registro guarda o histórico';
+
+  -- O e-mail fica livre: a Lia convida o Rui de novo; o convite nunca usado sai sem aviso; e o Rui cria a conta dele.
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('rui@exemplo.com.br');
+  r := painel_entrada.pedido('convidar', v_lia, '{"email": "rui@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'email'->>'texto' LIKE '%Você foi convidado%', 'o e-mail removido pode ser convidado de novo ' || r::text;
+  v_id := (SELECT ref FROM painel_entrada.pessoas WHERE email = 'rui@exemplo.com.br' AND situacao = 'convidada');
+  r := painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', v_id), '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND NOT r ? 'email', 'tirar um convite não usado: sem aviso';
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('rui@exemplo.com.br');
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Rui", "email": "rui@exemplo.com.br", "whatsapp": "4733334444", "aceite": true}', '10.1.9.5', 'iPhone · Safari');
+  ASSERT r->'email'->>'assunto' LIKE '%código para criar a conta%', 'o e-mail removido cria conta ' || r::text;
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.5', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND (SELECT papel = 'dono' AND conta_id <> v_conta_lia FROM painel_entrada.pessoas WHERE email = 'rui@exemplo.com.br' AND situacao = 'ativa'), 'o Rui é dono da conta nova';
+  RAISE NOTICE 'ok: 9.1 remover alguém da equipe (o normal, os erros e o pedido do Face ID); a entrada cai na hora; o e-mail fica livre';
+
+  -- O convite pendente do Tom: o Mo remove o Tom; o e-mail fica livre e o convite da Lia, ainda no prazo, vira de verdade.
+  UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_mo);
+  r := painel_entrada.pedido('pessoa_remover', v_mo, jsonb_build_object('id', (SELECT ref FROM painel_entrada.pessoas WHERE email = 'tom@exemplo.com.br' AND situacao = 'ativa')), '10.1.9.2', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o Mo remove o Tom';
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('tom@exemplo.com.br');
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "tom@exemplo.com.br"}', '10.1.9.6', 'iPhone · Safari');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.9.6', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND (SELECT conta_id = v_conta_lia FROM painel_entrada.pessoas WHERE email = 'tom@exemplo.com.br' AND situacao = 'ativa'),
+    'o convite pendente vira de verdade quando o e-mail fica livre ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.convites WHERE email = 'tom@exemplo.com.br' AND fim_em IS NULL), 'o convite pendente sai da tabela';
+  -- A troca comum sorteia outro id, como a troca para um e-mail que já tem conta (que vira convite pendente): iguais na lista.
+  v_id := (SELECT ref FROM painel_entrada.pessoas WHERE email = 'tom@exemplo.com.br' AND situacao = 'ativa');
+  UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_lia);
+  r := painel_entrada.pedido('pessoa_trocar_email', v_lia, '{"email_atual": "tom@exemplo.com.br", "email_novo": "tom2@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND (SELECT ref <> v_id FROM painel_entrada.pessoas WHERE email = 'tom2@exemplo.com.br'), 'a troca sorteia outro id';
+  -- Tirar um convite pendente (o id sorteado da lista).
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('mo@exemplo.com.br');
+  PERFORM painel_entrada.pedido('convidar', v_lia, '{"email": "mo@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  v_id := (SELECT e->>'id' FROM jsonb_array_elements((painel_entrada.pedido('pessoas', v_lia, '{}', '10.1.9.1', 'iPad · Safari'))->'resposta'->'pessoas') e WHERE e->>'email' = 'mo@exemplo.com.br');
+  ASSERT v_id ~ '^[A-Za-z0-9_-]{16}$', 'o convite pendente tem um id sorteado, como o de qualquer pessoa';
+  ASSERT (painel_entrada.pedido('pessoa_remover', v_mo, jsonb_build_object('id', v_id), '10.1.9.2', 'iPad · Safari'))->'resposta'->>'nao_achou' = 'true', 'o Mo não tira o convite da conta da Lia';
+  ASSERT (painel_entrada.pedido('pessoa_remover', v_lia, jsonb_build_object('id', v_id), '10.1.9.1', 'iPad · Safari'))->'resposta' = '{"ok": true}'::jsonb, 'a Lia tira o convite pendente';
+  ASSERT NOT (painel_entrada.pedido('pessoas', v_lia, '{}', '10.1.9.1', 'iPad · Safari'))->'resposta'->'pessoas' @> '[{"email": "mo@exemplo.com.br"}]', 'o convite sai da lista';
+  -- O convite que venceu sem uso também não trava o e-mail.
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('vel@exemplo.com.br');
+  PERFORM painel_entrada.pedido('convidar', v_lia, '{"email": "vel@exemplo.com.br"}', '10.1.9.1', 'iPad · Safari');
+  UPDATE painel_entrada.pessoas SET convite_ate = now() - interval '1 minute' WHERE email = 'vel@exemplo.com.br';
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('vel@exemplo.com.br');
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Vel", "email": "vel@exemplo.com.br", "whatsapp": "4733335555", "aceite": true}', '10.1.9.7', 'iPhone · Safari');
+  ASSERT r->'email'->>'assunto' LIKE '%código para criar a conta%', 'o convite vencido não trava o e-mail ' || r::text;
+  -- A limpeza tira a pessoa removida depois de 12 meses, quando nada mais aponta para ela.
+  UPDATE painel_entrada.pessoas SET removida_em = now() - interval '13 months' WHERE id = v_rui_id;
+  DELETE FROM painel_entrada.passkeys WHERE pessoa_id = v_rui_id; DELETE FROM painel_entrada.lembrancas WHERE pessoa_id = v_rui_id;
+  DELETE FROM painel_entrada.sessoes WHERE pessoa_id = v_rui_id; DELETE FROM painel_entrada.desafios WHERE pessoa_id = v_rui_id;
+  PERFORM painel_entrada.limpar();
+  ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE id = v_rui_id), 'a limpeza tira a pessoa removida há 12 meses';
+  RAISE NOTICE 'ok: 9.2 o convite pendente (igual na lista, vira de verdade com o e-mail livre, sai pelo "Remover"), o convite vencido e a limpeza';
 END $$;
 \echo 'Todos os testes do kit do painel passaram.'
