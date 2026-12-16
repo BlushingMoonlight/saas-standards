@@ -36,8 +36,10 @@ Atualizado em 14/12/2026, 23h40. O que está em aberto, de todos os projetos, fi
   domínio, Termos e Política próprios.
 - **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
 - **Meta:** com o motor pronto, uma área nova sai em um dia (o site do modelo, a configuração da marca e as ligações).
-- **Primeiro passo:** um Claude Code novo faz só a análise de viabilidade e tamanho (o prompt foi dado em 06/12).
-- **Pede um ADR novo,** porque muda a independência entre projetos (ADR 0011).
+- **Primeiro passo:** a análise de viabilidade e tamanho saiu em 16/12/2026
+  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)). **Em aberto:** as questões Q1 a Q8 dela.
+- **O ADR novo** (muda a independência entre projetos, ADR 0011) é o [ADR 0023](../adr/0023-motor-white-label.md),
+  proposto: um código, duas instalações (saúde e geral).
 
 ## 5. Painel e Central (o vocabulário de todas as empresas)
 
