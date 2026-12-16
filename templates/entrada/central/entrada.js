@@ -190,7 +190,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     }
     if (caso === 'bloqueado') {
       $('[data-intro]', tela).hidden = true;
-      mensagem(msg, 'espera', 'Muitas tentativas.', `Por segurança, a entrada por código está parada por 15 minutos neste aparelho. Tente de novo às ${r.ate_hora}. ${Face} ativado continua valendo.`);
+      mensagem(msg, 'espera', 'Muitas tentativas.', `Por segurança, a entrada por código está parada por 15 minutos. Tente de novo às ${r.ate_hora}.`);
       campo.value = ''; campo.disabled = true;
       principal.disabled = true; principal.textContent = `Entrar (às ${r.ate_hora})`;
       reenviar.hidden = true; outro.hidden = true;

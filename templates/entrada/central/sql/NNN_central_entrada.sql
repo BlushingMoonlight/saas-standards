@@ -474,7 +474,9 @@ BEGIN
   END IF;
   SELECT * INTO p FROM central_entrada.pessoas WHERE email = v_email
      AND (situacao = 'ativa' OR (situacao = 'convidada' AND convite_ate > now()));
-  r := central_entrada.resposta_bloqueio(p_ip, v_eh, central_entrada.aparelho_de(p.id, d->>'lembranca')); IF r IS NOT NULL THEN RETURN r; END IF;
+  -- E-mail sem conta: sempre aparelho desconhecido (senão o limite diferente diria que a conta não existe).
+  r := central_entrada.resposta_bloqueio(p_ip, v_eh, CASE WHEN p.id IS NOT NULL THEN central_entrada.aparelho_de(p.id, d->>'lembranca') END);
+  IF r IS NOT NULL THEN RETURN r; END IF;
   v_cod := lpad(((('x' || encode(gen_random_bytes(4), 'hex'))::bit(32)::bigint) % 1000000)::text, 6, '0');
   INSERT INTO central_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip)
   VALUES ('codigo', p.id, v_eh, central_entrada.sha(v_token), central_entrada.sha(v_cod), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80));
@@ -496,7 +498,8 @@ DECLARE v_ap text;
 BEGIN
   SELECT * INTO linha FROM central_entrada.desafios WHERE token_hash = central_entrada.sha(p_token) AND para = p_para FOR UPDATE;
   -- O limite conta pelo e-mail do desafio e pelo aparelho lembrado da pessoa (nunca para todos).
-  v_ap := central_entrada.aparelho_de(linha.pessoa_id, p_lembranca);
+  -- Desafio sem pessoa (e-mail sem conta): sempre aparelho desconhecido, com os mesmos limites de qualquer e-mail.
+  v_ap := CASE WHEN linha.pessoa_id IS NOT NULL THEN central_entrada.aparelho_de(linha.pessoa_id, p_lembranca) END;
   erro := central_entrada.resposta_bloqueio(p_ip, linha.email_hash, v_ap); IF erro IS NOT NULL THEN linha := NULL; RETURN; END IF;
   IF linha.id IS NULL OR linha.usado_em IS NOT NULL OR linha.expira_em <= now() OR linha.erros >= 5 THEN
     erro := central_entrada.r('{"ok": false, "vencido": true}'); linha := NULL; RETURN;
@@ -539,8 +542,10 @@ CREATE OR REPLACE FUNCTION central_entrada.recuperar(d jsonb, p_ip text, p_nav t
 DECLARE c record; v_cod text := upper(regexp_replace(COALESCE(d->>'codigo', ''), '[^A-Za-z0-9]', '', 'g')); v_rec bigint; s jsonb;
 BEGIN
   SELECT r.id INTO v_rec FROM central_entrada.recuperacao r JOIN central_entrada.desafios x ON x.pessoa_id = r.pessoa_id
-   WHERE x.token_hash = central_entrada.sha(d->>'desafio') AND r.codigo_hash = crypt(v_cod, r.codigo_hash)
-     AND r.usado_em IS NULL AND r.cancelado_em IS NULL;
+   WHERE x.token_hash = central_entrada.sha(d->>'desafio') AND x.para = 'recuperar' AND x.pessoa_id IS NOT NULL
+     AND x.usado_em IS NULL AND x.expira_em > now() AND x.erros < 5
+     AND r.usado_em IS NULL AND r.cancelado_em IS NULL
+     AND r.codigo_hash = crypt(v_cod, r.codigo_hash);   -- o bcrypt só roda nos códigos da pessoa de um desafio válido
   SELECT * INTO c FROM central_entrada.conferir_desafio('recuperar', d->>'desafio', v_rec IS NOT NULL, d->>'lembranca', p_ip, p_nav);
   IF c.erro IS NOT NULL THEN RETURN c.erro; END IF;
   UPDATE central_entrada.recuperacao SET usado_em = now() WHERE id = v_rec;
@@ -686,7 +691,7 @@ BEGIN
   IF s.lembranca_id IS NULL THEN v_lembr := central_entrada.lembrar(s.pessoa_id, s.id, s.como, p_ip, p_nav); END IF;
   -- Sem códigos, ou depois de entrar por um código de recuperação: 10 novos (o NIST, 4.2.1.1: o código usado sai e
   -- outro é dado no lugar; aqui a lista inteira é trocada, para a pessoa guardar uma lista só).
-  IF s.como = 'recuperacao' OR NOT EXISTS (SELECT 1 FROM central_entrada.recuperacao WHERE pessoa_id = s.pessoa_id AND usado_em IS NULL AND cancelado_em IS NULL) THEN
+  IF (s.como = 'recuperacao' AND s.restrita) OR NOT EXISTS (SELECT 1 FROM central_entrada.recuperacao WHERE pessoa_id = s.pessoa_id AND usado_em IS NULL AND cancelado_em IS NULL) THEN
     v_codigos := central_entrada.gerar_codigos(s.pessoa_id);
   END IF;
   PERFORM central_entrada.registrar('passkey_criada', s.pessoa_id, jsonb_build_object('sessao', s.id), p_ip, p_nav);
