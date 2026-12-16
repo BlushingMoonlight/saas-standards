@@ -17,6 +17,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     : /iPhone/.test(navigator.userAgent) ? 'iPhone' : ANDROID ? 'Android' : '';
   const FACE = ANDROID ? 'a digital' : 'o Face ID';
   const Face = ANDROID ? 'A digital' : 'O Face ID';
+  const COM_APARELHO = ['passkey_desafio', 'entrar_email', 'entrar_codigo', 'recuperar'];
   const estado = { email: '', desafio: '', reenviarEm: 0, timer: 0, codigos: [], conditional: null, aparelhos: 0 };
 
   // ---------- conversa com o n8n
@@ -26,6 +27,9 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
       const s = sessionStorage.getItem(SESSAO);
       if (s) cab['x-central-sessao'] = s;
       if (APARELHO) cab['x-central-aparelho'] = APARELHO;
+      // O aparelho lembrado tem o seu próprio limite de erros: quem erra de fora não o trava (o banco confere a lembrança).
+      const l = localStorage.getItem(LEMBRANCA);
+      if (l && COM_APARELHO.includes(acao) && !dados.lembranca) dados = { ...dados, lembranca: l };
       const r = await fetch(ENDERECO, { method: 'POST', headers: cab, body: JSON.stringify({ acao, dados }), cache: 'no-store', credentials: 'omit' });
       const j = await r.json();
       if (j && j.lembranca) guardarLembranca(j.lembranca);
@@ -186,7 +190,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     }
     if (caso === 'bloqueado') {
       $('[data-intro]', tela).hidden = true;
-      mensagem(msg, 'espera', 'Muitas tentativas.', `Por segurança, a entrada está parada por 15 minutos. Tente de novo às ${r.ate_hora}.`);
+      mensagem(msg, 'espera', 'Muitas tentativas.', `Por segurança, a entrada por código está parada por 15 minutos neste aparelho. Tente de novo às ${r.ate_hora}. ${Face} ativado continua valendo.`);
       campo.value = ''; campo.disabled = true;
       principal.disabled = true; principal.textContent = `Entrar (às ${r.ate_hora})`;
       reenviar.hidden = true; outro.hidden = true;
@@ -238,7 +242,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
   // ---------- Recuperar
   async function recuperar() {
     const tela = $('[data-tela="recuperar"]'); const campo = $('#e-rec'); const msg = $('[data-msg]', tela);
-    if (campo.value.replace(/[^A-Za-z0-9]/g, '').length !== 8) return campo.focus();
+    if (campo.value.replace(/[^A-Za-z0-9]/g, '').length !== 16) return campo.focus();
     const r = await pedido('recuperar', { desafio: estado.desafio, codigo: campo.value });
     if (r.ok && r.sessao) { sessionStorage.setItem(SESSAO, r.sessao); return ativarTela(); }
     if (r.errado && !r.vencido) {
@@ -382,9 +386,26 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     if (!r.ok) return;
     const tela = $('[data-sub="pessoas"]');
     $('[data-lista]', tela).replaceChildren(...r.pessoas.map(p => item(p.email, [[p.papel === 'dono' ? 'Dono · definido por SQL num PR'
-      : p.situacao === 'convidada' ? `Administrador · convite enviado, vale até ${dia(p.convite_ate)}` : 'Administrador']])));
+      : p.situacao === 'convidada' ? `Administrador · convite enviado, vale até ${dia(p.convite_ate)}` : 'Administrador']],
+      r.dono && p.papel !== 'dono' ? botaoPequeno('Trocar o e-mail', () => trocarEmail(p.email)) : null)));
     $$('[data-so-dono]', tela).forEach(el => { el.hidden = !r.dono; });
     mostrar('dentro', 'pessoas');
+  }
+
+  // O administrador perdeu o e-mail: o dono troca o e-mail de entrada dele (pede o Face ID do dono).
+  function trocarEmail(atual) {
+    const j = $('[data-janela="trocar-email"]');
+    estado.trocar = atual; $('[data-email-atual]', j).textContent = atual;
+    $('#e-novo').value = ''; $('[data-msg]', j).hidden = true; j.hidden = false; $('#e-novo').focus();
+  }
+  async function trocarEmailConfirmar() {
+    const j = $('[data-janela="trocar-email"]'); const campo = $('#e-novo');
+    if (!campo.checkValidity()) return campo.reportValidity();
+    const r = await perigosa('pessoa_trocar_email', { email_atual: estado.trocar, email_novo: campo.value.trim() });
+    if (r.ok) { j.hidden = true; return pessoas(); }
+    if (r.ja_entra) return mensagem($('[data-msg]', j), 'erro', 'Este e-mail já está na lista.', 'Use outro e-mail.');
+    if (r.email_invalido) return mensagem($('[data-msg]', j), 'erro', 'E-mail inválido.', 'Confira o endereço.');
+    falha($('[data-msg]', j));
   }
 
   // ---------- os toques
@@ -398,17 +419,31 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
       estado.email = campo.value.trim();
       mandarCodigo();
     });
-    // "Não consigo entrar": o caminho de volta começa pelo código no e-mail (fluxo, seção 5).
-    $('[data-acao="nao-consigo"]').addEventListener('click', () => $('#f-entrar').requestSubmit());
+    // "Não consigo entrar": as três saídas (não recebi o código, perdi o aparelho, perdi o e-mail); fluxo, seção 5.
+    $('[data-acao="nao-consigo"]').addEventListener('click', () => mostrar('nao-consigo'));
+    document.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-acao]');
+      if (!b) return;
+      const a = b.dataset.acao;
+      if (a === 'ir') {
+        if (b.dataset.para === 'nao-recebi') {
+          $('[data-tela="nao-recebi"] [data-se-email]').hidden = !estado.email;
+          $('[data-tela="nao-recebi"] [data-email]').textContent = estado.email;
+        }
+        clearInterval(estado.timer); mostrar(b.dataset.para);
+      }
+      if (a === 'voltar-entrar' || a === 'outro-email') { clearInterval(estado.timer); mostrar('entrar'); $('#e-email').focus(); }
+      if (a === 'sem-codigo') mostrar('sem-codigo');
+      // Sem e-mail digitado ainda, "Mandar outro código" leva ao campo do e-mail.
+      if (a === 'pedir-outro') { if (estado.email) mandarCodigo(); else { mostrar('entrar'); $('#e-email').focus(); } }
+    });
     $('#f-codigo').addEventListener('submit', ev => {
       ev.preventDefault();
       if ($('[data-principal]').dataset.modo === 'reenviar') return mandarCodigo();
       entrarCodigo();
     });
     $('[data-acao="reenviar"]').addEventListener('click', ev => { if (ev.currentTarget.getAttribute('aria-disabled') !== 'true') mandarCodigo(); });
-    $('[data-acao="outro-email"]').addEventListener('click', () => { clearInterval(estado.timer); mostrar('entrar'); $('#e-email').focus(); });
     $('#f-recuperar').addEventListener('submit', ev => { ev.preventDefault(); recuperar(); });
-    $('[data-acao="sem-codigo"]').addEventListener('click', () => mostrar('sem-codigo'));
     $('[data-acao="ativar"]').addEventListener('click', ev => {
       if (ev.currentTarget.dataset.modo === 'entrar-de-novo') { sairLocal(false); return; }
       ativar();
@@ -430,7 +465,9 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     });
     $('[data-acao="sair-todos-nao"]').addEventListener('click', () => { $('[data-janela="sair-todos"]').hidden = true; });
     $('[data-acao="sair-todos-sim"]').addEventListener('click', () => pedido('sair_todos'));
-    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $('[data-janela="sair-todos"]').hidden = true; });
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape') $$('[data-janela]').forEach(j => { j.hidden = true; }); });
+    $('#f-trocar').addEventListener('submit', ev => { ev.preventDefault(); trocarEmailConfirmar(); });
+    $('[data-acao="trocar-nao"]').addEventListener('click', () => { $('[data-janela="trocar-email"]').hidden = true; });
     $('#f-convidar').addEventListener('submit', async ev => {
       ev.preventDefault();
       const campo = $('#e-convite');

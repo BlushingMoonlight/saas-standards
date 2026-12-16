@@ -104,5 +104,30 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   sair de todos, e também a recuperação e o dono), o teste do workflow e o LEIA-ME de como uma empresa copia e liga. A prova real da passkey (o
   `getPublicKey()` e o contador 0 no iPhone, no iPad e no Android) fica para a primeira empresa que ligar o kit, com o
   n8n de verdade.
+- **15/12/2026, 22h25, duas decisões do Jean sobre o kit da Central** (saíram no kit, no fluxo e no protótipo em
+  16/12/2026):
+  1. **O "Não consigo entrar" ganhou o caminho de recuperação completo**, com a pesquisa primeiro. As fontes e o que cada
+     uma pede: o [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b/events/) (4.2, a recuperação: os códigos
+     guardados com 64 bits ou mais, resumo de mão única, limite de tentativas e um código novo no lugar do usado; o
+     código mandado por e-mail; os contatos de recuperação; no AAL2, dois códigos de métodos diferentes; aviso a cada
+     recuperação); a [OWASP Forgot Password](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html)
+     (a mesma resposta e o mesmo tempo para a conta que existe e a que não existe; limite por conta; nunca travar a conta
+     por pedidos de recuperação); a [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+     (o limite conta pela conta, sem virar negação de serviço); e o
+     [GitHub](https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/recovering-your-account-if-you-lose-your-2fa-credentials)
+     (os códigos de recuperação primeiro; a passkey dispensa a senha; sem nenhum fator, o suporte não devolve a conta),
+     como o Google, a Apple e a Microsoft (conferir o spam e reenviar com espera; a passkey sincronizada volta no aparelho
+     novo da mesma conta). O que saiu: a tela "Não consigo entrar" com as três saídas (não recebi o código; perdi o
+     aparelho ou o Face ID; perdi o acesso ao e-mail), os códigos de recuperação com 16 letras (80 bits; antes eram 40),
+     a lista trocada inteira depois de uma recuperação, a troca do e-mail do administrador pelo dono (o contato de
+     recuperação dele, com o Face ID do dono) e a tela Código que não afirma ter mandado ("Se este e-mail tiver acesso…").
+     O dono continua sem e-mail escondido num segredo do GitHub: com o Face ID, ele entra sem o e-mail; sem nada, é a
+     emergência por SQL num PR (Q4).
+  2. **O limite de erros deixou de valer para todos:** antes, 20 erros em 1 hora paravam a entrada de todos por 15
+     minutos, e alguém de fora podia travar a entrada do dono de propósito. Agora conta por aparelho lembrado (5 erros em
+     15 minutos param só ele), por e-mail para os aparelhos desconhecidos (10 em 15 minutos) e por IP com folga larga
+     (50 em 15 minutos), como a OWASP (o "device cookie") e o NIST (3.2.2) pedem; a passkey nunca para pelo e-mail. O
+     teste do SQL prova que o erro de um não trava o outro. O detalhe está na seção 5 do
+     [`fluxo.md`](../templates/entrada/fluxo.md).
 - **Próxima sessão:** o kit do painel (os clientes e os usuários), em `templates/entrada/painel/`, com a captura do
   lead da seção 5.1 do [`orquestrador/brainstorm.md`](../orquestrador/brainstorm.md).

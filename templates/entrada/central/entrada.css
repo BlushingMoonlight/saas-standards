@@ -82,7 +82,7 @@ a { color: var(--cor-principal); }
   color: var(--cor-texto-suave); background: var(--cor-fundo); }
 .sugestao-teclado b { color: var(--cor-texto); }
 .empurra { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-.codigos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
+.codigos { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(19ch + 20px), 1fr)); gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
 .codigos li { border: 1px solid var(--cor-borda); border-radius: 8px; padding: 6px 8px; text-align: center; }
 .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
 .lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
@@ -104,3 +104,7 @@ a { color: var(--cor-principal); }
 @media (prefers-reduced-motion: reduce) { .carregando { animation: none; } }
 .faceid { font-size: var(--letra-pequena); color: var(--cor-texto-suave); text-align: center; border: 1px dashed var(--cor-borda);
   border-radius: var(--canto-campo); padding: 8px; }
+
+/* Não consigo entrar: as três saídas, uma embaixo da outra */
+.opcoes { display: flex; flex-direction: column; gap: 10px; }
+.opcoes .botao { justify-content: flex-start; text-align: left; }

@@ -105,7 +105,7 @@ a { color: var(--cor-principal); }
   color: var(--cor-texto-suave); background: var(--cor-fundo); }
 .sugestao-teclado b { color: var(--cor-texto); }
 .empurra { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
-.codigos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
+.codigos { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(19ch + 20px), 1fr)); gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
 .codigos li { border: 1px solid var(--cor-borda); border-radius: 8px; padding: 6px 8px; text-align: center; }
 .lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
 .lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
@@ -115,6 +115,8 @@ a { color: var(--cor-principal); }
 .rotulo-este { font-size: var(--letra-pequena); font-weight: 600; color: var(--cor-ok); }
 .janela-fundo { background: rgba(0,0,0,.45); border-radius: var(--canto); padding: 24px 12px; min-height: 360px; display: flex; align-items: center; }
 .janela { background: var(--cor-superficie); border-radius: var(--canto); padding: var(--espaco); display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.opcoes { display: flex; flex-direction: column; gap: 10px; }
+.opcoes .botao { justify-content: flex-start; text-align: left; }
 .janela h3 { font-size: 20px; margin: 0; }
 .cabecalho-app { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .menu-conta { border: 1px solid var(--cor-borda); border-radius: var(--canto); padding: 4px 0; }
@@ -209,7 +211,7 @@ a { color: var(--cor-principal); }
       <div class="tela">
         <span class="tela-marca">Central Exemplo</span>
         <h3>Código</h3>
-        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>. Ele vale 10 minutos.</p>
+        <p>Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>. Ele vale 10 minutos.</p>
         <div class="campo">
           <label for="c-cod-1">Código</label>
           <input class="entrada entrada--codigo" id="c-cod-1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
@@ -227,7 +229,7 @@ a { color: var(--cor-principal); }
       <div class="tela">
         <span class="tela-marca">Central Exemplo</span>
         <h3>Código</h3>
-        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
+        <p>Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
         <div class="campo">
           <label for="c-cod-2">Código</label>
           <input class="entrada entrada--codigo entrada--erro" id="c-cod-2" value="482951" inputmode="numeric" aria-invalid="true" aria-describedby="c-cod-2-erro">
@@ -265,7 +267,7 @@ a { color: var(--cor-principal); }
         <span class="tela-marca">Central Exemplo</span>
         <h3>Código</h3>
         <div class="mensagem mensagem--espera" role="alert"><span class="marca-estado">Espera</span>
-          <span><strong>Muitas tentativas.</strong>Por segurança, a entrada está parada por 15 minutos. Tente de novo às 14h32.</span></div>
+          <span><strong>Muitas tentativas.</strong>Por segurança, a entrada por código está parada por 15 minutos neste aparelho. Tente de novo às 14h32. O Face ID ativado continua valendo.</span></div>
         <div class="campo">
           <label for="c-cod-4">Código</label>
           <input class="entrada entrada--codigo" id="c-cod-4" disabled placeholder="000000">
@@ -297,7 +299,7 @@ a { color: var(--cor-principal); }
       <div class="tela">
         <span class="tela-marca">Central Exemplo</span>
         <h3>Código</h3>
-        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
+        <p>Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
         <div class="mensagem mensagem--espera" role="status"><span class="marca-estado">Espera</span>
           <span><strong>Já mandamos 3 códigos nesta hora.</strong>Use o último que chegou ou peça outro às 15h05.</span></div>
         <div class="campo">
@@ -312,7 +314,7 @@ a { color: var(--cor-principal); }
     </article>
 
   </div>
-  <p class="nota">Limites do fluxo: 1 código por minuto, 3 por hora, 10 por dia; cada código aceita 5 erros; 5 erros do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; 20 erros no total em 1 hora bloqueiam todos por 15 minutos. O e-mail desconhecido recebe a mesma tela "Código" (não diz se a conta existe).</p>
+  <p class="nota">Limites do fluxo: 1 código por minuto, 3 por hora, 10 por dia; cada código aceita 5 erros; o limite de erros nunca vale para todos: 5 num aparelho lembrado param só ele; 10 num e-mail param esse e-mail só para os aparelhos desconhecidos; 50 num IP param esse IP só para eles (15 minutos cada). O e-mail desconhecido recebe a mesma tela "Código" (não diz se a conta existe).</p>
 
   <h3 class="grupo">3. Recuperar (a conta já tem passkey)</h3>
   <div class="grade">
@@ -325,7 +327,7 @@ a { color: var(--cor-principal); }
         <p class="suave">Esta conta tem chave de acesso. Para entrar sem ela, digite também um dos seus 10 códigos de recuperação.</p>
         <div class="campo">
           <label for="c-rec-1">Código de recuperação</label>
-          <input class="entrada entrada--codigo" id="c-rec-1" autocomplete="off" placeholder="XXXX-XXXX">
+          <input class="entrada entrada--codigo" id="c-rec-1" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX">
         </div>
         <div class="empurra">
           <button class="botao botao--principal" type="button">Entrar</button>
@@ -341,7 +343,7 @@ a { color: var(--cor-principal); }
         <h3>Recuperar o acesso</h3>
         <div class="campo">
           <label for="c-rec-2">Código de recuperação</label>
-          <input class="entrada entrada--codigo entrada--erro" id="c-rec-2" value="7KQ2-M9XA" aria-invalid="true" aria-describedby="c-rec-2-erro">
+          <input class="entrada entrada--codigo entrada--erro" id="c-rec-2" value="7KQ2-M9XA-3HDE-W4PB" aria-invalid="true" aria-describedby="c-rec-2-erro">
         </div>
         <div class="mensagem mensagem--erro" id="c-rec-2-erro" role="alert"><span class="marca-estado">Erro</span>
           <span><strong>Este código não vale.</strong>Ele está errado ou já foi usado. Restam 4 tentativas.</span></div>
@@ -363,6 +365,141 @@ a { color: var(--cor-principal); }
           <li>um SQL aprovado num PR apaga as chaves, os códigos e as sessões do dono;</li>
           <li>o dono entra de novo: e-mail, código e o Face ID.</li>
         </ol>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo" id="nao-consigo">3b. "Não consigo entrar" (as três saídas)</h3>
+  <p class="nota">Decisão do Jean de 15/12/2026. A resposta nunca diz se o e-mail tem conta; o limite de erros vale por e-mail, por aparelho lembrado e por IP (com folga larga), nunca para todos.</p>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Não consigo entrar</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Não consigo entrar</h3>
+        <p class="suave">O que aconteceu?</p>
+        <div class="opcoes">
+          <button class="botao" type="button">Não recebi o código</button>
+          <button class="botao" type="button">Perdi o aparelho ou o Face ID</button>
+          <button class="botao" type="button">Perdi o acesso ao e-mail</button>
+        </div>
+        <div class="empurra">
+          <div class="ligacoes"><button class="ligacao" type="button">Voltar para Entrar</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Não recebi o código</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Não recebi o código</h3>
+        <ol class="passos">
+          <li>Confira o spam, o lixo eletrônico e a aba Promoções. O código chega em até 1 minuto.</li>
+          <li>Confira o e-mail digitado: <strong>ana@exemplo.com.br</strong>. O código só vai para um e-mail que tem acesso à Central; se você foi convidado, use o e-mail do convite.</li>
+          <li>Peça outro código: um por minuto e até 3 por hora. O último que chegou é o que vale.</li>
+        </ol>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Mandar outro código</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Não recebi o código · limite de envios</strong><span class="estado estado--espera">Espera</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <div class="mensagem mensagem--espera" role="status"><span class="marca-estado">Espera</span>
+          <span><strong>Já mandamos 3 códigos nesta hora.</strong>Use o último que chegou ou peça outro às 15h10.</span></div>
+        <p>Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
+        <div class="campo">
+          <label for="c-cod-nr">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-nr" inputmode="numeric" placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button" aria-disabled="true">Mandar outro código às 15h10</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Perdi o aparelho ou o Face ID</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Perdi o aparelho ou o Face ID</h3>
+        <p>Trocou de iPhone com a mesma conta Apple? A chave vem pelo iCloud: volte e entre com o Face ID.</p>
+        <ol class="passos">
+          <li>Digite o seu e-mail e o código que chegar.</li>
+          <li>Digite um dos seus 10 códigos de recuperação.</li>
+          <li>Ative o Face ID neste aparelho e guarde os 10 códigos novos: os antigos deixam de valer.</li>
+        </ol>
+        <p class="suave">Os outros aparelhos saem e você recebe um aviso por e-mail. Se o aparelho perdido tinha uma chave só dele, remova-a depois em Segurança › Chaves de acesso.</p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar com o código no e-mail</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não tenho nenhum código</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Perdi o acesso ao e-mail</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Perdi o acesso ao e-mail</h3>
+        <ol class="passos">
+          <li><strong>Administrador:</strong> peça ao dono da Central para trocar o seu e-mail de entrada, em Pessoas. O convite chega no e-mail novo.</li>
+          <li><strong>Dono, com o Face ID:</strong> entre normalmente; o e-mail não é pedido. O e-mail do dono muda por um SQL aprovado num PR no repositório da empresa.</li>
+          <li><strong>Dono, sem o Face ID e sem o e-mail:</strong> o acesso volta só pela emergência.</li>
+        </ol>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Voltar para Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Ver a emergência</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Muitas tentativas de fora · o dono entra</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Olá, Ana</h3>
+        <p class="suave">Este aparelho está lembrado. Na Central, falta só o Face ID.</p>
+        <div class="faceid" role="status"><span class="carregando" aria-hidden="true"></span></div>
+        <p class="nota">O caso: alguém de fora errou o código 10 vezes no e-mail da Ana. O e-mail dela para só para os aparelhos desconhecidos; o iPad lembrado dela tem o limite dele, e o Face ID nunca para pelo e-mail. A tela não muda nada.</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Pessoas · "Trocar o e-mail"</strong><span class="estado estado--espera">Confirmando</span></p>
+      <div class="janela">
+        <h3>Trocar o e-mail de entrada</h3>
+        <p>De <strong>bruno@exemplo.com.br</strong>. As chaves, os aparelhos e os códigos do e-mail antigo saem; o convite vai para o novo e vale 7 dias. Pede o Face ID.</p>
+        <div class="campo">
+          <label for="c-novo">E-mail novo</label>
+          <input class="entrada" id="c-novo" type="email" value="bruno.novo@exemplo.com.br">
+        </div>
+        <button class="botao botao--principal" type="button">Trocar o e-mail</button>
+        <button class="botao" type="button">Cancelar</button>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Pessoas · "Trocar o e-mail" · já na lista</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="janela">
+        <h3>Trocar o e-mail de entrada</h3>
+        <div class="campo">
+          <label for="c-novo-2">E-mail novo</label>
+          <input class="entrada entrada--erro" id="c-novo-2" type="email" value="ana@exemplo.com.br" aria-invalid="true">
+        </div>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Este e-mail já está na lista.</strong>Use outro e-mail.</span></div>
+        <button class="botao botao--principal" type="button">Trocar o e-mail</button>
+        <button class="botao" type="button">Cancelar</button>
       </div>
     </article>
 
@@ -417,8 +554,8 @@ a { color: var(--cor-principal); }
         <h3>Guarde os códigos de recuperação</h3>
         <p class="suave">Guarde fora deste aparelho (impressos ou no app de senhas). Cada um vale uma vez. Eles não aparecem de novo.</p>
         <ul class="codigos" aria-label="Códigos inventados">
-          <li>4FQ7-2LMA</li><li>9TZK-81RD</li><li>C3VX-QW5N</li><li>HB6P-7JEY</li><li>M2KD-X8RS</li>
-          <li>P9AL-3CUF</li><li>R4NW-6GTB</li><li>V7EJ-Z1HQ</li><li>X5MC-K2PD</li><li>Z8YB-4NVL</li>
+          <li>4FQ7-2LMA-H8KD-W3PX</li><li>9TZK-81RD-QM4C-7VEB</li><li>C3VX-QW5N-2JTA-K9LF</li><li>HB6P-7JEY-5RDX-M2QC</li><li>M2KD-X8RS-L4AW-9HNE</li>
+          <li>P9AL-3CUF-V7KB-T2MD</li><li>R4NW-6GTB-8XQE-C5JH</li><li>V7EJ-Z1HQ-N3MP-4KWA</li><li>X5MC-K2PD-6YBR-J8TL</li><li>Z8YB-4NVL-D2HF-7QXC</li>
         </ul>
         <div class="empurra">
           <button class="botao botao--principal" type="button">Já guardei</button>
@@ -435,8 +572,8 @@ a { color: var(--cor-principal); }
         <div class="mensagem mensagem--ok" role="status"><span class="marca-estado">Pronto</span>
           <span><strong>Copiados.</strong>Cole no app de senhas antes de tocar em "Já guardei".</span></div>
         <ul class="codigos" aria-label="Códigos inventados">
-          <li>4FQ7-2LMA</li><li>9TZK-81RD</li><li>C3VX-QW5N</li><li>HB6P-7JEY</li><li>M2KD-X8RS</li>
-          <li>P9AL-3CUF</li><li>R4NW-6GTB</li><li>V7EJ-Z1HQ</li><li>X5MC-K2PD</li><li>Z8YB-4NVL</li>
+          <li>4FQ7-2LMA-H8KD-W3PX</li><li>9TZK-81RD-QM4C-7VEB</li><li>C3VX-QW5N-2JTA-K9LF</li><li>HB6P-7JEY-5RDX-M2QC</li><li>M2KD-X8RS-L4AW-9HNE</li>
+          <li>P9AL-3CUF-V7KB-T2MD</li><li>R4NW-6GTB-8XQE-C5JH</li><li>V7EJ-Z1HQ-N3MP-4KWA</li><li>X5MC-K2PD-6YBR-J8TL</li><li>Z8YB-4NVL-D2HF-7QXC</li>
         </ul>
         <div class="empurra">
           <button class="botao botao--principal" type="button">Já guardei</button>
@@ -531,7 +668,7 @@ a { color: var(--cor-principal); }
         <h3>Pessoas</h3>
         <ul class="lista">
           <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono · definido por SQL num PR</span></span></li>
-          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span></li>
+          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span><button class="botao botao--pequeno" type="button">Trocar o e-mail</button></li>
         </ul>
         <div class="campo">
           <label for="c-conv">E-mail de quem convidar</label>

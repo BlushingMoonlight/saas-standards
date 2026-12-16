@@ -52,6 +52,7 @@ BEGIN
          'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.0.1', 'iPad · Safari');
   ASSERT r->'resposta'->>'ok' = 'true', 'passkey criada: ' || r::text;
   ASSERT jsonb_array_length(r->'resposta'->'codigos') = 10, 'os 10 códigos de recuperação, uma vez';
+  ASSERT r->'resposta'->'codigos'->>0 ~ '^[2-9A-HJ-NP-Z]{4}(-[2-9A-HJ-NP-Z]{4}){3}$', 'cada código tem 16 letras (80 bits, o NIST pede 64 ou mais)';
   ASSERT r->'resposta'->>'lembranca' ~ '^[0-9a-f]{64}$', 'o aparelho ficou lembrado';
   ASSERT r->'email'->>'assunto' LIKE '%chave de acesso nova', 'o e-mail "Chave de acesso nova" sai sempre';
   -- O mesmo desafio de criação não vale duas vezes.
@@ -148,33 +149,76 @@ BEGIN
   RAISE NOTICE 'ok: o código vencido, o uso único e o limite de envios';
 END $$;
 
--- ===================================================================== 4) muitas tentativas
+-- ===================================================================== 4) muitas tentativas: o erro de um não trava o outro
+-- Decisão do Jean de 15/12/2026: nada para todos. Um de fora erra de propósito no e-mail da Ana; a Ana continua entrando
+-- pelo aparelho lembrado dela e pela passkey, e o Bruno continua pedindo código.
 DO $$
-DECLARE r jsonb; v_des text; i int;
+DECLARE r jsonb; v_des text; i int; v_ana bigint := (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br');
+        v_lembr text; v_bruno text;
 BEGIN
-  DELETE FROM central_entrada.desafios WHERE email_hash = central_entrada.sha('bruno@exemplo.com.br');
-  r := central_entrada.pedido('entrar_email', NULL, '{"email": "bruno@exemplo.com.br"}', '10.0.0.4', 'Mac · Safari');
+  DELETE FROM central_entrada.desafios WHERE email_hash IN (central_entrada.sha('bruno@exemplo.com.br'), central_entrada.sha('ana@exemplo.com.br'));
+  -- O aparelho lembrado da Ana (como depois de uma entrada completa).
+  v_lembr := central_entrada.lembrar(v_ana, NULL, 'passkey', '10.0.0.41', 'iPad · Safari');
+  -- 5 erros num desafio: ele morre (5 erros), mas nada para ainda (nem o e-mail, nem o IP).
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.4', 'Mac · Safari');
   v_des := r->'resposta'->>'desafio';
   FOR i IN 1..4 LOOP
     r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc'), '10.0.0.4', 'Mac · Safari');
     ASSERT r->'resposta'->>'errado' = 'true', 'erro ' || i;
   END LOOP;
   r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc'), '10.0.0.4', 'Mac · Safari');
-  ASSERT r->'resposta'->>'bloqueado' = 'true', '5 erros do mesmo IP em 15 minutos: bloqueado ' || r::text;
-  ASSERT r->'resposta'->>'ate_hora' ~ '^\d{2}h\d{0,2}$', 'diz a hora de tentar de novo';
-  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.4', 'Mac · Safari');
-  ASSERT r->'resposta'->>'bloqueado' = 'true', 'o IP bloqueado não pede código';
+  ASSERT r->'resposta'->>'vencido' = 'true' AND NOT r->'resposta' ? 'bloqueado', '5 erros: o desafio morre, nada para ' || r::text;
   ASSERT (SELECT erros FROM central_entrada.desafios WHERE token_hash = central_entrada.sha(v_des)) = 5, 'o desafio morreu com 5 erros';
-  DELETE FROM central_entrada.desafios WHERE email_hash = central_entrada.sha('ana@exemplo.com.br');
-  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.40', 'Mac · Safari');
-  ASSERT r->'resposta'->>'ok' = 'true', 'outro IP não fica bloqueado';
-  DELETE FROM central_entrada.registro WHERE ip = '10.0.0.4';
-  RAISE NOTICE 'ok: muitas tentativas (5 erros, desafio morto e o IP parado por 15 minutos)';
+  -- Mais 5 erros no e-mail da Ana, de aparelhos desconhecidos (10 em 15 minutos): o e-mail da Ana para para eles.
+  UPDATE central_entrada.desafios SET criado_em = criado_em - interval '2 hours' WHERE email_hash = central_entrada.sha('ana@exemplo.com.br');
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.42', 'Mac · Safari');
+  v_des := r->'resposta'->>'desafio';
+  FOR i IN 1..5 LOOP
+    r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc'), '10.0.0.42', 'Mac · Safari');
+  END LOOP;
+  ASSERT r->'resposta'->>'bloqueado' = 'true', '10 erros no mesmo e-mail em 15 minutos: parado ' || r::text;
+  ASSERT r->'resposta'->>'ate_hora' ~ '^\d{2}h\d{0,2}$', 'diz a hora de tentar de novo';
+  UPDATE central_entrada.desafios SET criado_em = criado_em - interval '2 hours' WHERE email_hash = central_entrada.sha('ana@exemplo.com.br');
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.43', 'Mac · Safari');
+  ASSERT r->'resposta'->>'bloqueado' = 'true', 'outro aparelho desconhecido, outro IP: o e-mail da Ana segue parado para ele';
+  -- O erro de um não trava o outro: o Bruno, do mesmo IP de quem errou, pede código normalmente.
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "bruno@exemplo.com.br"}', '10.0.0.42', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o e-mail do Bruno não para pelos erros no da Ana';
+  v_bruno := r->'resposta'->>'desafio';
+  -- A Ana, no aparelho lembrado dela, não para: pede o código e entra no fluxo dela.
+  r := central_entrada.pedido('entrar_email', NULL, jsonb_build_object('email', 'ana@exemplo.com.br', 'lembranca', v_lembr), '10.0.0.43', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o aparelho lembrado da Ana não para pelos erros de fora ' || r::text;
+  -- E a passkey da Ana, de qualquer aparelho, nunca para pelo e-mail (ela não se adivinha).
+  r := central_entrada.pedido('passkey_desafio', NULL, '{}', '10.0.0.44', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'a passkey não para pelo limite do e-mail';
+  ASSERT central_entrada.bloqueado_ate('10.0.0.44', NULL, NULL) IS NULL, 'a entrada pela passkey só olha o aparelho e o IP';
+  -- O aparelho lembrado tem o contador dele: 5 erros param só ele.
+  UPDATE central_entrada.desafios SET criado_em = criado_em - interval '2 hours' WHERE email_hash = central_entrada.sha('ana@exemplo.com.br');
+  r := central_entrada.pedido('entrar_email', NULL, jsonb_build_object('email', 'ana@exemplo.com.br', 'lembranca', v_lembr), '10.0.0.43', 'iPad · Safari');
+  v_des := r->'resposta'->>'desafio';
+  FOR i IN 1..5 LOOP
+    r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc', 'lembranca', v_lembr), '10.0.0.43', 'iPad · Safari');
+  END LOOP;
+  ASSERT r->'resposta'->>'bloqueado' = 'true', '5 erros no aparelho lembrado: ele para ' || r::text;
+  ASSERT central_entrada.bloqueado_ate('10.0.0.43', NULL, NULL) IS NULL, 'os erros do aparelho lembrado não contam para o IP';
+  -- O IP, com folga larga: 50 erros de aparelhos desconhecidos param o IP; o aparelho lembrado no mesmo IP segue.
+  INSERT INTO central_entrada.registro (evento, detalhes, ip, email_hash)
+  SELECT 'erro', '{"motivo": "teste"}', '10.0.0.45', central_entrada.sha('x' || g || '@exemplo.com.br') FROM generate_series(1, 49) g;
+  ASSERT central_entrada.bloqueado_ate('10.0.0.45', NULL, NULL) IS NULL, '49 erros no IP: ainda não para (a rede do celular põe muita gente no mesmo IP)';
+  INSERT INTO central_entrada.registro (evento, detalhes, ip, email_hash) VALUES ('erro', '{"motivo": "teste"}', '10.0.0.45', central_entrada.sha('y@exemplo.com.br'));
+  r := central_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_bruno, 'codigo', 'abc'), '10.0.0.45', 'Mac · Safari');
+  ASSERT r->'resposta'->>'bloqueado' = 'true', '50 erros no IP: o IP para';
+  ASSERT central_entrada.bloqueado_ate('10.0.0.45', NULL, 'l0') IS NULL, 'o aparelho lembrado no mesmo IP segue';
+  DELETE FROM central_entrada.registro WHERE evento IN ('erro', 'bloqueio');
+  DELETE FROM central_entrada.desafios WHERE email_hash IN (central_entrada.sha('bruno@exemplo.com.br'), central_entrada.sha('ana@exemplo.com.br'));
+  UPDATE central_entrada.lembrancas SET desativado_em = now(), motivo_fim = 'esquecido' WHERE pessoa_id = v_ana AND desativado_em IS NULL
+     AND ultimo_ip = '10.0.0.41';
+  RAISE NOTICE 'ok: muitas tentativas (o desafio morre com 5; o e-mail, o aparelho lembrado e o IP param cada um o seu, nunca todos)';
 END $$;
 
 -- ===================================================================== 5) a conta com passkey: o código sozinho não entra
 DO $$
-DECLARE r jsonb; v_des text; v_cod text; v_rec text; v_sessao text;
+DECLARE r jsonb; v_des text; v_cod text; v_rec text; v_sessao text; v_cred bytea := gen_random_bytes(16);
 BEGIN
   DELETE FROM central_entrada.desafios WHERE email_hash = central_entrada.sha('ana@exemplo.com.br');
   r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.5', 'Mac · Chrome');
@@ -185,16 +229,27 @@ BEGIN
   r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'ZZZZ-ZZZZ'), '10.0.0.5', 'Mac · Chrome');
   ASSERT r->'resposta'->>'errado' = 'true' AND r->'resposta'->>'restam' = '4', 'código de recuperação errado: restam 4';
   -- Um código de recuperação de verdade: o teste troca o resumo de um deles por um código conhecido.
-  UPDATE central_entrada.recuperacao SET codigo_hash = crypt('TEST2345', gen_salt('bf', 8))
+  UPDATE central_entrada.recuperacao SET codigo_hash = crypt('TEST2345TEST2345', gen_salt('bf', 8))
    WHERE id = (SELECT min(id) FROM central_entrada.recuperacao WHERE usado_em IS NULL AND cancelado_em IS NULL
                  AND pessoa_id = (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br'));
-  r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'test-2345'), '10.0.0.5', 'Mac · Chrome');
+  r := central_entrada.pedido('recuperar', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'test-2345-test-2345'), '10.0.0.5', 'Mac · Chrome');
   ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'ativar_faceid' = 'true', 'recuperação certa: entra e ativa o Face ID';
   ASSERT (SELECT count(*) FROM central_entrada.sessoes s JOIN central_entrada.pessoas p ON p.id = s.pessoa_id
            WHERE p.email = 'ana@exemplo.com.br' AND s.encerrada_em IS NULL) = 1, 'a recuperação encerra as outras sessões';
   ASSERT (SELECT count(*) FROM central_entrada.lembrancas l JOIN central_entrada.pessoas p ON p.id = l.pessoa_id
            WHERE p.email = 'ana@exemplo.com.br' AND l.desativado_em IS NULL) = 0, 'a recuperação esquece os outros aparelhos';
   ASSERT r->'email'->>'texto' LIKE '%Restam 9 códigos%', 'o código usado sai';
+  -- Ativar o Face ID depois da recuperação: os códigos são trocados por 10 novos (NIST SP 800-63B-4, 4.2.1.1).
+  v_sessao := r->'resposta'->>'sessao';
+  r := central_entrada.pedido('passkey_opcoes', v_sessao, '{}', '10.0.0.5', 'Mac · Chrome');
+  r := central_entrada.pedido('passkey_criar', v_sessao, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
+         'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.0.5', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true' AND jsonb_array_length(r->'resposta'->'codigos') = 10, 'depois da recuperação, 10 códigos novos';
+  ASSERT (SELECT count(*) FROM central_entrada.recuperacao WHERE pessoa_id = (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br')
+           AND usado_em IS NULL AND cancelado_em IS NULL) = 10, 'os 9 que sobravam foram cancelados; valem só os 10 novos';
+  UPDATE central_entrada.passkeys SET removida_em = now() WHERE credencial = central_entrada.b64url(v_cred);
   DELETE FROM central_entrada.registro WHERE ip = '10.0.0.5';
   RAISE NOTICE 'ok: a conta com passkey (o código sozinho não entra; a recuperação encerra e esquece o resto)';
 END $$;
@@ -271,9 +326,32 @@ END $$;
 
 -- ===================================================================== 8) o dono: convite, troca e emergência
 DO $$
-DECLARE r jsonb; v_ana bigint := (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br');
+DECLARE r jsonb; v_ana bigint := (SELECT id FROM central_entrada.pessoas WHERE email = 'ana@exemplo.com.br'); v_s text; v_davi bigint;
 BEGIN
   ASSERT (central_entrada.pedido('acao_que_nao_existe', NULL, '{}', '10.0.0.8', ''))->'resposta'->>'acao_invalida' = 'true', 'ação fora da lista: recusada';
+  -- O administrador perdeu o e-mail: o dono troca o e-mail de entrada dele (o dono é o contato de recuperação).
+  v_s := central_entrada.abrir_sessao(v_ana, 'passkey', NULL, true, '10.0.0.8', 'iPad · Safari')->>'sessao';
+  r := central_entrada.pedido('convidar', v_s, '{"email": "davi@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'convite';
+  v_davi := (SELECT id FROM central_entrada.pessoas WHERE email = 'davi@exemplo.com.br');
+  INSERT INTO central_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo) VALUES (v_davi, 'cred-davi', 'x', -7);
+  UPDATE central_entrada.sessoes SET faceid_em = now() - interval '1 hour' WHERE token_hash = central_entrada.sha(v_s);
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "davi@exemplo.com.br", "email_novo": "davi.novo@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'pedir_faceid' = 'true', 'trocar o e-mail pede o Face ID do dono';
+  UPDATE central_entrada.sessoes SET faceid_em = now() WHERE token_hash = central_entrada.sha(v_s);
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "davi@exemplo.com.br", "email_novo": "ana@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ja_entra' = 'true', 'não troca para um e-mail que já está na lista';
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "ana@exemplo.com.br", "email_novo": "ana2@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'o e-mail do dono só muda por SQL num PR';
+  r := central_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "davi@exemplo.com.br", "email_novo": "Davi.Novo@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'davi.novo@exemplo.com.br', 'troca o e-mail e manda o convite para o novo';
+  ASSERT (SELECT situacao FROM central_entrada.pessoas WHERE id = v_davi) = 'convidada', 'volta a convidado (7 dias)';
+  ASSERT (SELECT count(*) FROM central_entrada.passkeys WHERE pessoa_id = v_davi AND removida_em IS NULL) = 0, 'as chaves do e-mail antigo saem';
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "davi@exemplo.com.br"}', '10.0.0.8', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND NOT r ? 'email', 'o e-mail antigo não recebe código (e a resposta é a mesma)';
+  r := central_entrada.pedido('pessoa_trocar_email', (central_entrada.abrir_sessao(v_davi, 'passkey', NULL, true, '', '')->>'sessao'),
+         '{"email_atual": "davi.novo@exemplo.com.br", "email_novo": "z@exemplo.com.br"}', '10.0.0.8', 'iPad · Safari');
+  ASSERT r->'resposta'->>'so_dono' = 'true', 'só o dono troca';
   PERFORM central_entrada.reiniciar_dono();
   ASSERT (SELECT count(*) FROM central_entrada.passkeys WHERE pessoa_id = v_ana) = 0
      AND (SELECT count(*) FROM central_entrada.recuperacao WHERE pessoa_id = v_ana) = 0, 'emergência: apaga as chaves e os códigos do dono';
@@ -283,7 +361,7 @@ BEGIN
   r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.0.8', 'Mac · Safari');
   ASSERT NOT r ? 'email', 'o dono antigo não recebe mais código';
   ASSERT (SELECT count(*) FROM central_entrada.registro WHERE detalhes::text ~ '\d{6}' AND evento <> 'entrada') = 0, 'o registro nunca guarda o código';
-  RAISE NOTICE 'ok: o dono (ação fora da lista, emergência e troca do dono)';
+  RAISE NOTICE 'ok: o dono (ação fora da lista, o e-mail do administrador trocado pelo dono, emergência e troca do dono)';
 END $$;
 
 SELECT central_entrada.limpar();

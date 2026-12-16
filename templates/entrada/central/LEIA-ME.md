@@ -11,7 +11,7 @@ fica em `templates/entrada/painel/`.
 
 | Arquivo | O que é |
 |---|---|
-| `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
+| `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Não consigo entrar e as três saídas dela, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas, com "Trocar o e-mail" de um administrador). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
 | `n8n/NN - Sistema - Entrada da Central.json` | O workflow: recebe o pedido da página, confere a assinatura da passkey com o `crypto` do Node, chama as funções do banco e manda o e-mail que o banco devolver. Nenhuma regra mora nele. |
 | `sql/NNN_central_entrada.sql` | O esquema `central_entrada`: as tabelas e as funções com toda a regra (validades, limites, bloqueios, a conferência da passkey, as sessões). Pode rodar de novo. |
 | `sql/NNN_central_dono.sql` | Define o dono (o e-mail e o primeiro nome), por PR no `-sistema` da empresa. |
@@ -23,10 +23,15 @@ fica em `templates/entrada/painel/`.
 
 - O código no e-mail tem 6 dígitos, vale 10 minutos e uma vez, e aceita 5 erros; 1 por minuto, 3 por hora e 10 por dia
   por e-mail. Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
-- 5 erros do mesmo IP em 15 minutos param esse IP por 15 minutos; 20 erros de todos em 1 hora param a entrada de todos
-  por 15 minutos. E-mail que não existe recebe a mesma resposta (a página não diz se a conta existe) e nenhum e-mail.
-- O banco guarda só o resumo dos códigos, das sessões e das lembranças (SHA-256; bcrypt com sal nos códigos de
-  recuperação), nunca o valor; a lembrança nova fica em claro só até a página confirmar que a guardou. Ela muda a cada
+- O limite de erros nunca vale para todos: 5 erros num aparelho lembrado param só ele; 10 erros num e-mail param esse
+  e-mail só para os aparelhos desconhecidos; 50 erros num IP param esse IP só para os aparelhos desconhecidos; tudo por
+  15 minutos. A passkey nunca para pelo e-mail. E-mail que não existe recebe a mesma resposta, no mesmo tempo (a página
+  não diz se a conta existe) e nenhum e-mail.
+- "Não consigo entrar" leva a três saídas: não recebi o código (o spam, o e-mail certo, reenviar com espera), perdi o
+  aparelho ou o Face ID (o código no e-mail mais um código de recuperação; depois, 10 códigos novos) e perdi o acesso ao
+  e-mail (o dono troca o e-mail do administrador; o dono entra pelo Face ID ou pela emergência).
+- Os códigos de recuperação têm 16 letras (80 bits, NIST SP 800-63B-4, 4.2.1.1). O banco guarda só o resumo dos
+  códigos, das sessões e das lembranças (SHA-256; bcrypt com sal nos códigos de recuperação), nunca o valor; a lembrança nova fica em claro só até a página confirmar que a guardou. Ela muda a cada
   uso; a cópia de uma lembrança antiga esquece o aparelho e avisa por e-mail. Na Central, o aparelho lembrado ainda
   pede o Face ID.
 - A passkey é obrigatória na Central e só é criada até 5 minutos depois de uma entrada completa, com o e-mail "Chave de
@@ -69,4 +74,5 @@ node templates/entrada/central/teste/workflow.mjs
 
 O primeiro precisa do Postgres 14 ou mais novo instalado (`initdb`, `pg_ctl`, `psql`) e roda o SQL duas vezes, para
 conferir que ele pode rodar de novo. Os casos: o normal, o código errado, o código vencido, muitas tentativas, a conta
-com passkey e a recuperação, o aparelho lembrado, sair de todos e o dono.
+com passkey e a recuperação (com os 10 códigos novos depois dela), o erro de um que não trava o outro (o e-mail, o
+aparelho lembrado e o IP), o aparelho lembrado, sair de todos, a troca do e-mail do administrador pelo dono e o dono.

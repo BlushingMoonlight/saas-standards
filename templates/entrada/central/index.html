@@ -34,6 +34,73 @@
   </form>
 </section>
 
+<!-- ============ Não consigo entrar (decisão do Jean de 15/12/2026; fluxo, seção 5) ============ -->
+<section class="moldura" data-tela="nao-consigo" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Não consigo entrar</h1>
+    <p class="suave">O que aconteceu?</p>
+    <div class="opcoes">
+      <button class="botao" type="button" data-acao="ir" data-para="nao-recebi">Não recebi o código</button>
+      <button class="botao" type="button" data-acao="ir" data-para="perdi-aparelho">Perdi o aparelho ou <span data-face>o Face ID</span></button>
+      <button class="botao" type="button" data-acao="ir" data-para="perdi-email">Perdi o acesso ao e-mail</button>
+    </div>
+    <div class="empurra">
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="voltar-entrar">Voltar para Entrar</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="moldura" data-tela="nao-recebi" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Não recebi o código</h1>
+    <ol class="passos">
+      <li>Confira o spam, o lixo eletrônico e a aba Promoções. O código chega em até 1 minuto.</li>
+      <li>Confira o e-mail digitado<span data-se-email hidden>: <strong data-email></strong></span>. O código só vai para um e-mail que tem acesso à Central; se você foi convidado, use o e-mail do convite.</li>
+      <li>Peça outro código: um por minuto e até 3 por hora. O último que chegou é o que vale.</li>
+    </ol>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="pedir-outro">Mandar outro código</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="outro-email">Usar outro e-mail</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="moldura" data-tela="perdi-aparelho" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Perdi o aparelho ou <span data-face>o Face ID</span></h1>
+    <p data-apple>Trocou de iPhone com a mesma conta Apple? A chave vem pelo iCloud: volte e entre com o Face ID.</p>
+    <ol class="passos">
+      <li>Digite o seu e-mail e o código que chegar.</li>
+      <li>Digite um dos seus 10 códigos de recuperação.</li>
+      <li>Ative <span data-face>o Face ID</span> neste aparelho e guarde os 10 códigos novos: os antigos deixam de valer.</li>
+    </ol>
+    <p class="suave">Os outros aparelhos saem e você recebe um aviso por e-mail. Se o aparelho perdido tinha uma chave só dele, remova-a depois em Segurança › Chaves de acesso.</p>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="voltar-entrar">Entrar com o código no e-mail</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="sem-codigo">Não tenho nenhum código</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="moldura" data-tela="perdi-email" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Perdi o acesso ao e-mail</h1>
+    <ol class="passos">
+      <li><strong>Administrador:</strong> peça ao dono da Central para trocar o seu e-mail de entrada, em Pessoas. O convite chega no e-mail novo.</li>
+      <li><strong>Dono, com <span data-face>o Face ID</span>:</strong> entre normalmente; o e-mail não é pedido. O e-mail do dono muda por um SQL aprovado num PR no repositório da empresa.</li>
+      <li><strong>Dono, sem <span data-face>o Face ID</span> e sem o e-mail:</strong> o acesso volta só pela emergência.</li>
+    </ol>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="voltar-entrar">Voltar para Entrar</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="sem-codigo">Ver a emergência</button></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ Entrar · aparelho lembrado ============ -->
 <section class="moldura" data-tela="lembrado" hidden>
   <div class="tela">
@@ -50,7 +117,7 @@
     <span class="tela-marca">Central Exemplo</span>
     <h1>Código</h1>
     <div class="mensagem" role="alert" data-msg hidden></div>
-    <p data-intro>Mandamos um código de 6 dígitos para <strong data-email></strong>.<span data-vale> Ele vale 10 minutos.</span></p>
+    <p data-intro>Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para <strong data-email></strong>.<span data-vale> Ele vale 10 minutos.</span></p>
     <p data-conferindo hidden>Conferindo o código…</p>
     <div class="campo">
       <label for="e-codigo">Código</label>
@@ -61,6 +128,7 @@
       <div class="ligacoes">
         <button class="ligacao" type="button" data-acao="reenviar">Mandar outro código</button>
         <button class="ligacao" type="button" data-acao="outro-email">Usar outro e-mail</button>
+        <button class="ligacao" type="button" data-acao="ir" data-para="nao-recebi">Não recebi o código</button>
       </div>
     </div>
   </form>
@@ -74,7 +142,7 @@
     <p class="suave" data-intro>Esta conta tem chave de acesso. Para entrar sem ela, digite também um dos seus 10 códigos de recuperação.</p>
     <div class="campo">
       <label for="e-rec">Código de recuperação</label>
-      <input class="entrada entrada--codigo" id="e-rec" name="codigo" autocomplete="off" placeholder="XXXX-XXXX" maxlength="9">
+      <input class="entrada entrada--codigo" id="e-rec" name="codigo" autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19">
     </div>
     <div class="mensagem mensagem--erro" role="alert" data-msg hidden></div>
     <div class="empurra">
@@ -95,6 +163,10 @@
       <li>um SQL aprovado num PR apaga as chaves, os códigos e as sessões do dono;</li>
       <li>o dono entra de novo: e-mail, código e o Face ID.</li>
     </ol>
+    <p class="suave">Um administrador nessa situação pede ao dono para trocar o e-mail de entrada dele, em Pessoas.</p>
+    <div class="empurra">
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="voltar-entrar">Voltar para Entrar</button></div>
+    </div>
   </div>
 </section>
 
@@ -176,6 +248,21 @@
       <button class="botao botao--principal" type="submit" form="f-convidar">Convidar</button>
     </div>
   </section>
+</div>
+
+<!-- ============ Pessoas · trocar o e-mail de um administrador (o dono é o contato de recuperação dele) ============ -->
+<div class="janela-fundo" data-janela="trocar-email" hidden>
+  <form class="janela" role="dialog" aria-modal="true" aria-labelledby="j-trocar-t" id="f-trocar" novalidate>
+    <h2 id="j-trocar-t">Trocar o e-mail de entrada</h2>
+    <p>De <strong data-email-atual></strong>. As chaves, os aparelhos e os códigos do e-mail antigo saem; o convite vai para o novo e vale 7 dias. Pede <span data-face>o Face ID</span>.</p>
+    <div class="campo">
+      <label for="e-novo">E-mail novo</label>
+      <input class="entrada" id="e-novo" type="email" required placeholder="nome@exemplo.com.br">
+    </div>
+    <div class="mensagem mensagem--erro" role="alert" data-msg hidden></div>
+    <button class="botao botao--principal" type="submit">Trocar o e-mail</button>
+    <button class="botao" type="button" data-acao="trocar-nao">Cancelar</button>
+  </form>
 </div>
 
 <!-- ============ Sair de todos · confirmar (nunca o confirm() do navegador) ============ -->
