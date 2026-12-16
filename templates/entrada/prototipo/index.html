@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Protótipo — a entrada padrão (Central e painel)</title>
+<style>
+/* ===== A marca de cada empresa: troque só estas variáveis ===== */
+:root {
+  --cor-fundo: #F4F4F2;          /* fundo da página */
+  --cor-superficie: #FFFFFF;     /* cartões e telas */
+  --cor-texto: #1A1A1A;          /* texto principal (contraste 17:1 no branco) */
+  --cor-texto-suave: #555555;    /* texto de apoio (7,4:1 no branco) */
+  --cor-borda: #D4D4D0;          /* linhas de separação */
+  --cor-borda-campo: #8A8A85;    /* contorno de campos e botões (3,5:1 no branco) */
+  --cor-principal: #1F4FD1;      /* a ação principal (6,8:1 com o texto branco) */
+  --cor-principal-texto: #FFFFFF;
+  --cor-erro: #B42318;           /* 6,6:1 no branco */
+  --cor-erro-fundo: #FDECEA;
+  --cor-espera: #8A5A00;         /* 5,6:1 no branco */
+  --cor-espera-fundo: #FFF4DB;
+  --cor-ok: #1E6B34;             /* 6,6:1 no branco */
+  --cor-ok-fundo: #E6F4EA;
+  --fonte: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --canto: 12px;                 /* cantos de cartões e janelas */
+  --canto-campo: 10px;           /* cantos de campos e botões */
+  /* tamanhos (nada abaixo de 12 px) */
+  --letra-pequena: 13px;
+  --letra: 16px;
+  --letra-titulo: 22px;
+  --alvo: 44px;                  /* altura mínima de tudo que se toca */
+  --espaco: 16px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cor-fundo); color: var(--cor-texto); font: var(--letra)/1.5 var(--fonte); }
+a { color: var(--cor-principal); }
+
+/* ===== A página do protótipo (o que não é tela) ===== */
+.topo { padding: var(--espaco); max-width: 1100px; margin: 0 auto; }
+.topo h1 { font-size: var(--letra-titulo); margin: 8px 0; line-height: 1.25; }
+.topo p { margin: 6px 0; color: var(--cor-texto-suave); }
+.aviso-prototipo { display: inline-block; font-size: var(--letra-pequena); font-weight: 600; padding: 4px 10px;
+  border: 1px solid var(--cor-borda); border-radius: 999px; background: var(--cor-superficie); }
+.indice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.indice a { display: inline-flex; align-items: center; min-height: var(--alvo); padding: 0 14px; border-radius: var(--canto-campo);
+  border: 1px solid var(--cor-borda); background: var(--cor-superficie); text-decoration: none; font-weight: 600; }
+.kit { max-width: 1100px; margin: 0 auto; padding: 8px var(--espaco) 32px; }
+.kit > h2 { font-size: 20px; margin: 24px 0 4px; }
+.kit > p { margin: 0 0 12px; color: var(--cor-texto-suave); }
+.grupo { margin: 20px 0 8px; font-size: 18px; }
+.nota { font-size: var(--letra-pequena); color: var(--cor-texto-suave); margin: 4px 0 0; }
+.grade { display: grid; grid-template-columns: 1fr; gap: var(--espaco); }
+@media (min-width: 700px) { .grade { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1000px) { .grade { grid-template-columns: 1fr 1fr 1fr; } }
+
+/* o rótulo acima de cada tela: tela e estado, sempre em palavra */
+.caso { min-width: 0; }
+.caso-rotulo { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 6px; font-size: var(--letra-pequena); }
+.caso-rotulo strong { font-size: 14px; }
+.estado { font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; }
+.estado--normal { color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.estado--erro { color: var(--cor-erro); background: var(--cor-erro-fundo); }
+.estado--espera { color: var(--cor-espera); background: var(--cor-espera-fundo); }
+
+/* ===== A tela (o que vai para o kit) ===== */
+.tela { background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--canto);
+  padding: 20px var(--espaco); min-height: 360px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.tela-marca { font-size: var(--letra-pequena); font-weight: 700; color: var(--cor-texto-suave); letter-spacing: .02em; }
+.tela h3 { font-size: var(--letra-titulo); line-height: 1.25; margin: 0; }
+.tela p { margin: 0; }
+.suave { color: var(--cor-texto-suave); }
+.campo { display: flex; flex-direction: column; gap: 6px; }
+.campo label { font-weight: 600; font-size: 15px; }
+.entrada { min-height: var(--alvo); padding: 10px 12px; border: 1px solid var(--cor-borda-campo); border-radius: var(--canto-campo);
+  font: inherit; color: var(--cor-texto); background: var(--cor-superficie); width: 100%; }
+.entrada::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.entrada--codigo { font-family: var(--fonte-mono); font-size: 22px; letter-spacing: .3em; text-align: center; }
+.entrada--erro { border: 2px solid var(--cor-erro); }
+.entrada[disabled] { background: var(--cor-fundo); color: var(--cor-texto-suave); }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--alvo); padding: 0 18px;
+  border-radius: var(--canto-campo); font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; width: 100%;
+  border: 1px solid var(--cor-borda-campo); background: var(--cor-superficie); color: var(--cor-texto); }
+.botao--principal { background: var(--cor-principal); border-color: var(--cor-principal); color: var(--cor-principal-texto); }
+.botao--perigo { background: var(--cor-superficie); border: 2px solid var(--cor-erro); color: var(--cor-erro); }
+.botao--perigo-cheio { background: var(--cor-erro); border-color: var(--cor-erro); color: #FFFFFF; }
+.botao[disabled] { opacity: 1; background: var(--cor-fundo); border-color: var(--cor-borda); color: var(--cor-texto-suave); cursor: default; }
+.botao--pequeno { width: auto; }
+.ligacao { display: inline-flex; align-items: center; min-height: var(--alvo); font-weight: 600; color: var(--cor-principal);
+  background: none; border: 0; padding: 0; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-family: inherit; }
+.ligacao[aria-disabled="true"] { color: var(--cor-texto-suave); text-decoration: none; cursor: default; }
+.ligacoes { display: flex; flex-wrap: wrap; column-gap: 20px; }
+.mensagem { display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--canto-campo); font-size: 15px; border: 1px solid currentColor; }
+.mensagem strong { display: block; }
+.mensagem--erro { color: var(--cor-erro); background: var(--cor-erro-fundo); }
+.mensagem--espera { color: var(--cor-espera); background: var(--cor-espera-fundo); }
+.mensagem--ok { color: var(--cor-ok); background: var(--cor-ok-fundo); }
+.mensagem > span:last-child { color: var(--cor-texto); }
+.mensagem > span:last-child strong { color: inherit; }
+.marca-estado { font-weight: 700; flex: none; }
+.sugestao-teclado { border: 1px dashed var(--cor-borda); border-radius: var(--canto-campo); padding: 8px 12px; font-size: var(--letra-pequena);
+  color: var(--cor-texto-suave); background: var(--cor-fundo); }
+.sugestao-teclado b { color: var(--cor-texto); }
+.empurra { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.codigos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-family: var(--fonte-mono); font-size: 15px; margin: 0; padding: 0; list-style: none; }
+.codigos li { border: 1px solid var(--cor-borda); border-radius: 8px; padding: 6px 8px; text-align: center; }
+.lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--cor-borda); }
+.lista li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cor-borda); }
+.lista .item-texto { min-width: 0; }
+.lista .item-texto strong { display: block; }
+.lista .item-texto span { display: block; font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
+.rotulo-este { font-size: var(--letra-pequena); font-weight: 600; color: var(--cor-ok); }
+.janela-fundo { background: rgba(0,0,0,.45); border-radius: var(--canto); padding: 24px 12px; min-height: 360px; display: flex; align-items: center; }
+.janela { background: var(--cor-superficie); border-radius: var(--canto); padding: var(--espaco); display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.janela h3 { font-size: 20px; margin: 0; }
+.cabecalho-app { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.menu-conta { border: 1px solid var(--cor-borda); border-radius: var(--canto); padding: 4px 0; }
+.menu-conta .ligacao, .menu-conta button { display: flex; width: 100%; padding: 0 12px; text-decoration: none; }
+.caminho { font-size: var(--letra-pequena); color: var(--cor-texto-suave); }
+.passos { margin: 0; padding-left: 20px; }
+.passos li { margin: 4px 0; }
+.carregando { display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent;
+  animation: girar .9s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .carregando { animation: none; } }
+.faceid { font-size: var(--letra-pequena); color: var(--cor-texto-suave); text-align: center; border: 1px dashed var(--cor-borda);
+  border-radius: var(--canto-campo); padding: 8px; }
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <span class="aviso-prototipo">Protótipo, só com dados inventados</span>
+  <h1>A entrada padrão: Central e painel</h1>
+  <p>Cada tela do <a href="https://github.com/BlushingMoonlight/saas-standards/blob/main/templates/entrada/fluxo.md">fluxo</a> do ADR 0022, com o caso normal, o de erro e o de espera. As cores, a fonte e os cantos são neutros: cada empresa troca só as variáveis do topo do arquivo.</p>
+  <p>Os toques do fluxo: aparelho lembrado no painel, 0; na Central, 1 (Face ID); com passkey, 2; primeira vez no painel, 5.</p>
+  <nav class="indice" aria-label="Kits">
+    <a href="#central">Kit da Central</a>
+    <a href="#painel">Kit do painel</a>
+  </nav>
+</header>
+
+<!-- =========================================================== -->
+<!-- KIT DA CENTRAL                                               -->
+<!-- =========================================================== -->
+<main>
+<section class="kit" id="central" aria-labelledby="t-central">
+  <h2 id="t-central">Kit da Central (o dono e os administradores)</h2>
+  <p>A passkey é obrigatória. O código no e-mail sozinho não entra numa conta que já tem passkey: a recuperação pede também um dos 10 códigos.</p>
+
+  <h3 class="grupo">1. Entrar</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Entrar</h3>
+        <div class="campo">
+          <label for="c-email-1">E-mail</label>
+          <input class="entrada" id="c-email-1" type="email" autocomplete="username webauthn" placeholder="voce@exemplo.com.br">
+        </div>
+        <p class="sugestao-teclado">Sugestão do teclado: <b>Chave de acesso de ana@exemplo.com.br</b> → um toque e o Face ID</p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Continuar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não consigo entrar</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar · aparelho lembrado</strong><span class="estado estado--espera">Esperando o Face ID</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Olá, Ana</h3>
+        <p class="suave">Este aparelho está lembrado. Na Central, falta só o Face ID.</p>
+        <div class="faceid" role="status"><span class="carregando" aria-hidden="true"></span> O Face ID abre sozinho ao carregar a página (1 toque). Se não confirmar, vem a tela Entrar.</div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar · Face ID</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Entrar</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>O Face ID não confirmou.</strong>Tente de novo ou entre pelo código no e-mail.</span></div>
+        <div class="campo">
+          <label for="c-email-2">E-mail</label>
+          <input class="entrada" id="c-email-2" type="email" value="ana@exemplo.com.br" autocomplete="username webauthn">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Continuar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não consigo entrar</button></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">2. Código no e-mail</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · enviado</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>. Ele vale 10 minutos.</p>
+        <div class="campo">
+          <label for="c-cod-1">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        </div>
+        <p class="sugestao-teclado">Sugestão do teclado: <b>Do Mail: 482 915</b></p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><span class="ligacao" aria-disabled="true">Mandar outro código em 0:42</span><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · errado</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
+        <div class="campo">
+          <label for="c-cod-2">Código</label>
+          <input class="entrada entrada--codigo entrada--erro" id="c-cod-2" value="482951" inputmode="numeric" aria-invalid="true" aria-describedby="c-cod-2-erro">
+        </div>
+        <div class="mensagem mensagem--erro" id="c-cod-2-erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Código errado.</strong>Confira o e-mail. Restam 3 tentativas.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Mandar outro código</button><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · vencido</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Este código venceu.</strong>Ele vale 10 minutos e só uma vez. Peça outro.</span></div>
+        <div class="campo">
+          <label for="c-cod-3">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-3" disabled placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Mandar outro código</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · muitas tentativas</strong><span class="estado estado--espera">Bloqueado por 15 min</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <div class="mensagem mensagem--espera" role="alert"><span class="marca-estado">Espera</span>
+          <span><strong>Muitas tentativas.</strong>Por segurança, a entrada está parada por 15 minutos. Tente de novo às 14h32.</span></div>
+        <div class="campo">
+          <label for="c-cod-4">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-4" disabled placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button" disabled>Entrar (às 14h32)</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · mandando</strong><span class="estado estado--espera">Esperando</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <p>Conferindo o código…</p>
+        <div class="campo">
+          <label for="c-cod-5">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-5" value="482915" disabled>
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button" disabled aria-busy="true"><span class="carregando" aria-hidden="true"></span> Entrando…</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · limite de envios</strong><span class="estado estado--espera">Espera</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Código</h3>
+        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>.</p>
+        <div class="mensagem mensagem--espera" role="status"><span class="marca-estado">Espera</span>
+          <span><strong>Já mandamos 3 códigos nesta hora.</strong>Use o último que chegou ou peça outro às 15h05.</span></div>
+        <div class="campo">
+          <label for="c-cod-6">Código</label>
+          <input class="entrada entrada--codigo" id="c-cod-6" inputmode="numeric" placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><span class="ligacao" aria-disabled="true">Mandar outro código às 15h05</span></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+  <p class="nota">Limites do fluxo: 1 código por minuto, 3 por hora, 10 por dia; cada código aceita 5 erros; 5 erros do mesmo IP em 15 minutos bloqueiam o IP por 15 minutos; 20 erros no total em 1 hora bloqueiam todos por 15 minutos. O e-mail desconhecido recebe a mesma tela "Código" (não diz se a conta existe).</p>
+
+  <h3 class="grupo">3. Recuperar (a conta já tem passkey)</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Recuperar</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Recuperar o acesso</h3>
+        <p class="suave">Esta conta tem chave de acesso. Para entrar sem ela, digite também um dos seus 10 códigos de recuperação.</p>
+        <div class="campo">
+          <label for="c-rec-1">Código de recuperação</label>
+          <input class="entrada entrada--codigo" id="c-rec-1" autocomplete="off" placeholder="XXXX-XXXX">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não tenho nenhum código</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Recuperar · código errado</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Recuperar o acesso</h3>
+        <div class="campo">
+          <label for="c-rec-2">Código de recuperação</label>
+          <input class="entrada entrada--codigo entrada--erro" id="c-rec-2" value="7KQ2-M9XA" aria-invalid="true" aria-describedby="c-rec-2-erro">
+        </div>
+        <div class="mensagem mensagem--erro" id="c-rec-2-erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Este código não vale.</strong>Ele está errado ou já foi usado. Restam 4 tentativas.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não tenho nenhum código</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Recuperar · "Não tenho nenhum código"</strong><span class="estado estado--normal">Explicação</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Sem nenhum código</h3>
+        <p>Por segurança, o e-mail sozinho não abre esta conta. O acesso volta pela emergência:</p>
+        <ol class="passos">
+          <li>o dono pede o reinício no repositório da empresa;</li>
+          <li>um SQL aprovado num PR apaga as chaves, os códigos e as sessões do dono;</li>
+          <li>o dono entra de novo: e-mail, código e o Face ID.</li>
+        </ol>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">4. Ativar o Face ID (obrigatório) e os códigos de recuperação</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Ativar o Face ID</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Ative o Face ID</h3>
+        <p>Da próxima vez, entre só com o Face ID. Na Central, é obrigatório.</p>
+        <p class="suave">A chave fica no seu iCloud e vale nos seus outros aparelhos Apple. No Android, a tela diz "com a digital".</p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Ativar o Face ID</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Ativar o Face ID · cancelado</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Ative o Face ID</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>A chave não foi criada.</strong>O Face ID foi cancelado. Na Central, a chave é obrigatória para continuar.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Tentar de novo</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Ativar o Face ID · prazo</strong><span class="estado estado--espera">Venceu</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Ative o Face ID</h3>
+        <div class="mensagem mensagem--espera" role="alert"><span class="marca-estado">Espera</span>
+          <span><strong>Passaram 5 minutos desde a entrada.</strong>Por segurança, a chave só é criada logo depois de entrar. Entre de novo.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar de novo</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Códigos de recuperação</strong><span class="estado estado--normal">Só uma vez</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Guarde os códigos de recuperação</h3>
+        <p class="suave">Guarde fora deste aparelho (impressos ou no app de senhas). Cada um vale uma vez. Eles não aparecem de novo.</p>
+        <ul class="codigos" aria-label="Códigos inventados">
+          <li>4FQ7-2LMA</li><li>9TZK-81RD</li><li>C3VX-QW5N</li><li>HB6P-7JEY</li><li>M2KD-X8RS</li>
+          <li>P9AL-3CUF</li><li>R4NW-6GTB</li><li>V7EJ-Z1HQ</li><li>X5MC-K2PD</li><li>Z8YB-4NVL</li>
+        </ul>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Já guardei</button>
+          <button class="botao" type="button">Copiar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Códigos de recuperação · copiados</strong><span class="estado estado--normal">Copiado</span></p>
+      <div class="tela">
+        <span class="tela-marca">Central Exemplo</span>
+        <h3>Guarde os códigos de recuperação</h3>
+        <div class="mensagem mensagem--ok" role="status"><span class="marca-estado">Pronto</span>
+          <span><strong>Copiados.</strong>Cole no app de senhas antes de tocar em "Já guardei".</span></div>
+        <ul class="codigos" aria-label="Códigos inventados">
+          <li>4FQ7-2LMA</li><li>9TZK-81RD</li><li>C3VX-QW5N</li><li>HB6P-7JEY</li><li>M2KD-X8RS</li>
+          <li>P9AL-3CUF</li><li>R4NW-6GTB</li><li>V7EJ-Z1HQ</li><li>X5MC-K2PD</li><li>Z8YB-4NVL</li>
+        </ul>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Já guardei</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">5. Segurança, sair e definir o dono</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Segurança › Aparelhos</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Aparelhos</span>
+        <h3>Aparelhos</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iPad</strong><span>Face ID · agora · Florianópolis (aprox.)</span><span class="rotulo-este">Este aparelho</span></span></li>
+          <li><span class="item-texto"><strong>iPhone</strong><span>Lembrado · ontem, 21h10 · Florianópolis (aprox.)</span></span>
+            <button class="botao botao--pequeno" type="button">Esquecer</button></li>
+          <li><span class="item-texto"><strong>Mac</strong><span>Código no e-mail · 02/12 · São Paulo (aprox.)</span></span>
+            <button class="botao botao--pequeno" type="button">Esquecer</button></li>
+        </ul>
+        <div class="empurra">
+          <button class="botao botao--perigo" type="button">Sair de todos os aparelhos</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Chaves de acesso</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Sair de todos · confirmar</strong><span class="estado estado--espera">Confirmando</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="c-sair-t">
+          <h3 id="c-sair-t">Sair de todos os aparelhos?</h3>
+          <p>Encerra todas as sessões, inclusive esta, e esquece os 3 aparelhos. As chaves de acesso ficam.</p>
+          <button class="botao botao--perigo-cheio" type="button">Sair de todos</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Segurança › Chaves de acesso</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Chaves de acesso</span>
+        <h3>Chaves de acesso</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iCloud (iPhone e iPad)</strong><span>Criada em 15/12 · usada agora</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+          <li><span class="item-texto"><strong>Google (Android)</strong><span>Criada em 03/12 · usada em 10/12</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
+        <div class="empurra">
+          <button class="botao" type="button">Gerar códigos novos</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Chaves de acesso · a última</strong><span class="estado estado--erro">Não pode</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Chaves de acesso</span>
+        <h3>Chaves de acesso</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iCloud (iPhone e iPad)</strong><span>Criada em 15/12 · usada agora</span></span>
+            <button class="botao botao--pequeno" type="button" disabled>Remover</button></li>
+        </ul>
+        <div class="mensagem mensagem--erro" role="status"><span class="marca-estado">Não pode</span>
+          <span><strong>É a sua única chave.</strong>Na Central, ative outra antes de remover esta.</span></div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Menu da conta · "Sair"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <div class="cabecalho-app"><span class="tela-marca">Central Exemplo</span><button class="botao botao--pequeno" type="button" aria-expanded="true">Ana ▾</button></div>
+        <div class="menu-conta" role="menu">
+          <button class="ligacao" role="menuitem" type="button">Segurança</button>
+          <button class="ligacao" role="menuitem" type="button">Pessoas</button>
+          <button class="ligacao" role="menuitem" type="button">Sair</button>
+        </div>
+        <p class="nota">"Sair" encerra a sessão e esquece este aparelho (2 toques).</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Definir o dono · Pessoas › "Convidar"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Pessoas</span>
+        <h3>Pessoas</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>ana@exemplo.com.br</strong><span>Dono · definido por SQL num PR</span></span></li>
+          <li><span class="item-texto"><strong>bruno@exemplo.com.br</strong><span>Administrador · convite enviado, vale até 22/12</span></span></li>
+        </ul>
+        <div class="campo">
+          <label for="c-conv">E-mail de quem convidar</label>
+          <input class="entrada" id="c-conv" type="email" placeholder="nome@exemplo.com.br">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Convidar</button>
+        </div>
+        <p class="nota">O dono não tem tela: entra pelo SQL do kit, num PR do repositório da empresa. O primeiro acesso dele é Entrar → Código → Ativar o Face ID → Códigos de recuperação.</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- =========================================================== -->
+<!-- KIT DO PAINEL                                                -->
+<!-- =========================================================== -->
+<section class="kit" id="painel" aria-labelledby="t-painel">
+  <h2 id="t-painel">Kit do painel (os clientes e os usuários)</h2>
+  <p>A passkey é oferecida depois da primeira entrada ("Agora não" é permitido). O aparelho lembrado abre direto. Sem códigos de recuperação.</p>
+
+  <h3 class="grupo">1. Entrar e criar conta</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Entrar</h3>
+        <div class="campo">
+          <label for="p-email-1">E-mail</label>
+          <input class="entrada" id="p-email-1" type="email" autocomplete="username webauthn" placeholder="voce@exemplo.com.br">
+        </div>
+        <p class="sugestao-teclado">Se já tem chave: <b>Chave de acesso de ana@exemplo.com.br</b> → um toque e o Face ID</p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Continuar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Não consigo entrar</button><button class="ligacao" type="button">Criar conta</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar · depois de "Criar conta"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Criar conta</h3>
+        <p class="suave">Sem senha: mandamos um código para o seu e-mail.</p>
+        <div class="campo">
+          <label for="p-email-2">E-mail</label>
+          <input class="entrada" id="p-email-2" type="email" autocomplete="email" value="ana@exemplo.com.br">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Continuar</button>
+        </div>
+        <p class="nota">O e-mail fica gravado como contato já neste passo, com a origem, mesmo que a pessoa pare no código.</p>
+      </div>
+    </article>
+
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar · aparelho lembrado</strong><span class="estado estado--espera">Abrindo</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Abrindo o painel…</h3>
+        <p class="suave" role="status"><span class="carregando" aria-hidden="true"></span> Este aparelho está lembrado. Nenhum toque.</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Entrar · lembrança vencida</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Entrar</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Venceu</span>
+          <span><strong>Este aparelho foi esquecido.</strong>Passaram 30 dias sem uso, ou ele saiu por "Sair de todos". Entre de novo.</span></div>
+        <div class="campo">
+          <label for="p-email-3">E-mail</label>
+          <input class="entrada" id="p-email-3" type="email" autocomplete="username webauthn" placeholder="voce@exemplo.com.br">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Continuar</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">2. Código no e-mail</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · enviado</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Código</h3>
+        <p>Mandamos um código de 6 dígitos para <strong>a•••@exemplo.com.br</strong>. Ele vale 10 minutos.</p>
+        <div class="campo">
+          <label for="p-cod-1">Código</label>
+          <input class="entrada entrada--codigo" id="p-cod-1" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><span class="ligacao" aria-disabled="true">Mandar outro código em 0:42</span><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · errado</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Código</h3>
+        <div class="campo">
+          <label for="p-cod-2">Código</label>
+          <input class="entrada entrada--codigo entrada--erro" id="p-cod-2" value="104883" aria-invalid="true" aria-describedby="p-cod-2-erro">
+        </div>
+        <div class="mensagem mensagem--erro" id="p-cod-2-erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Código errado.</strong>Confira o e-mail. Restam 4 tentativas.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Entrar</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Mandar outro código</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · vencido</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Código</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>Este código venceu.</strong>Ele vale 10 minutos e só uma vez. Peça outro.</span></div>
+        <div class="campo">
+          <label for="p-cod-3">Código</label>
+          <input class="entrada entrada--codigo" id="p-cod-3" disabled placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Mandar outro código</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Usar outro e-mail</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Código · muitas tentativas</strong><span class="estado estado--espera">Bloqueado por 15 min</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Código</h3>
+        <div class="mensagem mensagem--espera" role="alert"><span class="marca-estado">Espera</span>
+          <span><strong>Muitas tentativas.</strong>Por segurança, a entrada está parada por 15 minutos. Tente de novo às 14h32.</span></div>
+        <div class="campo">
+          <label for="p-cod-4">Código</label>
+          <input class="entrada entrada--codigo" id="p-cod-4" disabled placeholder="000000">
+        </div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button" disabled>Entrar (às 14h32)</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">3. Ativar o Face ID (oferecido)</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Ativar o Face ID</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Entre só com o Face ID</h3>
+        <p>Da próxima vez, entre só com o Face ID, sem esperar código.</p>
+        <p class="suave">No Android, a tela diz "com a digital".</p>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Ativar o Face ID</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Agora não</button></div>
+        </div>
+      </div>
+    </article>
+
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Ativar o Face ID · cancelado</strong><span class="estado estado--erro">Erro</span></p>
+      <div class="tela">
+        <span class="tela-marca">Clínica Exemplo</span>
+        <h3>Entre só com o Face ID</h3>
+        <div class="mensagem mensagem--erro" role="alert"><span class="marca-estado">Erro</span>
+          <span><strong>A chave não foi criada.</strong>O Face ID foi cancelado. Você pode tentar de novo ou seguir sem.</span></div>
+        <div class="empurra">
+          <button class="botao botao--principal" type="button">Tentar de novo</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Agora não</button></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="grupo">4. Segurança e sair</h3>
+  <div class="grade">
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Segurança › Aparelhos</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Aparelhos</span>
+        <h3>Aparelhos</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iPhone</strong><span>Lembrado · agora · Itajaí (aprox.)</span><span class="rotulo-este">Este aparelho</span></span></li>
+          <li><span class="item-texto"><strong>Computador da recepção</strong><span>Código no e-mail · ontem, 18h02 · Itajaí (aprox.)</span></span>
+            <button class="botao botao--pequeno" type="button">Esquecer</button></li>
+        </ul>
+        <div class="empurra">
+          <button class="botao botao--perigo" type="button">Sair de todos os aparelhos</button>
+          <div class="ligacoes"><button class="ligacao" type="button">Chaves de acesso</button></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Esquecer · feito</strong><span class="estado estado--normal">Pronto</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Aparelhos</span>
+        <h3>Aparelhos</h3>
+        <div class="mensagem mensagem--ok" role="status"><span class="marca-estado">Pronto</span>
+          <span><strong>"Computador da recepção" esquecido.</strong>Ele vai pedir a entrada de novo.</span></div>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iPhone</strong><span>Lembrado · agora · Itajaí (aprox.)</span><span class="rotulo-este">Este aparelho</span></span></li>
+        </ul>
+        <div class="empurra">
+          <button class="botao botao--perigo" type="button">Sair de todos os aparelhos</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Sair de todos · confirmar</strong><span class="estado estado--espera">Confirmando</span></p>
+      <div class="janela-fundo">
+        <div class="janela" role="dialog" aria-modal="true" aria-labelledby="p-sair-t">
+          <h3 id="p-sair-t">Sair de todos os aparelhos?</h3>
+          <p>Encerra todas as sessões, inclusive esta, e esquece os 2 aparelhos. As chaves de acesso ficam.</p>
+          <button class="botao botao--perigo-cheio" type="button">Sair de todos</button>
+          <button class="botao" type="button">Cancelar</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Segurança › Chaves de acesso</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <span class="caminho">Segurança › Chaves de acesso</span>
+        <h3>Chaves de acesso</h3>
+        <ul class="lista">
+          <li><span class="item-texto"><strong>iCloud (iPhone)</strong><span>Criada em 15/12 · usada agora</span></span>
+            <button class="botao botao--pequeno" type="button">Remover</button></li>
+        </ul>
+        <p class="nota">"Remover" pede o Face ID (3 toques + Face ID).</p>
+      </div>
+    </article>
+
+    <article class="caso">
+      <p class="caso-rotulo"><strong>Menu da conta · "Sair"</strong><span class="estado estado--normal">Normal</span></p>
+      <div class="tela">
+        <div class="cabecalho-app"><span class="tela-marca">Clínica Exemplo</span><button class="botao botao--pequeno" type="button" aria-expanded="true">Ana ▾</button></div>
+        <div class="menu-conta" role="menu">
+          <button class="ligacao" role="menuitem" type="button">Segurança</button>
+          <button class="ligacao" role="menuitem" type="button">Sair</button>
+        </div>
+        <p class="nota">"Sair" encerra a sessão e esquece este aparelho (2 toques).</p>
+      </div>
+    </article>
+
+  </div>
+</section>
+</main>
+</body>
+</html>
