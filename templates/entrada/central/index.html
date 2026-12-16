@@ -77,7 +77,7 @@
       <li>Digite um dos seus 10 códigos de recuperação.</li>
       <li>Ative <span data-face>o Face ID</span> neste aparelho e guarde os 10 códigos novos: os antigos deixam de valer.</li>
     </ol>
-    <p class="suave">Os outros aparelhos saem e você recebe um aviso por e-mail. Se o aparelho perdido tinha uma chave só dele, remova-a depois em Segurança › Chaves de acesso.</p>
+    <p class="suave">Os outros aparelhos saem e você recebe um aviso por e-mail. Depois, a tela oferece tirar as chaves antigas, como a do aparelho perdido.</p>
     <div class="empurra">
       <button class="botao botao--principal" type="button" data-acao="voltar-entrar">Entrar com o código no e-mail</button>
       <div class="ligacoes"><button class="ligacao" type="button" data-acao="sem-codigo">Não tenho nenhum código</button></div>
@@ -196,6 +196,21 @@
     <div class="empurra">
       <button class="botao botao--principal" type="button" data-acao="ja-guardei">Já guardei</button>
       <button class="botao" type="button" data-acao="copiar">Copiar</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Tirar as chaves antigas (logo depois de uma recuperação; saas-standards#112) ============ -->
+<section class="moldura" data-tela="chaves-antigas" hidden>
+  <div class="tela">
+    <span class="tela-marca">Central Exemplo</span>
+    <h1>Tirar as chaves antigas?</h1>
+    <p data-intro>Você entrou pela recuperação. Se o aparelho perdido tinha uma chave, tire agora: só a chave nova, deste aparelho, continua valendo.</p>
+    <div class="mensagem" role="status" data-msg hidden></div>
+    <ul class="lista" aria-label="Chaves antigas" data-lista></ul>
+    <div class="empurra">
+      <button class="botao botao--principal" type="button" data-acao="tirar-antigas">Tirar as chaves antigas</button>
+      <div class="ligacoes"><button class="ligacao" type="button" data-acao="antigas-nao">Agora não</button></div>
     </div>
   </div>
 </section>

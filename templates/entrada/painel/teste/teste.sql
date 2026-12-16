@@ -1,0 +1,318 @@
+-- Kit do painel (ADR 0022): o teste do SQL num Postgres local, só com dados inventados.
+-- Roda pelo teste/rodar.sh (sobe um Postgres temporário, aplica os SQLs do kit e roda este arquivo). Cada bloco termina
+-- com "ok: …"; qualquer ASSERT que falhar para o teste com o erro.
+-- A assinatura da passkey é conferida pelo workflow (o crypto do Node), não aqui: o teste manda p_assinatura_ok e
+-- confere tudo o que o banco confere (o desafio, o type, a origem, o rpIdHash, UP e UV, o dono da chave e o contador).
+\set ON_ERROR_STOP on
+SET client_min_messages = notice;
+
+-- Ajudantes do teste: o código que foi no e-mail e os dados que o navegador mandaria.
+CREATE OR REPLACE FUNCTION pg_temp.codigo_do_email(r jsonb) RETURNS text LANGUAGE sql AS $$
+  SELECT substring(r->'email'->>'texto' FROM 'é (\d{6})');
+$$;
+CREATE OR REPLACE FUNCTION pg_temp.cliente(p_tipo text, p_desafio text, p_origem text) RETURNS text LANGUAGE sql AS $$
+  SELECT painel_entrada.b64url(convert_to(jsonb_build_object('type', p_tipo, 'challenge', p_desafio, 'origin', p_origem)::text, 'UTF8'));
+$$;
+-- authenticatorData: SHA-256(rp_id) + marcas + contador (+ na criação: aaguid, tamanho e id da credencial).
+CREATE OR REPLACE FUNCTION pg_temp.autenticador(p_rp text, p_marcas int, p_contador int, p_cred bytea) RETURNS text LANGUAGE sql AS $$
+  SELECT painel_entrada.b64url(digest(p_rp, 'sha256') || set_byte('\x00'::bytea, 0, p_marcas) || int4send(p_contador)
+    || CASE WHEN p_cred IS NULL THEN ''::bytea ELSE '\x00000000000000000000000000000000'::bytea || substring(int4send(length(p_cred)) FROM 3 FOR 2) || p_cred END);
+$$;
+CREATE OR REPLACE FUNCTION pg_temp.chave_falsa() RETURNS text LANGUAGE sql AS $$
+  SELECT painel_entrada.b64url(gen_random_bytes(91));   -- do tamanho de uma chave ES256 em SPKI
+$$;
+
+
+-- ===================================================================== 1) criar conta: o lead fica mesmo que a pessoa pare
+DO $$
+DECLARE r jsonb; v_des text; v_cod text; v_s text;
+BEGIN
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Ana", "email": "ana@exemplo.com.br", "whatsapp": "(47) 99999-0000", "aceite": false}', '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'aceite_falta' = 'true', 'sem o aceite, não começa';
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Ana", "email": "ana@exemplo.com.br", "whatsapp": "123", "aceite": true}', '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'whatsapp_invalido' = 'true', 'WhatsApp com DDD';
+  -- O Bruno começa e para no código: o lead fica, com a origem e a base legal.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Bruno", "email": "Bruno@Exemplo.com.br", "whatsapp": "+55 (47) 98888-0000", "aceite": true, "origem": "/precos?utm_source=x", "campanha": "verao"}', '10.1.0.2', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'bruno@exemplo.com.br', 'o código vai ao e-mail digitado';
+  ASSERT NOT r ? 'maria', 'a Maria desligada: nada vai para ela';
+  ASSERT (SELECT etapa = 'comecou' AND whatsapp = '47988880000' AND origem = '/precos' AND campanha = 'verao' AND base_legal LIKE '%art. 7º, V%'
+                 AND aceite_versao <> '' AND conta_id IS NULL FROM painel_entrada.leads WHERE email = 'bruno@exemplo.com.br'),
+    'o lead fica no primeiro passo, com a origem sem o ?, a campanha, o aceite e a base legal';
+  -- A Ana cria a conta inteira.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Ana", "email": "ana@exemplo.com.br", "whatsapp": "47999990000", "aceite": true}', '10.1.0.1', 'iPhone · Safari');
+  v_des := r->'resposta'->>'desafio'; v_cod := pg_temp.codigo_do_email(r);
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', v_des, 'codigo', lpad(((v_cod::int + 1) % 1000000)::text, 6, '0')), '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'errado' = 'true' AND r->'resposta'->>'restam' = '4', 'código errado na criação: restam 4';
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', v_des, 'codigo', v_cod), '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'oferecer_faceid' = 'true' AND r->'resposta'->>'lembranca' ~ '^[0-9a-f]{64}$',
+    'conta criada: entra, lembra o aparelho e oferece o Face ID ' || r::text;
+  v_s := r->'resposta'->>'sessao';
+  r := painel_entrada.pedido('eu', v_s, '{}', '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'papel' = 'dono' AND r->'resposta'->>'nome' = 'Ana', 'a Ana é a dona da conta nova';
+  ASSERT (SELECT etapa = 'conta_criada' AND conta_id IS NOT NULL FROM painel_entrada.leads WHERE email = 'ana@exemplo.com.br'), 'o lead passa a conta_criada';
+  ASSERT (SELECT whatsapp = '47999990000' AND aceite_em IS NOT NULL FROM painel_entrada.pessoas WHERE email = 'ana@exemplo.com.br'), 'o mínimo e a prova do aceite na pessoa';
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', v_des, 'codigo', v_cod), '10.1.0.1', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'vencido' = 'true', 'o código da criação é de uso único';
+  -- O e-mail que já tem conta: a mesma resposta, nenhum lead novo, e o e-mail diz onde entrar, sem código.
+  DELETE FROM painel_entrada.desafios WHERE email_hash = painel_entrada.sha('ana@exemplo.com.br');
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Ana", "email": "ana@exemplo.com.br", "whatsapp": "47999990000", "aceite": true}', '10.1.0.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'desafio' AND r->'email'->>'texto' LIKE '%já tem conta%'
+     AND pg_temp.codigo_do_email(r) IS NULL, 'já tem conta: mesma tela, e-mail sem código';
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', '000000'), '10.1.0.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'errado' = 'true', 'e nenhum código cria outra conta';
+  -- A Maria ligada: o lead novo vai na resposta, para o nó "Avisar a Maria".
+  UPDATE painel_entrada.config SET valor = 'ligada' WHERE chave = 'maria';
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Caio", "email": "caio@exemplo.com.br", "whatsapp": "4733334444", "aceite": true}', '10.1.0.4', 'Mac · Safari');
+  ASSERT r->'maria'->>'email' = 'caio@exemplo.com.br' AND r->'maria'->>'etapa' = 'comecou' AND r->'maria'->>'marca' = 'Clínica Exemplo', 'a Maria recebe o lead ' || r::text;
+  ASSERT (SELECT maria_em IS NOT NULL FROM painel_entrada.leads WHERE email = 'caio@exemplo.com.br'), 'marca quando foi entregue';
+  UPDATE painel_entrada.config SET valor = 'desligada' WHERE chave = 'maria';
+  RAISE NOTICE 'ok: criar conta (o lead no primeiro passo, a conta com o mínimo, o e-mail que já tem conta e a Maria desligada e ligada)';
+END $$;
+
+-- ===================================================================== 2) entrar: código, aparelho lembrado (0 toques) e passkey oferecida
+DO $$
+DECLARE r jsonb; v_des text; v_s text; v_lembr text; v_nova text; v_chal text; v_cred bytea := gen_random_bytes(16);
+BEGIN
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.1.1', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'ana@exemplo.com.br', 'código de entrada';
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.1.1', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'oferecer_faceid' = 'true', 'o código entra e oferece o Face ID';
+  v_s := r->'resposta'->>'sessao'; v_lembr := r->'resposta'->>'lembranca';
+  ASSERT v_lembr ~ '^[0-9a-f]{64}$', 'a entrada completa lembra o aparelho';
+  -- "Agora não" é permitido: a sessão já vale sem passkey.
+  ASSERT (painel_entrada.pedido('seguranca', v_s, '{}', '10.1.1.1', 'Mac · Chrome'))->'resposta'->>'ok' = 'true', 'sem passkey, Segurança abre';
+  -- Ativar o Face ID.
+  r := painel_entrada.pedido('passkey_opcoes', v_s, '{}', '10.1.1.1', 'Mac · Chrome');
+  r := painel_entrada.pedido('passkey_criar', v_s, jsonb_build_object('credencial', painel_entrada.b64url(v_cred), 'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.1.1.1', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true' AND NOT r->'resposta' ? 'codigos' AND r->'email'->>'assunto' LIKE '%chave de acesso nova', 'a chave nasce, sem códigos de recuperação, com o aviso';
+  -- O aparelho lembrado abre direto (0 toques), com a lembrança trocada.
+  PERFORM painel_entrada.pedido('lembranca_usada', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.1.1', 'Mac · Chrome');
+  r := painel_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.1.1', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'sessao' ~ '^[0-9a-f]{64}$' AND r->'resposta'->>'nome' = 'Ana', 'lembrado: abre direto ' || r::text;
+  v_nova := r->'resposta'->>'lembranca';
+  ASSERT v_nova <> v_lembr, 'a lembrança muda a cada uso';
+  PERFORM painel_entrada.pedido('lembranca_usada', NULL, jsonb_build_object('lembranca', v_nova), '10.1.1.1', 'Mac · Chrome');
+  r := painel_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.1.9', 'Mac · Chrome');
+  ASSERT r->'resposta'->>'esquecer' = 'true' AND r->'email'->>'assunto' LIKE '%esquecido%', 'lembrança antiga: cópia, esquece e avisa';
+  -- A passkey de outro aparelho (a sugerida pelo teclado).
+  r := painel_entrada.pedido('passkey_desafio', NULL, '{}', '10.1.1.2', 'iPhone · Safari'); v_chal := r->'resposta'->>'desafio';
+  r := painel_entrada.passkey_entrar(jsonb_build_object('credencial', painel_entrada.b64url(v_cred),
+         'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, 0, NULL)), true, NULL, '10.1.1.2', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'lembranca' ~ '^[0-9a-f]{64}$', 'passkey: entra e lembra';
+  -- No painel, o código entra mesmo com passkey (a Central pediria o código de recuperação).
+  DELETE FROM painel_entrada.desafios WHERE email_hash = painel_entrada.sha('ana@exemplo.com.br');
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.1.3', 'Windows · Edge');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.1.3', 'Windows · Edge');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'sessao', 'conta com passkey: o código no e-mail entra no painel';
+  -- A sessão cai com 2 horas sem uso.
+  UPDATE painel_entrada.sessoes SET ultimo_uso_em = now() - interval '121 minutes' WHERE token_hash = painel_entrada.sha(r->'resposta'->>'sessao');
+  ASSERT (painel_entrada.pedido('eu', r->'resposta'->>'sessao', '{}', '10.1.1.3', 'Windows · Edge'))->'resposta'->>'sair' = 'true', '2 horas sem uso: sai';
+  RAISE NOTICE 'ok: entrar (o código, o Face ID oferecido, o aparelho lembrado em 0 toques, a cópia, a passkey e as 2 horas)';
+END $$;
+
+-- ===================================================================== 3) os limites de envio por e-mail e por quem pede (#112)
+DO $$
+DECLARE r jsonb; i int; v_ana bigint := (SELECT id FROM painel_entrada.pessoas WHERE email = 'ana@exemplo.com.br'); v_lembr text;
+BEGIN
+  DELETE FROM painel_entrada.desafios;
+  FOR i IN 1..10 LOOP
+    INSERT INTO painel_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip, criado_em)
+    VALUES ('codigo', v_ana, painel_entrada.sha('ana@exemplo.com.br'), painel_entrada.sha('t' || i), 'x', now(), '10.1.3.1', now() - interval '3 hours');
+  END LOOP;
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.3.1', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', 'de fora, 10 no dia do mesmo IP: este IP para';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.3.2', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'a Ana, num aparelho novo noutro IP, recebe o código';
+  v_lembr := painel_entrada.lembrar(v_ana, NULL, 'codigo', '10.1.3.1', 'iPad · Safari');
+  r := painel_entrada.pedido('entrar_email', NULL, jsonb_build_object('email', 'ana@exemplo.com.br', 'lembranca', v_lembr), '10.1.3.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'no aparelho lembrado, até no IP de quem gastou';
+  -- A criação de conta gasta do mesmo limite (o e-mail recebe código igual).
+  FOR i IN 1..9 LOOP
+    INSERT INTO painel_entrada.desafios (para, email_hash, token_hash, codigo_hash, expira_em, ip, criado_em)
+    VALUES ('conta', painel_entrada.sha('dani@exemplo.com.br'), painel_entrada.sha('c' || i), 'x', now(), '10.1.3.5', now() - interval '3 hours');
+  END LOOP;
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Dani", "email": "dani@exemplo.com.br", "whatsapp": "4733335555", "aceite": true}', '10.1.3.5', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', '10º envio do dia';
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 hours' WHERE criado_em > now() - interval '1 minute' AND ip = '10.1.3.5';
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Dani", "email": "dani@exemplo.com.br", "whatsapp": "4733335555", "aceite": true}', '10.1.3.5', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', 'o 11º do mesmo IP: limite';
+  DELETE FROM painel_entrada.desafios;
+  RAISE NOTICE 'ok: os limites de envio por e-mail e por quem pede (o aparelho lembrado ou o IP)';
+END $$;
+
+-- ===================================================================== 4) muitas tentativas: o erro de um não trava o outro
+DO $$
+DECLARE r jsonb; v_des text; i int;
+BEGIN
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.4.1', 'Mac · Safari');
+  v_des := r->'resposta'->>'desafio';
+  FOR i IN 1..5 LOOP r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc'), '10.1.4.1', 'Mac · Safari'); END LOOP;
+  ASSERT r->'resposta'->>'vencido' = 'true', '5 erros: o desafio morre';
+  UPDATE painel_entrada.desafios SET criado_em = criado_em - interval '2 hours';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.4.2', 'Mac · Safari');
+  v_des := r->'resposta'->>'desafio';
+  FOR i IN 1..5 LOOP r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', 'abc'), '10.1.4.2', 'Mac · Safari'); END LOOP;
+  ASSERT r->'resposta'->>'bloqueado' = 'true', '10 erros no e-mail: para os aparelhos desconhecidos';
+  r := painel_entrada.pedido('passkey_desafio', NULL, '{}', '10.1.4.3', 'iPhone · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'a passkey não para pelo e-mail';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "bruno@exemplo.com.br"}', '10.1.4.2', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o outro e-mail segue';
+  DELETE FROM painel_entrada.registro WHERE evento IN ('erro', 'bloqueio'); DELETE FROM painel_entrada.desafios;
+  RAISE NOTICE 'ok: muitas tentativas (o desafio morre com 5; o e-mail para só para os desconhecidos; a passkey e o outro e-mail seguem)';
+END $$;
+
+-- ===================================================================== 5) trocar o e-mail: o próprio e o da equipe, com o aviso ao antigo (#112)
+DO $$
+DECLARE r jsonb; v_ana bigint := (SELECT id FROM painel_entrada.pessoas WHERE email = 'ana@exemplo.com.br'); v_s text; v_s2 text; v_des text; v_eva bigint;
+BEGIN
+  v_s := painel_entrada.abrir_sessao(v_ana, 'passkey', NULL, true, '10.1.5.1', 'iPad · Safari')->>'sessao';
+  v_s2 := painel_entrada.abrir_sessao(v_ana, 'lembrado', NULL, false, '10.1.5.2', 'Mac · Safari')->>'sessao';
+  -- O dono convida a equipe e troca o e-mail de alguém dela.
+  r := painel_entrada.pedido('convidar', v_s, '{"email": "eva@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'eva@exemplo.com.br', 'convite à equipe';
+  ASSERT (painel_entrada.pedido('convidar', v_s, '{"email": "bruno@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari'))->'resposta'->>'ok' = 'true', 'convite a quem só é lead';
+  v_eva := (SELECT id FROM painel_entrada.pessoas WHERE email = 'eva@exemplo.com.br');
+  r := painel_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "eva@exemplo.com.br", "email_novo": "eva.nova@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'eva.nova@exemplo.com.br' AND r->'emails'->0->>'para' = 'eva@exemplo.com.br',
+    'a equipe: o convite ao novo e o aviso ao antigo ' || r::text;
+  ASSERT (painel_entrada.pedido('pessoa_trocar_email', painel_entrada.abrir_sessao(v_eva, 'passkey', NULL, true, '', '')->>'sessao',
+           '{"email_atual": "ana@exemplo.com.br", "email_novo": "x@exemplo.com.br"}', '10.1.5.3', 'Mac · Safari'))->'resposta'->>'so_dono' = 'true', 'só o dono troca o e-mail da equipe';
+  -- A própria Ana troca o e-mail: pede a confirmação recente, confirma o novo com código e o antigo recebe o aviso.
+  UPDATE painel_entrada.sessoes SET faceid_em = now() - interval '1 hour' WHERE token_hash = painel_entrada.sha(v_s);
+  r := painel_entrada.pedido('email_trocar', v_s, '{"email_novo": "ana.nova@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'pedir_faceid' = 'true', 'trocar o e-mail pede o Face ID de novo';
+  UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_s);
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes';   -- passou o minuto do convite
+  r := painel_entrada.pedido('email_trocar', v_s, '{"email_novo": "eva.nova@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'desafio' AND r->'email'->>'para' = 'eva.nova@exemplo.com.br'
+     AND r->'email'->>'texto' LIKE '%já entra numa conta%' AND pg_temp.codigo_do_email(r) IS NULL,
+    'e-mail que já tem conta: a mesma resposta, e só ele recebe o aviso, sem código';
+  r := painel_entrada.pedido('email_confirmar', v_s, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', '000000'), '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'o código sorteado para quem já tem conta nunca vale';
+  r := painel_entrada.pedido('email_trocar', v_s, '{"email_novo": "Ana.Nova@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'ana.nova@exemplo.com.br', 'o código vai ao e-mail novo';
+  v_des := r->'resposta'->>'desafio';
+  ASSERT (painel_entrada.pedido('email_confirmar', v_s2, jsonb_build_object('desafio', v_des, 'codigo', pg_temp.codigo_do_email(r)), '10.1.5.2', 'Mac · Safari'))->'resposta'->>'ok' = 'false',
+    'o código só vale na aba que pediu';
+  r := painel_entrada.pedido('email_confirmar', v_s, jsonb_build_object('desafio', v_des, 'codigo', pg_temp.codigo_do_email(r)), '10.1.5.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'ana.nova@exemplo.com.br', 'confirmado: o aviso ao novo ' || r::text;
+  ASSERT r->'emails'->0->>'para' = 'ana@exemplo.com.br' AND r->'emails'->0->>'texto' LIKE '%a•••@exemplo.com.br%', 'e o aviso ao antigo, com o novo mascarado';
+  ASSERT (painel_entrada.pedido('eu', v_s2, '{}', '10.1.5.2', 'Mac · Safari'))->'resposta'->>'sair' = 'true', 'as outras sessões saem';
+  ASSERT (painel_entrada.pedido('eu', v_s, '{}', '10.1.5.1', 'iPad · Safari'))->'resposta'->>'email' = 'ana.nova@exemplo.com.br', 'esta aba fica, com o e-mail novo';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.1.5.4', 'Mac · Safari');
+  ASSERT NOT r ? 'email', 'o e-mail antigo não recebe mais código';
+  -- A Central troca o e-mail do dono que perdeu o acesso ao e-mail (o aviso também ao antigo).
+  r := painel_entrada.dono_trocar_email((SELECT conta_id FROM painel_entrada.pessoas WHERE id = v_ana), 'ana.outra@exemplo.com.br');
+  ASSERT r->'emails'->0->>'para' = 'ana.nova@exemplo.com.br' AND r->'email'->>'para' = 'ana.outra@exemplo.com.br', 'pela Central: convite ao novo e aviso ao antigo';
+  ASSERT (SELECT count(*) FROM painel_entrada.passkeys WHERE pessoa_id = v_ana AND removida_em IS NULL) = 0, 'as chaves do e-mail antigo saem';
+  -- A Central convida o titular de uma conta nova (a AVX).
+  r := painel_entrada.conta_convidar('fabio@exemplo.com.br', 'Casa Exemplo');
+  ASSERT r->'email'->>'para' = 'fabio@exemplo.com.br' AND (SELECT papel = 'dono' AND situacao = 'convidada' FROM painel_entrada.pessoas WHERE email = 'fabio@exemplo.com.br'), 'convite da Central ao titular';
+  RAISE NOTICE 'ok: trocar o e-mail (o próprio, com código no novo; o da equipe pelo dono; o do dono pela Central), sempre com o aviso ao antigo';
+END $$;
+
+-- ===================================================================== 6) perdi o aparelho: tirar as chaves antigas na hora (#112) e sair de todos
+DO $$
+DECLARE r jsonb; v_carla bigint; v_s text; v_cred bytea := gen_random_bytes(16); v_old bigint; v_id bigint;
+BEGIN
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Carla", "email": "carla@exemplo.com.br", "whatsapp": "4733336666", "aceite": true}', '10.1.6.1', 'iPhone · Safari');
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.6.1', 'iPhone · Safari');
+  v_carla := (SELECT id FROM painel_entrada.pessoas WHERE email = 'carla@exemplo.com.br');
+  INSERT INTO painel_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo, aparelho, criada_em)
+  VALUES (v_carla, 'cred-carla-perdido', 'x', -7, 'iPhone · Safari', now() - interval '20 days') RETURNING id INTO v_old;
+  -- Perdeu o iPhone: entra pelo código num aparelho novo e ativa o Face ID nele.
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "carla@exemplo.com.br"}', '10.1.6.2', 'Android · Chrome');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.6.2', 'Android · Chrome');
+  v_s := r->'resposta'->>'sessao';
+  ASSERT (painel_entrada.pedido('chaves_antigas_remover', v_s, '{}', '10.1.6.2', 'Android · Chrome'))->'resposta'->>'pedir_faceid' = 'true', 'antes da chave nova, nada sai';
+  r := painel_entrada.pedido('passkey_opcoes', v_s, '{}', '10.1.6.2', 'Android · Chrome');
+  r := painel_entrada.pedido('passkey_criar', v_s, jsonb_build_object('credencial', painel_entrada.b64url(v_cred), 'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.1.6.2', 'Android · Chrome');
+  ASSERT jsonb_array_length(r->'resposta'->'chaves_antigas') = 1, 'a resposta lista a chave antiga';
+  r := painel_entrada.pedido('chaves_antigas_remover', v_s, '{}', '10.1.6.2', 'Android · Chrome');
+  ASSERT r->'resposta'->>'removidas' = '1' AND r->'email'->>'assunto' LIKE '%antigas removidas', 'a antiga sai, com aviso';
+  ASSERT (SELECT removida_em IS NOT NULL FROM painel_entrada.passkeys WHERE id = v_old), 'a chave do aparelho perdido saiu';
+  -- Remover a última chave pode no painel (o código continua entrando).
+  r := painel_entrada.pedido('seguranca', v_s, '{}', '10.1.6.2', 'Android · Chrome');
+  r := painel_entrada.pedido('passkey_remover', v_s, jsonb_build_object('id', r->'resposta'->'chaves'->0->>'id'), '10.1.6.2', 'Android · Chrome');
+  ASSERT r->'resposta'->>'ok' = 'true', 'no painel, a última chave também sai';
+  -- Esquecer um aparelho e sair de todos.
+  r := painel_entrada.pedido('seguranca', v_s, '{}', '10.1.6.2', 'Android · Chrome');
+  v_id := (SELECT (a->>'id')::bigint FROM jsonb_array_elements(r->'resposta'->'aparelhos') a WHERE a->>'este' = 'false' LIMIT 1);
+  ASSERT (painel_entrada.pedido('aparelho_esquecer', v_s, jsonb_build_object('id', v_id), '10.1.6.2', 'Android · Chrome'))->'resposta'->>'ok' = 'true', 'esquecer um';
+  r := painel_entrada.pedido('sair_todos', v_s, '{}', '10.1.6.2', 'Android · Chrome');
+  ASSERT r->'resposta'->>'sair' = 'true' AND (SELECT count(*) FROM painel_entrada.lembrancas WHERE pessoa_id = v_carla AND desativado_em IS NULL) = 0, 'sair de todos';
+  ASSERT (painel_entrada.pedido('acao_que_nao_existe', NULL, '{}', '', ''))->'resposta'->>'acao_invalida' = 'true', 'ação fora da lista: recusada';
+  ASSERT (SELECT count(*) FROM painel_entrada.registro WHERE detalhes::text ~ '\d{6}' AND evento NOT IN ('entrada', 'conta_pedida', 'conta_criada')) = 0, 'o registro nunca guarda o código';
+  RAISE NOTICE 'ok: perdi o aparelho (tirar as chaves antigas na hora), remover a última chave, esquecer um e sair de todos';
+END $$;
+
+-- ===================================================================== 7) a limpeza: o lead que parou sai depois de lead_dias
+DO $$
+DECLARE r jsonb;
+BEGIN
+  UPDATE painel_entrada.leads SET atualizado_em = now() - interval '31 days' WHERE email IN ('bruno@exemplo.com.br', 'ana@exemplo.com.br');
+  r := painel_entrada.limpar();
+  ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.leads WHERE email = 'bruno@exemplo.com.br'), 'o lead que parou sai depois de 30 dias';
+  ASSERT EXISTS (SELECT 1 FROM painel_entrada.leads WHERE email = 'ana@exemplo.com.br'), 'o lead que virou conta fica';
+  RAISE NOTICE 'ok: a limpeza (o lead que parou sai; o que virou conta fica)';
+END $$;
+
+-- ===================================================================== 8) a revisão do #113: nada diz quem é cliente, os limites e o lead
+DO $$
+DECLARE r jsonb; i int; v_s text; v_gil bigint; v_conta bigint; v_des text; v_cod text; v_n int;
+BEGIN
+  -- O Gil cria uma conta (qualquer um vira dono) e tenta descobrir se a Ana Outra é cliente.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Gil", "email": "gil@exemplo.com.br", "whatsapp": "4733337777", "aceite": true}', '10.1.8.1', 'Mac · Safari');
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.8.1', 'Mac · Safari');
+  v_s := r->'resposta'->>'sessao';
+  v_gil := (SELECT id FROM painel_entrada.pessoas WHERE email = 'gil@exemplo.com.br'); v_conta := (SELECT conta_id FROM painel_entrada.pessoas WHERE id = v_gil);
+  -- 1) "Convidar" um e-mail que já tem conta: a mesma resposta de um e-mail livre; nada muda; o e-mail que sai é o aviso.
+  v_n := (SELECT count(*) FROM painel_entrada.pessoas);
+  r := painel_entrada.pedido('convidar', v_s, '{"email": "ana.outra@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'texto' LIKE '%já entra numa conta%', 'convidar quem já tem conta: ok e o aviso ' || r::text;
+  ASSERT (SELECT count(*) FROM painel_entrada.pessoas) = v_n AND (SELECT conta_id <> v_conta FROM painel_entrada.pessoas WHERE email = 'ana.outra@exemplo.com.br'), 'nada muda no banco';
+  r := painel_entrada.pedido('convidar', v_s, '{"email": "hugo@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'texto' LIKE '%Você foi convidado%', 'e-mail livre: a mesma resposta, com o convite';
+  -- 1) "Trocar o e-mail" de alguém da equipe para um e-mail que já tem conta: a mesma resposta, nada muda.
+  UPDATE painel_entrada.sessoes SET faceid_em = now() WHERE token_hash = painel_entrada.sha(v_s);
+  r := painel_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "hugo@exemplo.com.br", "email_novo": "ana.outra@exemplo.com.br"}', '10.1.8.5', 'Mac · Safari');
+  ASSERT r->'resposta' = '{"ok": true}'::jsonb AND r->'email'->>'para' = 'ana.outra@exemplo.com.br' AND NOT r ? 'emails', 'troca para quem já tem conta: ok, nada muda ' || r::text;
+  ASSERT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = 'hugo@exemplo.com.br'), 'o Hugo continua com o e-mail dele';
+  -- 2) Os limites: o mesmo e-mail (1 por minuto) e o teto de 20 convites por dia por conta.
+  r := painel_entrada.pedido('convidar', v_s, '{"email": "hugo@exemplo.com.br"}', '10.1.8.1', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true', 'convidar de novo antes de 1 minuto: limite';
+  FOR i IN 1..17 LOOP
+    r := painel_entrada.pedido('convidar', v_s, jsonb_build_object('email', 'p' || i || '@exemplo.com.br'), '10.1.8.' || (10 + i), 'Mac · Safari');
+    ASSERT r->'resposta'->>'ok' = 'true', 'convite ' || i || ' ' || r::text;
+  END LOOP;
+  r := painel_entrada.pedido('convidar', v_s, '{"email": "p99@exemplo.com.br"}', '10.1.8.99', 'Mac · Safari');
+  ASSERT r->'resposta'->>'limite' = 'true' AND r->'resposta'->>'por_conta' = 'true', '20 convites (e trocas) por dia por conta ' || r::text;
+  ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = 'p99@exemplo.com.br'), 'o 21º não grava ninguém';
+  RAISE NOTICE 'ok: 8.1 e 8.2 o convidar e a troca pelo dono não dizem quem é cliente e têm limite (e-mail, IP e 20 por dia por conta)';
+
+  -- 3) O "Criar conta" de novo, com outro nome e outro WhatsApp, não muda o lead antes do código certo.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Iara", "email": "iara@exemplo.com.br", "whatsapp": "4733338888", "aceite": true}', '10.1.8.2', 'Mac · Safari');
+  UPDATE painel_entrada.desafios SET criado_em = now() - interval '2 minutes' WHERE email_hash = painel_entrada.sha('iara@exemplo.com.br');
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Outro Nome", "email": "iara@exemplo.com.br", "whatsapp": "4799990000", "aceite": true}', '10.1.8.3', 'Mac · Safari');
+  ASSERT (SELECT nome = 'Iara' AND whatsapp = '4733338888' FROM painel_entrada.leads WHERE email = 'iara@exemplo.com.br'), 'o pedido sem código não sobrescreve o lead';
+  v_des := r->'resposta'->>'desafio'; v_cod := pg_temp.codigo_do_email(r);
+  r := painel_entrada.pedido('conta_confirmar', NULL, jsonb_build_object('desafio', v_des, 'codigo', v_cod), '10.1.8.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o código certo cria a conta';
+  ASSERT (SELECT nome = 'Outro Nome' AND whatsapp = '4799990000' FROM painel_entrada.leads WHERE email = 'iara@exemplo.com.br')
+     AND (SELECT nome = 'Outro Nome' AND whatsapp = '4799990000' FROM painel_entrada.pessoas WHERE email = 'iara@exemplo.com.br'),
+    'com o código certo, os dados deste pedido vão ao lead e à conta';
+  RAISE NOTICE 'ok: 8.3 o lead só muda com o código certo';
+
+  -- 5) O teto por IP do desafio da passkey e a lembrança errada que conta erro.
+  INSERT INTO painel_entrada.desafios (para, token_hash, expira_em, ip) SELECT 'passkey', painel_entrada.sha('k' || g), now(), '10.1.8.200' FROM generate_series(1, 60) g;
+  ASSERT (painel_entrada.pedido('passkey_desafio', NULL, '{}', '10.1.8.200', 'Mac · Safari'))->'resposta'->>'limite' = 'true', '60 desafios por hora do mesmo IP: limite';
+  PERFORM painel_entrada.pedido('retomar', NULL, jsonb_build_object('lembranca', repeat('a', 64)), '10.1.8.201', 'Mac · Safari');
+  ASSERT (SELECT count(*) FROM painel_entrada.registro WHERE evento = 'erro' AND ip = '10.1.8.201') = 1, 'a lembrança errada conta erro no IP';
+  RAISE NOTICE 'ok: 8.5 o teto por IP da passkey e a lembrança errada';
+END $$;
+\echo 'Todos os testes do kit do painel passaram.'

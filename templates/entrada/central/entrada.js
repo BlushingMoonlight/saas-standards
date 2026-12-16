@@ -18,7 +18,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
   const FACE = ANDROID ? 'a digital' : 'o Face ID';
   const Face = ANDROID ? 'A digital' : 'O Face ID';
   const COM_APARELHO = ['passkey_desafio', 'entrar_email', 'entrar_codigo', 'recuperar'];
-  const estado = { email: '', desafio: '', reenviarEm: 0, timer: 0, codigos: [], conditional: null, aparelhos: 0 };
+  const estado = { email: '', desafio: '', reenviarEm: 0, timer: 0, codigos: [], conditional: null, aparelhos: 0, antigas: [] };
 
   // ---------- conversa com o n8n
   async function pedido(acao, dados = {}) {
@@ -294,7 +294,24 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
       cliente: b64(resp.clientDataJSON), autenticador: b64(resp.getAuthenticatorData()) });
     if (g.prazo) return ativarTela('prazo');
     if (!g.ok) return ativarTela('cancelado');
+    estado.antigas = g.chaves_antigas || [];
     if (g.codigos) return codigosTela(g.codigos);
+    seguirDepoisDaChave();
+  }
+  // Depois de uma recuperação, antes de entrar: a tela "Tirar as chaves antigas?" (a do aparelho perdido; #112).
+  function seguirDepoisDaChave() {
+    if (!estado.antigas.length) return entrou(sessionStorage.getItem(SESSAO));
+    const tela = $('[data-tela="chaves-antigas"]');
+    $('[data-lista]', tela).replaceChildren(...estado.antigas.map(k =>
+      item(nomeChave(k.aparelho), [[`Criada em ${dia(k.criada_em)}${k.ultimo_uso_em ? ` · usada ${quando(k.ultimo_uso_em)}` : ''}`]])));
+    $('[data-msg]', tela).hidden = true; $('[data-intro]', tela).hidden = false;
+    mostrar('chaves-antigas');
+  }
+  async function tirarAntigas() {
+    const tela = $('[data-tela="chaves-antigas"]');
+    const r = await pedido('chaves_antigas_remover');
+    if (!r.ok) return falha($('[data-msg]', tela));
+    estado.antigas = [];
     entrou(sessionStorage.getItem(SESSAO));
   }
   function codigosTela(codigos) {
@@ -449,7 +466,9 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
       ativar();
     });
     $('[data-acao="copiar"]').addEventListener('click', copiar);
-    $('[data-acao="ja-guardei"]').addEventListener('click', () => { estado.codigos = []; entrou(sessionStorage.getItem(SESSAO)); });
+    $('[data-acao="ja-guardei"]').addEventListener('click', () => { estado.codigos = []; seguirDepoisDaChave(); });
+    $('[data-acao="tirar-antigas"]').addEventListener('click', tirarAntigas);
+    $('[data-acao="antigas-nao"]').addEventListener('click', () => { estado.antigas = []; entrou(sessionStorage.getItem(SESSAO)); });
     $('[data-acao="menu"]').addEventListener('click', ev => {
       const m = $('#menu-conta'); m.hidden = !m.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!m.hidden));
     });

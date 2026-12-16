@@ -5,7 +5,7 @@ e os usuários), na regra do [`standards/fluxograma.md`](../../standards/fluxogr
 sem visual. A pesquisa está em [`orquestrador/pesquisas/entrada-padrao.md`](../../orquestrador/pesquisas/entrada-padrao.md)
 e a decisão no [ADR 0022](../../adr/0022-entrada-padrao.md), aceito pelo Jean em 15/12/2026 com as sugestões das
 questões Q1 a Q6; este fluxo foi aprovado junto. O protótipo em HTML saiu em [`prototipo/`](prototipo/index.html) e o Jean o aprovou em 15/12/2026; o kit da Central
-saiu em [`central/`](central/LEIA-ME.md), e o kit do painel (`templates/entrada/painel/`) vem na próxima sessão.
+saiu em [`central/`](central/LEIA-ME.md), e o kit do painel, em [`painel/`](painel/LEIA-ME.md).
 
 Contagem de toques: no iPhone e no iPad, a partir da página aberta. "Digitar" conta como um toque no campo; o código
 de 6 dígitos que o iOS e o Android sugerem no teclado conta como um toque.
@@ -117,7 +117,16 @@ Decisão do Jean de 15/12/2026: o "Não consigo entrar" tem o caminho de recuper
 - **A resposta nunca diz se o e-mail tem conta** (OWASP): o e-mail desconhecido recebe a mesma resposta, o mesmo
   desafio (que não vale), os mesmos limites e o mesmo tempo (o workflow responde a página antes de mandar o e-mail); a
   tela Código diz "Se este e-mail tiver acesso à Central, mandamos um código…".
-- **Os limites de envio:** 1 código por minuto, 3 por hora e 10 por dia, por e-mail.
+- **Os limites de envio contam por e-mail e por quem pede** (saas-standards#112): por e-mail e pelo aparelho lembrado
+  (senão, pelo IP), 1 código por minuto, 3 por hora e 10 por dia; por e-mail, de todos os aparelhos desconhecidos
+  juntos, 30 por dia (para a caixa não ser inundada); por IP, somando os e-mails, 20 por hora. Assim, quem gasta os
+  envios de um e-mail de fora não trava o código da pessoa num aparelho novo nem no aparelho lembrado dela.
+- **Toda troca de e-mail avisa também o e-mail antigo** (saas-standards#112): o dono que troca o e-mail de um
+  administrador (Central) ou de alguém da equipe (painel), a própria pessoa que troca o dela (painel, em Segurança ›
+  "Trocar o e-mail", com o código no e-mail novo) e a Central da empresa que troca o do dono do painel.
+- **A chave do aparelho perdido sai na hora** (saas-standards#112): depois de uma recuperação (Central) ou de entrar
+  pelo código em "Perdi o aparelho ou o Face ID" (painel), logo depois de ativar o Face ID, a tela "Tirar as chaves
+  antigas?" lista as chaves de antes e tira todas com um toque; a nova fica ("Agora não" deixa para Segurança).
 - **O limite de erros vale por e-mail, por aparelho e por IP, nunca para todos** (decisão do Jean de 15/12/2026; a OWASP
   conta pela conta e separa o aparelho conhecido, o "device cookie"; o NIST, 3.2.2, aceita o IP como sinal de risco):
 
@@ -149,8 +158,18 @@ Ele convida a equipe ou os moradores pelo mesmo "Convidar".
 
 ## 7. A conta começada é um lead (só o painel)
 
-"Criar conta" grava o lead no primeiro passo (o e-mail digitado, com a origem e a base legal), mesmo que a pessoa pare
-no código; a Maria fica sabendo pela API dela (brainstorm, 5.1; ADR 0014). A entrada de quem já tem conta não gera lead.
+"Criar conta" pede o mínimo do cadastro progressivo da RXSync (o nome, o e-mail, o WhatsApp e um aceite; DEC-280 do
+`rxsync-sistema`) e grava o lead no primeiro passo (com a origem, a campanha e a base legal), mesmo que a pessoa pare
+no código; o código certo cria a conta e o dono, e o resto a empresa pede depois, dentro do painel. A Maria fica sabendo
+pela API dela (brainstorm, 5.1; ADR 0014), por um ponto de ligação que nasce desligado. A entrada de quem já tem conta
+não gera lead (Q5); o e-mail que já tem conta recebe a mesma resposta na página e um e-mail que diz onde entrar.
+
+| Passo | Quem | O que acontece | Toques |
+|---|---|---|---|
+| 1 | pessoa | Entrar › "Criar conta" | 1 |
+| 2 | pessoa | o nome, o e-mail, o WhatsApp, o aceite e "Continuar" → `conta_pedir` (o lead fica gravado) | 5 |
+| 3 | pessoa | o código sugerido e "Entrar" → `conta_confirmar` (a conta nasce, o aparelho fica lembrado) | 2 |
+| 4 | pessoa | "Ativar o Face ID" ou "Agora não" | 1 |
 
 ## 8. Sair
 
