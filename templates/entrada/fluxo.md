@@ -21,6 +21,10 @@ flowchart TD
   E -->|passkey sugerida no teclado| F[Face ID / digital]
   F --> S
   E -->|Continuar| C[Tela Código: 6 dígitos no e-mail]
+  E -->|Não consigo entrar| N[Tela Não consigo entrar]
+  N -->|Não recebi o código| NR[Spam, e-mail certo, reenviar com espera] --> C
+  N -->|Perdi o aparelho ou o Face ID| E
+  N -->|Perdi o acesso ao e-mail| NE[Administrador: o dono troca o e-mail; dono: Face ID ou a emergência]
   C -->|conta com passkey, na Central| CR[Recuperar: código de recuperação]
   C -->|certo| O{Já tem passkey neste aparelho?}
   CR --> O
@@ -40,7 +44,8 @@ pessoa lê; o kit usa os mesmos em todas as empresas.
 | Tela | O que mostra | Ação principal | Outras ações |
 |---|---|---|---|
 | **Entrar** | o campo "E-mail" (com o preenchimento automático de passkey ligado) | "Continuar" | "Não consigo entrar"; no painel, "Criar conta" |
-| **Código** | "Mandamos um código de 6 dígitos para j•••@exemplo.com.br" e o campo do código | "Entrar" | "Mandar outro código" (depois de 60 s); "Usar outro e-mail" |
+| **Não consigo entrar** | "O que aconteceu?" e as três saídas: "Não recebi o código", "Perdi o aparelho ou o Face ID", "Perdi o acesso ao e-mail" (seção 5) | — (a escolha é a ação) | "Voltar para Entrar" |
+| **Código** | "Se este e-mail tiver acesso à Central, mandamos um código de 6 dígitos para j•••@exemplo.com.br" e o campo do código | "Entrar" | "Mandar outro código" (depois de 60 s); "Usar outro e-mail"; "Não recebi o código" |
 | **Ativar o Face ID** | "Da próxima vez, entre só com o Face ID" (no Android, "com a digital") | "Ativar o Face ID" | no painel, "Agora não"; na Central, não tem: é obrigatório |
 | **Códigos de recuperação** (só a Central, uma vez) | os 10 códigos, para guardar fora do aparelho | "Já guardei" | "Copiar" |
 | **Recuperar** (só a Central) | o campo "Código de recuperação" | "Entrar" | "Não tenho nenhum código" (explica a emergência, seção 6) |
@@ -84,20 +89,47 @@ pessoa lê; o kit usa os mesmos em todas as empresas.
 - **A sessão** fica só na aba (`sessionStorage`): 8 horas no máximo, e o tempo sem uso igual nas duas (questão aberta
   Q2).
 
-## 5. Recuperar o acesso
+## 5. Recuperar o acesso ("Não consigo entrar")
 
-| Caso | Painel | Central |
-|---|---|---|
-| Trocou de iPhone (mesma conta Apple) | nada: a passkey vem pelo iCloud | nada: a passkey vem pelo iCloud |
-| Perdeu a passkey, tem o e-mail | e-mail + código → entra → **Ativar o Face ID** de novo | e-mail + código **e** um código de recuperação → entra → ativa de novo; os códigos usados saem |
-| Sem o e-mail | o dono da conta (ou a Central) troca o e-mail de entrada | a emergência da seção 6 |
+Decisão do Jean de 15/12/2026: o "Não consigo entrar" tem o caminho de recuperação completo, no padrão do NIST SP
+800-63B-4 (4.2, a recuperação de conta), da OWASP (Forgot Password e Authentication Cheat Sheets) e dos grandes produtos
+(Google, Apple, Microsoft e GitHub). A pesquisa, com as fontes, está no
+[ADR 0022](../../adr/0022-entrada-padrao.md), seção "Andamento". **A resposta nunca diz se o e-mail tem conta.**
 
-- Os 10 **códigos de recuperação** são só da Central (o dono e os administradores): mostrados uma vez, guardados no banco
-  só como resumo, cada um de uso único; "Gerar códigos novos" em Segurança pede o Face ID e cancela os antigos.
+"Não consigo entrar" (na tela Entrar) abre uma tela com as três saídas; cada uma explica e leva ao caminho certo:
+
+| Saída | Painel | Central | Toques até o caminho |
+|---|---|---|---|
+| **Não recebi o código** | conferir o spam, o lixo eletrônico e a aba Promoções; conferir o e-mail digitado ("o código só vai para um e-mail que tem acesso"); "Mandar outro código" (1 por minuto, 3 por hora: o último é o que vale) | igual | 2 ("Não consigo entrar", "Não recebi o código"); também direto da tela Código (1) |
+| **Perdi o aparelho ou o Face ID** | trocou de iPhone com a mesma conta Apple: a passkey vem pelo iCloud; senão, e-mail + código → entra → **Ativar o Face ID** de novo | e-mail + código **e** um código de recuperação → entra → ativa o Face ID → **10 códigos novos** (os antigos deixam de valer); os outros aparelhos saem; a chave do aparelho perdido sai em Segurança › Chaves de acesso | 3 + o caminho do código |
+| **Perdi o acesso ao e-mail** | o dono da conta (ou a Central) troca o e-mail de entrada | **administrador:** o dono troca o e-mail de entrada dele em Pessoas › "Trocar o e-mail" (o dono é o contato de recuperação; pede o Face ID do dono; as chaves, os aparelhos e os códigos do e-mail antigo saem; o convite vai para o novo e vale 7 dias). **Dono com o Face ID:** entra normalmente (a passkey não pede o e-mail) e troca o e-mail por SQL num PR (seção 6). **Dono sem o Face ID e sem o e-mail:** a emergência da seção 6 | 2 |
+
+- Os 10 **códigos de recuperação** são só da Central (o dono e os administradores): 16 letras cada (80 bits; o NIST pede
+  64 ou mais), mostrados uma vez, guardados no banco só como resumo lento com sal (bcrypt), cada um de uso único;
+  "Gerar códigos novos" em Segurança pede o Face ID e cancela os antigos. **Depois de entrar por um código de
+  recuperação, a lista inteira é trocada** por 10 novos ao ativar o Face ID (o NIST, 4.2.1.1: o código usado sai e outro
+  é dado no lugar).
+- Na Central, a recuperação é sempre de **dois fatores de recuperação diferentes** (o código no e-mail, que o NIST chama
+  de "issued recovery code", e um código de recuperação guardado, o "saved recovery code"): o NIST, 4.2, aceita isso
+  para o nível AAL2. O e-mail sozinho nunca abre uma conta que tem passkey.
 - Toda recuperação avisa (o aviso de entrada nova, no canal de avisos de cada empresa), encerra as outras sessões e
   esquece os outros aparelhos lembrados.
-- Os limites de hoje ficam: 1 código por minuto, 3 por hora, 10 por dia; 5 erros do mesmo IP em 15 minutos bloqueiam o
-  IP por 15 minutos; 20 no total em 1 hora bloqueiam todos por 15 minutos.
+- **A resposta nunca diz se o e-mail tem conta** (OWASP): o e-mail desconhecido recebe a mesma resposta, o mesmo
+  desafio (que não vale), os mesmos limites e o mesmo tempo (o workflow responde a página antes de mandar o e-mail); a
+  tela Código diz "Se este e-mail tiver acesso à Central, mandamos um código…".
+- **Os limites de envio:** 1 código por minuto, 3 por hora e 10 por dia, por e-mail.
+- **O limite de erros vale por e-mail, por aparelho e por IP, nunca para todos** (decisão do Jean de 15/12/2026; a OWASP
+  conta pela conta e separa o aparelho conhecido, o "device cookie"; o NIST, 3.2.2, aceita o IP como sinal de risco):
+
+  | Contador | Quem conta | Limite | O que para |
+  |---|---|---|---|
+  | **Aparelho lembrado** (a lembrança válida da pessoa) | os erros daquele aparelho | 5 em 15 minutos | só aquele aparelho, 15 minutos |
+  | **E-mail**, de aparelhos desconhecidos | os erros naquele e-mail (com conta ou não) | 10 em 15 minutos | aquele e-mail, só para os aparelhos desconhecidos, 15 minutos |
+  | **IP**, de aparelhos desconhecidos, com folga larga | os erros daquele IP | 50 em 15 minutos | aquele IP, só para os aparelhos desconhecidos, 15 minutos (a rede do celular põe muita gente atrás do mesmo IP) |
+
+  Cada desafio de código ainda morre com 5 erros. A passkey não se adivinha: a entrada por ela nunca para pelo contador
+  do e-mail. Assim, quem erra de propósito no e-mail do dono não trava o iPad lembrado dele nem o Face ID dele, e o erro
+  de um e-mail não trava o de outro.
 
 ## 6. Definir o dono (a Central)
 
