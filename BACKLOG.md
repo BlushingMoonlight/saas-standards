@@ -116,6 +116,7 @@ Toda fase fecha com revisão independente (ADR 0008); sem o Fable desde 03/12/20
 | avxautomacao | v6 variante pública ✅ (#5) |
 | avxautomacao-sistema | apagado em 09/12/2026 (encerramento da AVX) |
 | marialuisa-sistema | v6 ✅ (#2) |
+| dinamica-corrida | v15 privado: bloco a aplicar pelo orquestrador (texto em `templates/CLAUDE.md`; sem a seção Banco aplicável: o app não tem banco) |
 
 ## Segunda etapa (depois de fechar a RXSync, a Maria e a AVX; decisão do Jean, 06/12/2026)
 
