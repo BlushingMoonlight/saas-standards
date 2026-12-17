@@ -55,7 +55,7 @@ fala direto com um webhook da Maria, na faixa 90 a 99 do n8n dela. Fora delas, v
    DEC-239 do `avxautomacao`):** o visitante conversa com a Maria numa janela do site, e o navegador fala direto com o
    workflow 98 dela, no molde do formulário. É aceitável porque:
    - só a marca AVX: o webhook atende só ela, com o manual e o conhecimento da AVX, sem acesso aos outros papéis;
-   - há limite de conversa por pessoa e por IP, como o limite que já existe no atendimento da RXSync;
+   - há limite de conversa por pessoa e por IP, como o limite do mini teste do site da RXSync;
    - nada nasce ligado: o chat entra desligado e só liga pelo touch point dele, na mão do Jean;
    - nenhum segredo no site: o site público não guarda chave, token nem senha;
    - o contato nunca vai à IA: os dados de contato do visitante ficam no banco da Maria e não entram no que a IA recebe;
