@@ -18,7 +18,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0011 — Projetos independentes: nenhum serviço é dividido entre projetos (exceções: a API da Maria, 0014; as marcas do motor white label, 0023)
 - 0012 — Banco: dentro do projeto de cada um, no Dokploy
 - 0013 — AVX: o servidor no túnel, o portão do App AVX e o painel com HTTPS
-- 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points)
+- 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points; exceções: o formulário e o chat do site da AVX)
 - 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2)
 - 0016 — GitHub Actions econômico (as regras de todo workflow)
 - 0017 — Tokens de IA sem desperdício
