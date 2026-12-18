@@ -22,7 +22,7 @@ O que continua funcionando:
 
 | O quê | Onde | Por quê |
 |---|---|---|
-| O Merge do orquestrador pela API (o `merge.sh` e o `merge_maria.sh`) | todos | O Merge de um PR é o caminho que a regra pede. Com a CI verde, ele entra como hoje; com a CI vermelha, o GitHub recusa (no desenho A) |
+| O Merge do orquestrador pela API (squash, pela API) | todos | O Merge de um PR é o caminho que a regra pede. Com a CI verde, ele entra como hoje; com a CI vermelha, o GitHub recusa (no desenho A) (menos no `rxsync` depois de uma edição só da descrição: pendência 3) |
 | Os commits `[backup]` da Action "Cópia diária do n8n" | `rxsync-sistema`, `marialuisa-sistema` | O desenho B não proíbe o push normal na `main`, só o apagar e o forçar |
 | O toque em `.github/backup-agora` que o orquestrador faz direto na `main` | `rxsync-sistema`, `marialuisa-sistema` | Idem |
 | A publicação do site no Pages | `rxsync`, `avxautomacao` | Nenhuma Action escreve na `main`: o `rxsync` publica da própria `main`, e o "Material de vendas" do `avxautomacao` publica pelo artefato do Pages (`deploy-pages`) |
@@ -45,11 +45,14 @@ estão nos repositórios do desenho B.
   Claude Code) entra pela conta do Jean, que é o admin. Uma exceção "sempre" para o admin deixaria passar qualquer push
   direto e qualquer Merge com a CI vermelha, e a regra não travaria nada. Sem exceção, o "tudo por PR" e a "CI verde"
   valem de verdade. Se um dia algo travar, o Jean desliga a regra em 4 toques (seção 4).
-- **O jeito do Merge fica livre.** O `merge.sh` e o `merge_maria.sh` dão o Merge com o commit de junção ("merge"), não
-  com o "squash". A regra deixa os três jeitos ligados, para nada do orquestrador mudar.
+- **O jeito do Merge fica livre.** O orquestrador junta pela API com squash (`merge_method=squash`): desde 11/12 os PRs
+  entram com um commit só, com "(#NN)" no título. A regra deixa os três jeitos ligados, para nada do orquestrador mudar.
+  Os scripts `merge.sh` e `merge_maria.sh` do `saas-standards` passaram de `merge` para `squash` neste mesmo PR, para
+  dizerem o mesmo que o orquestrador faz.
 - **Só a conferência leve é obrigatória** (ADR 0016, item 2): é a única que roda em todo PR. Um check obrigatório que
   um `paths` deixa de rodar fica "esperando" para sempre e trava o Merge. Job pulado por `if:` conta como verde para o
-  GitHub.
+  GitHub. E o nome do check obrigatório tem que ser único entre os workflows: no `avxautomacao`, o job `conferir` do
+  `material.yml` é renomeado antes (seção 2.3).
 
 Onde li (dezembro de 2026):
 
@@ -147,6 +150,10 @@ O check (a conferência leve, do workflow "Conferir pull request"):
 conferir
 ```
 
+Ligue o "Require status checks to pass" no `avxautomacao` só depois do Merge do PR que renomeia o job `conferir` do
+`material.yml` (BlushingMoonlight/avxautomacao#99): o nome do check obrigatório tem que ser único entre os workflows
+(documentação do GitHub, "About protected branches"). Antes disso, os outros itens da receita A podem ser ligados.
+
 ### 2.4 `marialuisa-painel` (receita A, sem check)
 
 ```
@@ -189,7 +196,7 @@ Quem confere é o orquestrador; o Jean não precisa fazer nada aqui.
 2. **O push direto é recusado** (desenho A). O orquestrador tenta empurrar um commit de teste direto na `main` do
    `marialuisa-painel` (o menor dos quatro). Tem que voltar a recusa do GitHub ("GH013: Repository rule violations",
    com "Changes must be made through a pull request"). Nada entra; não há o que desfazer.
-3. **O Merge continua.** O próximo PR do `rxsync` ou do `avxautomacao` com a CI verde entra pelo `merge.sh` como hoje.
+3. **O Merge continua.** O próximo PR do `rxsync` ou do `avxautomacao` com a CI verde entra pelo Merge do orquestrador como hoje.
    Se a CI estiver vermelha, a API responde que o check obrigatório não passou, e o Merge não acontece.
 4. **O backup continua** (desenho B). No dia seguinte, a "Cópia diária do n8n" grava o commit `[backup]` na `main` do
    `rxsync-sistema` e do `marialuisa-sistema` como sempre. O toque em `.github/backup-agora` também passa.
@@ -205,8 +212,8 @@ Em qualquer repositório, em 4 toques:
 3. Em "Enforcement status", troque "Active" por "Disabled".
 4. Toque em "Save changes" no fim da página.
 
-A regra fica guardada, só desligada: para religar, os mesmos toques com "Active". Para apagar de vez, toque em
-"Delete ruleset" no fim da página da regra.
+A regra fica guardada, só desligada: para religar, os mesmos toques com "Active". Para apagar de vez, abra a regra, toque no
+botão de três pontos à direita do nome e em "Delete ruleset".
 
 Sinais de que algo travou: o orquestrador avisa que um Merge com a CI verde foi recusado, ou a cópia diária não gravou
 o `[backup]`. Antes de desligar, peça a ele para ler o motivo: a própria recusa do GitHub diz qual regra barrou.
@@ -221,7 +228,7 @@ o `[backup]`. Antes de desligar, peça a ele para ler o motivo: a própria recus
    commita direto no `saas-standards`), o `standards/workflow.md` e o `orquestrador/LEIA-ME.md`.
 3. **O "conferir" pulado no `rxsync` e no `rxsync-sistema`.** Na troca só da descrição do PR, o job pula com o mesmo
    nome, `conferir`, e o GitHub conta o pulado como verde: um vermelho seguido de uma edição da descrição apareceria
-   verde para a regra (o `merge.sh` ignora os pulados e não cai nisso). O `marialuisa-sistema` já resolveu igual na
+   verde para a regra (o Merge do orquestrador exige a última rodada que de fato rodou verde e não cai nisso). O `marialuisa-sistema` já resolveu igual na
    DEC-431 (o job pulado ganha outro nome).
 4. **O `dinamica-corrida`:** volta à conversa quando o Actions dele voltar. Sendo privado, a regra precisa de um plano
    pago do GitHub; no Free, só repositório público tem.
