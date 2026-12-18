@@ -12,6 +12,7 @@ Este repositório é a **cabeça da operação**. Quem opera a plataforma inteir
 - `mcp/registry.md` — registro dos MCPs (com o nome real na sessão)
 - `skills/` — backlog de skills do Claude Code
 - `templates/` — bloco de CLAUDE.md, `.gitignore` e README modelo
+- `docs/protecao-da-main.md` — o passo a passo para o Jean ligar a proteção da `main` dos repositórios públicos
 
 ## Princípios
 1. **Fonte única da verdade.** Decisão transversal mora aqui, versionada, nunca numa conversa.
