@@ -22,7 +22,7 @@ O que continua funcionando:
 
 | O quê | Onde | Por quê |
 |---|---|---|
-| O Merge do orquestrador pela API (squash, pela API) | todos | O Merge de um PR é o caminho que a regra pede. Com a CI verde, ele entra como hoje; com a CI vermelha, o GitHub recusa (no desenho A) (menos no `rxsync` depois de uma edição só da descrição: pendência 3) |
+| O Merge do orquestrador (squash, pela API) | todos | O Merge de um PR é o caminho que a regra pede. Com a CI verde, ele entra como hoje; com a CI vermelha, o GitHub recusa (no desenho A) (menos no `rxsync` depois de uma edição só da descrição: pendência 3) |
 | Os commits `[backup]` da Action "Cópia diária do n8n" | `rxsync-sistema`, `marialuisa-sistema` | O desenho B não proíbe o push normal na `main`, só o apagar e o forçar |
 | O toque em `.github/backup-agora` que o orquestrador faz direto na `main` | `rxsync-sistema`, `marialuisa-sistema` | Idem |
 | A publicação do site no Pages | `rxsync`, `avxautomacao` | Nenhuma Action escreve na `main`: o `rxsync` publica da própria `main`, e o "Material de vendas" do `avxautomacao` publica pelo artefato do Pages (`deploy-pages`) |

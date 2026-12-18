@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Merge de um PR com a CI verde: bash merge.sh <repositorio> <numero>. Troca a base para a main se for empilhado,
-# espera a última execução de cada workflow do último commit e para se alguma falhou. Merge com merge commit.
+# espera a última execução de cada workflow do último commit e para se alguma falhou. Merge com squash.
 # ADR 0016: olha só a última execução de cada workflow (um "cancelled" velho não para o Merge) e não exige o que o
 # `paths` não ativou; exige ao menos uma execução (a conferência leve roda em todo PR).
 R=repos/BlushingMoonlight/$1; n=$2

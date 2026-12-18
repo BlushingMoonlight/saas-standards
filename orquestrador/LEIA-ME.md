@@ -48,7 +48,7 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 ## 4. Como dar o Merge
 
 - [`scripts/merge.sh`](scripts/merge.sh) `<repositorio> <numero>`: troca a base para a `main` se o PR for empilhado,
-  espera a última execução de cada workflow do último commit, para se alguma falhou e mergeia com merge commit (ADR 0016).
+  espera a última execução de cada workflow do último commit, para se alguma falhou e mergeia com squash (ADR 0016).
 - [`scripts/merge_maria.sh`](scripts/merge_maria.sh) `<numero>`: o mesmo para o `marialuisa-sistema`: exige o Verificar
   (dispara se não rodou) e a última execução verde das conferências que o `paths` ativou (ADR 0016).
 - [`scripts/esperar_publicar.sh`](scripts/esperar_publicar.sh): os dois scripts acima, depois do Merge, esperam a
