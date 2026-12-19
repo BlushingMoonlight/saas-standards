@@ -1,5 +1,7 @@
 # Brainstorm do Jean: o que já foi definido
 
+> **Desde 19/12/2026 (ADR 0024), o que falta não mora mais aqui:** tudo o que está em aberto neste arquivo foi conferido e passou para a Issue saas-standards#88, a lista única. As marcas "em aberto" abaixo são histórico e não valem como pendência; a tabela 7.8 está atrasada (35 linhas já saíram em 15 e 16/12).
+
 Para o orquestrador e para o Jean. Guarda as ideias e as definições das conversas de brainstorm, para não precisar
 conversar de novo sobre o que já foi decidido. Não é plano nem ADR: quando uma ideia virar trabalho, ela sai daqui
 para um plano, um ADR ou uma DEC, com o link de volta. O que está em aberto fica marcado como **em aberto**.
