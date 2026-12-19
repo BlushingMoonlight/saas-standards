@@ -1,6 +1,6 @@
 # ADR 0015 — Tarefas do Jean: uma lista só
 
-- **Status:** aceito (decisão do Jean, 04/12/2026, 22h35)
+- **Status:** substituído pelo ADR 0024 (18/12/2026): as tarefas do Jean passaram para a lista única, a saas-standards#88
 - **Data:** 2026-12-04
 
 ## Contexto

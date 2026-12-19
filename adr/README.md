@@ -19,7 +19,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0012 — Banco: dentro do projeto de cada um, no Dokploy
 - 0013 — AVX: o servidor no túnel, o portão do App AVX e o painel com HTTPS
 - 0014 — A Maria Luísa trabalha para os negócios do Jean (API dela, quatro papéis, touch points; exceções: o formulário e o chat do site da AVX)
-- 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2)
+- 0015 — Tarefas do Jean: uma lista só (a Issue saas-standards#2) — substituído pelo ADR 0024
 - 0016 — GitHub Actions econômico (as regras de todo workflow)
 - 0017 — Tokens de IA sem desperdício
 - 0018 — A IA dos produtos é o Claude (Maria e RXSync com a OpenAI de reserva; o Toada foi encerrado em 11/12/2026, ADR 0020)
@@ -29,3 +29,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0021 — Dokploy: sem MCP por enquanto (o gratuito não tem papel só de leitura); a leitura do banco é por projeto, pelo n8n, no molde da Maria
 - 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; o protótipo e o kit da Central saíram; o kit do painel vem na próxima sessão)
 - 0023 — (sem uso: o número ficou vago em 18/12/2026)
+- 0024 — Uma lista só para tudo o que falta: a saas-standards#88 (aceito em 18/12/2026; substitui o 0015)
