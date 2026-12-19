@@ -1,6 +1,6 @@
 // Kit da Central (ADR 0022): o teste dos dois nós de código do workflow, com chaves inventadas na hora.
 // Uso: node templates/entrada/central/teste/workflow.mjs   (Node 18 ou mais novo; não precisa do n8n)
-// Confere: a lista fechada e o cabeçalho do "Conferir o pedido" (e que a página não manda assinatura_ok nem chave_ok), a
+// Confere: a lista fechada, o cabeçalho e o IP (só o x-real-ip) do "Conferir o pedido" (e que a página não manda assinatura_ok nem chave_ok), a
 // chave pública da passkey nova igual à do authenticatorData (ES256, RS256 e Ed25519), e a
 // assinatura da passkey no "Conferir a assinatura" com ES256, RS256 e Ed25519, certa e adulterada.
 import { readFileSync } from 'node:fs';
@@ -26,6 +26,13 @@ assert.equal(p.caminho, 'passkey');
 assert.deepEqual(p.dados, { credencial: 'abc' }, 'assinatura_ok, chaves com _ e objetos nunca vêm da página');
 assert.equal(p.nav, 'iPhone · Safari');
 assert.equal(rodar('Conferir o pedido', { headers: { ...cab, 'x-central-sessao': 'nao-e-token' }, body: { acao: 'eu' } }).caminho, 'recusar', 'sessão fora do formato');
+// O IP: só o x-real-ip (o Traefik grava); o x-forwarded-for, que quem pede escreve, nunca conta.
+const ipDe = headers => rodar('Conferir o pedido', { headers: { ...cab, ...headers }, body: { acao: 'eu' } }).ip;
+assert.equal(ipDe({ 'x-real-ip': '198.51.100.7', 'x-forwarded-for': '203.0.113.9' }), '198.51.100.7', 'o IP é o x-real-ip');
+assert.equal(ipDe({ 'x-real-ip': '2001:db8::1' }), '2001:db8::1', 'IPv6 passa');
+assert.equal(ipDe({ 'x-forwarded-for': '203.0.113.9, 10.0.0.1' }), '', 'sem o x-real-ip, o x-forwarded-for não vira IP');
+assert.equal(ipDe({}), '', 'sem cabeçalho nenhum, o IP fica vazio');
+assert.equal(ipDe({ 'x-real-ip': '1.2.3.4, 5.6.7.8' }), '', 'x-real-ip fora do formato fica vazio');
 
 // 1b) Criar a passkey: a chave da página tem de ser a do authenticatorData (a chave COSE), com o mesmo algoritmo.
 const cborInt = v => { const m = v >= 0 ? 0 : 0x20, n = v >= 0 ? v : -1 - v;

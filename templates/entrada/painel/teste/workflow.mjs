@@ -1,6 +1,6 @@
 // Kit do painel (ADR 0022): o teste dos dois nós de código do workflow, com chaves inventadas na hora.
 // Uso: node templates/entrada/painel/teste/workflow.mjs   (Node 18 ou mais novo; não precisa do n8n)
-// Confere: a lista fechada e o cabeçalho do "Conferir o pedido" (e que a página não manda assinatura_ok), e a
+// Confere: a lista fechada, o cabeçalho e o IP (só o x-real-ip) do "Conferir o pedido" (e que a página não manda assinatura_ok), e a
 // assinatura da passkey no "Conferir a assinatura" com ES256, RS256 e Ed25519, certa e adulterada.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -28,6 +28,13 @@ assert.equal(p.nav, 'iPhone · Safari');
 const rem = rodar('Conferir o pedido', { headers: cab, body: { acao: 'pessoa_remover', dados: { id: 'p12' } } });
 assert.equal(rem.caminho, 'direto'); assert.equal(rem.dados.id, 'p12', 'o "Remover" de Pessoas passa, com o id da lista');
 assert.equal(rodar('Conferir o pedido', { headers: { ...cab, 'x-painel-sessao': 'nao-e-token' }, body: { acao: 'eu' } }).caminho, 'recusar', 'sessão fora do formato');
+// O IP: só o x-real-ip (o Traefik grava); o x-forwarded-for, que quem pede escreve, nunca conta.
+const ipDe = headers => rodar('Conferir o pedido', { headers: { ...cab, ...headers }, body: { acao: 'eu' } }).ip;
+assert.equal(ipDe({ 'x-real-ip': '198.51.100.7', 'x-forwarded-for': '203.0.113.9' }), '198.51.100.7', 'o IP é o x-real-ip');
+assert.equal(ipDe({ 'x-real-ip': '2001:db8::1' }), '2001:db8::1', 'IPv6 passa');
+assert.equal(ipDe({ 'x-forwarded-for': '203.0.113.9, 10.0.0.1' }), '', 'sem o x-real-ip, o x-forwarded-for não vira IP');
+assert.equal(ipDe({}), '', 'sem cabeçalho nenhum, o IP fica vazio');
+assert.equal(ipDe({ 'x-real-ip': '1.2.3.4, 5.6.7.8' }), '', 'x-real-ip fora do formato fica vazio');
 
 // 2) Conferir a assinatura
 const b64 = b => Buffer.from(b).toString('base64url');

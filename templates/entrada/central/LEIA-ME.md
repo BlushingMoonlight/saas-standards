@@ -95,19 +95,25 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
    empresa em Settings › Error Workflow e ligue (Active). Todo dia às 3h17 ele chama `central_entrada.limpar()`
    (apaga os desafios vencidos, as sessões e as lembranças velhas, o registro com mais de 12 meses e a pessoa removida
    há 12 meses). Para conferir: no dia seguinte, em Executions, nenhuma execução com erro.
-10. **Confira que o Traefik grava o IP de quem pede.** Os limites por IP contam pelo `x-real-ip` (senão, pelo primeiro
-   `x-forwarded-for`); se o proxy deixar passar o cabeçalho que o pedido trouxe, quem pede troca de "IP" a cada pedido e
-   fura os limites por IP. O Traefik do Dokploy apaga os `X-Forwarded-*` e o `X-Real-Ip` que chegam de fora e grava o
-   IP da conexão, **desde que o ponto de entrada não confie no pedido**
-   ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)). Como conferir:
+10. **Confira que o Traefik grava o `X-Real-Ip`.** Os limites por IP contam **só** pelo `x-real-ip`, o cabeçalho que o
+   proxy de confiança (o Traefik do Dokploy) grava com o IP da conexão; o `x-forwarded-for` nunca conta, porque quem
+   pede escreve o que quiser nele. Sem o `x-real-ip` (ou fora do formato de um IP), o IP fica vazio e todos esses
+   pedidos contam juntos no mesmo limite: ninguém fura o limite, mas as pessoas se bloqueiam umas às outras. O Traefik
+   do Dokploy apaga os `X-Forwarded-*` e o `X-Real-Ip` que chegam de fora e grava o IP da conexão, **desde que o ponto
+   de entrada não confie no pedido**
+   ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)). Como conferir,
+   antes de ligar a entrada:
    - no Dokploy, em Traefik › `traefik.yml`, os `entryPoints` `web` e `websecure` **não** têm
      `forwardedHeaders.insecure: true`, e o `forwardedHeaders.trustedIPs`, se existir, tem só os IPs de um proxy ou CDN
      que fica na frente (nunca uma faixa larga como `0.0.0.0/0`);
-   - a prova, uma vez: no n8n, abra o workflow `NN - Sistema - Entrada da Central`, toque no nó "Webhook (entrada)" e em "Listen for test
-     event"; mande um POST ao endereço de teste com o cabeçalho falso
+   - a prova, uma vez: no n8n, abra o workflow `NN - Sistema - Entrada da Central`, toque no nó "Webhook (entrada)" e em "Listen for
+     test event"; mande um POST ao endereço de teste com o cabeçalho falso
      `curl -X POST -H 'x-real-ip: 203.0.113.9' -H 'x-forwarded-for: 203.0.113.9' https://<n8n da empresa>/webhook-test/<caminho>`
-     (do computador ou de um atalho do app Atalhos); no nó, o `x-real-ip` que chegou tem de ser o IP de verdade de
-     quem mandou, nunca o `203.0.113.9`. Se vier o falso, corrija o `traefik.yml` antes de ligar a entrada.
+     (do computador ou de um atalho do app Atalhos). No nó, em Headers, tem de aparecer o `x-real-ip`, e com o IP de
+     verdade de quem mandou (o mesmo que um site de "qual é o meu IP" mostra naquele aparelho), nunca o `203.0.113.9`.
+     Se ele não aparecer, o Traefik não está gravando o cabeçalho (o n8n não passa por ele, ou há outro proxy na
+     frente que não o repassa): corrija antes de ligar. Se vier o falso, corrija o `traefik.yml` antes de ligar.
+   Refaça a prova depois de mexer no Traefik, no domínio ou num proxy/CDN na frente.
 11. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
     iPhone, num iPad e num Android. Esta é a prova real da passkey que o kit ainda não teve.
 
