@@ -155,9 +155,8 @@ source, com tudo o que isso pede de segurança e de documentação.
 - **Maria, os avisos ao Jean como uma pessoa contando (08/12):** o Jean não tem o banco de dados na cabeça, então
   todo aviso traz o contexto: quem é a pessoa, de onde ele a conhece ou o que já aconteceu (a última conversa numa
   frase), só então a novidade, o que ela vai fazer e o que ele precisa decidir; sem fórmula de sistema ("como a pessoa
-  escreveu", "(ficha)", "do jeito da marca"). Caso que confundiu o Jean: o aviso de 08/12 às 13h40 sobre a Larissa, da
-  Dermatovet, que refez o cadastro com outro número (o certo: "A Larissa, da Dermatovet, aquela da semana passada,
-  voltou no site agora e começou o cadastro, desta vez com outro número... Não vou mandar nada, deixo ela terminar.").
+  escreveu", "(ficha)", "do jeito da marca"). Caso que confundiu o Jean: o aviso de 08/12 às 13h40 sobre uma lead que
+  refez o cadastro com outro número (o certo: "A [nome], da [clínica], aquela da semana passada, voltou no site agora e começou o cadastro, desta vez com outro número... Não vou mandar nada, deixo ela terminar.").
 - **Maria, a mesma pessoa com outro número (08/12):** a trava do #174 compara só pelo número; procurar também pelo
   e-mail e pelo nome com a empresa, juntar o número novo ao contato existente, não abrir conversa nova e responder com o
   histórico de antes.
@@ -167,16 +166,16 @@ source, com tudo o que isso pede de segurança e de documentação.
   comigo" ou "sem interesse", no máximo um pedido de encaminhamento; sem resposta, uma retomada só. O prompt pronto está
   na conversa do orquestrador de 08/12, 14h.
 - **RXSync e Maria, os leads em sincronia (08/12):** a Central › Leads não fica sabendo quando a Maria fala com o
-  lead. O IGO diagnóstico, a Clínica Morada e o HUB MEDICAL ficaram em "Sem resposta" com o alerta de 24 horas depois
-  do contato dela, e o IGO já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
+  lead. Três leads ficaram em "Sem resposta" com o alerta de 24 horas depois do contato dela,
+  e um deles já tinha dito que não tinha interesse. O certo: o evento da Maria (contatou, respondeu, perdeu,
   ganhou) muda o lead na Central sozinho ("Em conversa", "Encerrados" com o motivo), e "Já respondi" fica só para o
   contato que o Jean faz por fora. O resumo da Maria também não conta como "deixou o telefone" quem ela já contatou.
-- **RXSync, trazer a agenda do Google (08/12, pedido da Larissa, Dermatovet; decidido pelo Jean em 10/12):** sem
+- **RXSync, trazer a agenda do Google (08/12, pedido de uma clínica; decidido pelo Jean em 10/12):** sem
   integração com o Google Agenda (nada de marcar nem ler lá, nada de autorização do Google). Só a migração, padrão para
   todas as clínicas: a importação da agenda (Agenda › Ajustes da agenda › Integração e planilhas) passa a aceitar o
   arquivo `.ics` que o Google Agenda exporta (e o do Outlook e do iPhone, que é o mesmo formato), no molde da DEC-093
   (lido no aparelho, prévia, sem duplicar, desfazer em 7 dias); as consultas sem telefone entram sem lembrete, e a
-  prévia diz isso. Depois, a agenda mora só na RXSync. A partir de 14/12; para oferecer à Larissa.
+  prévia diz isso. Depois, a agenda mora só na RXSync. A partir de 14/12.
 - **AVX, o site novo em código (aprovado em 09/12, sem o App AVX):** mantém a pasta `material/` com os mesmos
   endereços (os links vão aos instaladores pelo WhatsApp, como o `material/instalador/` do AVX-CamLift, 10/12); só o
   visual pode mudar. Desde 10/12: o código do site novo nasce já com a área do instalador (`/instaladores/`) e a página do
@@ -196,7 +195,7 @@ source, com tudo o que isso pede de segurança e de documentação.
 O detalhe de cada item está em `orquestrador/fila/proximos-prompts.md`. Regra de 10/12 (ADR 0018 e a preferência do
 Jean): começo, meio e fim; no máximo 3 itens por prompt; prompt para a Maria usa só o roteiro e o conhecimento testados.
 
-- **Maria, a correção grande** (mais de 20 defeitos vistos com a Lívia, a Thaísa e a Larissa), em ordem de custo para o
+- **Maria, a correção grande** (mais de 20 defeitos vistos com três leads), em ordem de custo para o
   Jean: (1) o lead do site vira conversa e CRM sozinho, com o número, um aviso só; (2) as travas de aprovação (a marca
   "precisa do Jean" que não sai e não tem comando, a revisão que segura resposta certa, a aprovação por número de
   lote, a resposta descartada sem aviso, a resposta em dobro); (3) a autonomia (responde o que sabe sem "vou
@@ -212,9 +211,8 @@ Jean): começo, meio e fim; no máximo 3 itens por prompt; prompt para a Maria u
 - **RXSync, o próximo prompt** (3 itens): todas as clínicas no Claude já, sem esperar o aceite (decisão do Jean, ciente
   do risco); a clínica de teste do zero (a lista do que é de teste, a clínica nova com o dono jean@rxsync.com.br; o
   apagar só depois do ok e do snapshot); a varredura de sobras no repositório (só a lista).
-- **RXSync, a Regina:** o WhatsApp dela desconectou às 14h20 de 10/12; conferir a reconexão e as mensagens do
+- **RXSync, a CLI-904:** o WhatsApp da clínica desconectou às 14h20 de 10/12; conferir a reconexão e as mensagens do
   intervalo. O contador do assistente (bug do #436) conferido às 17h40.
-- **RXSync, a Larissa:** o #429 entra quando ela disser sim (até 24/12).
 - **RXSync, ligar a indicação** (seção 7.3).
 - **SEO e GEO:** reenviar o sitemap no Bing (22 páginas); olhar o Search Console e o Bing na segunda; os títulos dos
   guias só em janeiro, com mais dados; o IndexNow na fila. Google Ads: o volume de compra do nicho RXSync é pequeno
@@ -247,7 +245,7 @@ conserto, num prompt só, na ordem do que mais custa ao Jean:
   revisão que segura respostas. Ficam só os limites que protegem o terceiro por lei (quem pediu para sair, não negar
   ser IA quando perguntada a sério), apresentados ao Jean para ele confirmar um por um.
 - **Teste de aceite:** um lead do site chega ao link do teste grátis numa conversa boa, sem nenhuma mensagem do Jean.
-- **Antes do prompt:** ler com o Jean os prints das conversas de 10/12 (Lívia, Thaísa, Larissa, madeireiras) e
+- **Antes do prompt:** ler com o Jean os prints das conversas de 10/12 (três leads e as madeireiras) e
   decidir, pelos fatos, se a conversa fica no Opus 5.5 ou volta ao Sonnet.
 - **Já feito em 10/12:** a trava dos 6 meses saiu (marialuisa-sistema#198, DEC-342); a rodada diária foi recriada pela
   tela "Scheduled" (só o `marialuisa-sistema`; sem os conectores do n8n, o Merge de risco alto fica com o
@@ -257,12 +255,11 @@ conserto, num prompt só, na ordem do que mais custa ao Jean:
 - O próximo prompt (3 itens): todas as clínicas no Claude sem esperar o aceite (decisão do Jean, ciente do risco); a
   clínica de teste do zero (a lista do que é de teste, a clínica nova com o dono jean@rxsync.com.br; apagar só depois
   do ok e do snapshot); a varredura de sobras (o Gmail desconhecido do `sql/005`).
-- A Larissa (CLI-914): o #429 entra quando ela disser sim (até 24/12); a missão dela abriu em 10/12, 18h05.
-- A Regina (CLI-904): conferir o contador (o lembrete das 17h40) e as mensagens depois que ela reconectar o WhatsApp
+- A CLI-904: conferir o contador (o lembrete das 17h40) e as mensagens depois que a clínica reconectar o WhatsApp
   (desconectou em 10/12, 14h20).
 - Ligar o programa de indicação (seção 7.3).
 - Já feito em 10/12: o bug do limite do assistente (#436), a importação .ics (#437, rxsync#220) com as 3 respostas do
-  Jean (#439, rxsync#222), o resumo semanal (#438, rxsync#221), a página da v15 (rxsync#219), o aceite da Regina
+  Jean (#439, rxsync#222), o resumo semanal (#438, rxsync#221), a página da v15 (rxsync#219), o aceite da CLI-904
   (#427), o Claude ligado nas duas chaves.
 
 **Site e mercado (RXSync e AVX):**

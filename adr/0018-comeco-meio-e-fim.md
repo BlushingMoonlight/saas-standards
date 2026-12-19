@@ -1,7 +1,7 @@
 # ADR 0018 — Começo, meio e fim
 
 Data: 10/12/2026. Pedido do Jean: o trabalho estava se estendendo sem fim. Cada tarefa abria outras três, cada prompt
-levava duas ou três horas, e o que o cliente esperava (a resposta à Larissa, pedida em 09/12 à tarde) ficava para
+levava duas ou três horas, e o que o cliente esperava (a resposta a uma clínica, pedida em 09/12 à tarde) ficava para
 depois por mais de 24 horas.
 
 ## Decisão

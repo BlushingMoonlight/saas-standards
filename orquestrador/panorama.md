@@ -14,29 +14,28 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
 
 ## Amanhã cedo, 09/12 (organizado em 08/12, 21h30)
 
-1. **A assistente que não responde (as duas clínicas, o mesmo sintoma).** A Dra. Regina religou no almoço e a Rúbia
-   não age; a Larissa (Dermatovet, em teste) fez o teste e a conversa conta no painel, sem resposta. O workflow 10 não
+1. **A assistente que não responde (as duas clínicas, o mesmo sintoma).** A CLI-904 religou no almoço e a Rúbia
+   não age; uma clínica em teste fez o teste e a conversa conta no painel, sem resposta. O workflow 10 não
    tem erro desde 05/12 (ele só guarda as execuções com erro): ele não está sendo chamado ou escolhe não responder
    (a pausa, as 12 horas depois de a clínica responder, o número, o saldo da OpenAI). Primeiro da lista.
-2. **O Reservio da Dra. Regina:** o #417 (o rebase e o N1 da outra conta), a revisão do orquestrador e o Merge;
+2. **O Reservio da CLI-904:** o #417 (o rebase e o N1 da outra conta), a revisão do orquestrador e o Merge;
    depois, o critério de religar com ela. Saber quantos pacientes receberam confirmação de consulta que não existia
-   mais (a Elaine e a Amanda, em 07/12) e se ela quer mandar um aviso a eles; a consulta desmarcada no Reservio tem de
+   mais (duas pacientes, em 07/12) e se ela quer mandar um aviso a eles; a consulta desmarcada no Reservio tem de
    cancelar a confirmação que ainda vai sair.
-3. **A conversa da Rúbia (a queixa da Dra. Regina de 07/12):** apresentar-se primeiro, responder em sequência, não
+3. **A conversa da Rúbia (a queixa da CLI-904 de 07/12):** apresentar-se primeiro, responder em sequência, não
    repetir "A equipe foi avisada" nem responder "Entendi" a um bom-dia; o caso das receitas e do link da Memed passa à
    clínica com o contexto. Conferir que o #403 cobre tudo, ou acrescentar.
-4. **A Larissa:** a resposta do Google Agenda (a tela era a do Reservio) e o resultado do item 1.
-5. **A Nayana:** as fotos da agenda de papel, quando ela mandar (a planilha da importação), e o e-mail dela.
-6. Depois: a fila da RXSync, os 12 PRs prontos, o Dokploy às 9h40, a Maria de volta ao Claude e o plano da AVX.
+4. **A CLI-913:** as fotos da agenda de papel, quando a clínica mandar (a planilha da importação), e o e-mail dela.
+5. Depois: a fila da RXSync, os 12 PRs prontos, o Dokploy às 9h40, a Maria de volta ao Claude e o plano da AVX.
 
 ## RXSync — 96%
 
 - **No ar:** o painel, a Central, o cadastro progressivo até o CP-4, o chat do site ligado à Maria, os Termos v12, o
   número do WhatsApp escolhido antes do código (#414 e rxsync#212).
-- **Incidente aberto (prioridade):** a agenda da Dra. Regina (CLI-904) fora de sincronia com o Reservio. Entraram o
+- **Incidente aberto (prioridade):** a agenda da CLI-904 fora de sincronia com o Reservio. Entraram o
   #415 e o #416; o revisor do orquestrador achou o B1 a B3, consertados no #417 (outra conta), e depois o N1 (a
   cancelada que a equipe exclui volta). O #417 espera o rebase e o N1 da outra conta; depois, nova revisão do
-  orquestrador e o Merge. A assistente da Dra. Regina está pausada por ela; religar só com o critério do #417 (contagem
+  orquestrador e o Merge. A assistente da CLI-904 está pausada pela clínica; religar só com o critério do #417 (contagem
   "igual" duas vezes, consultas no Postgres, número conferido com a clínica e teste junto).
 - **Prontos, esperando a fila única da sessão (uma base só, cada PR sobre o anterior):** #403 (a Rúbia), #401 e #402
   (avisos sem senha), #400 (os nomes, #265, com a aprovação do Jean), #404 e rxsync#205 (CP-5), #405 e rxsync#206
@@ -50,15 +49,14 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
   Claude (os créditos do Ultra), com a OpenAI de reserva, como na Maria. O Sonnet por padrão; um agente compara o
   consumo e as respostas do Sonnet, do Opus e da OpenAI antes. Entra primeiro na clínica interna. A Política e tudo o
   que cita a OpenAI ficam no mesmo padrão. A OpenAI tem uns US$ 2, que dão umas 2 semanas.
-- **Pedido de cliente (08/12, a Larissa, Dermatovet):** ligar o Google Agenda como o Reservio (hoje só existe exportar o
+- **Pedido de uma clínica (08/12):** ligar o Google Agenda como o Reservio (hoje só existe exportar o
   arquivo, em Agenda › ⋯ Mais). Fluxo primeiro e pesquisa (a verificação do Google para o acesso à agenda), depois
   da fila e do #417, junto com a troca para o Claude.
-- **Erro visto em 08/12:** a Central › Leads não sabe que a Maria já falou com o lead (o IGO, a Clínica Morada e o HUB
-  MEDICAL ficaram "Sem resposta" depois do contato dela, e o IGO já tinha dito não). O evento da Maria precisa mudar o lead
+- **Erro visto em 08/12:** a Central › Leads não sabe que a Maria já falou com o lead (três leads ficaram "Sem resposta"
+  depois do contato dela, e um deles já tinha dito não). O evento da Maria precisa mudar o lead
   na Central sozinho; e o resumo da Maria conta esses como "deixou o telefone". Entra no prompt da RXSync e da Maria.
 - **Para o Jean decidir:** a #265 (o padrão dos nomes e as Q-NOM-1 a 3, sugestões: deixar, sim, sim).
-- **Clientes:** a Dra. Regina (o incidente acima); a Nayana (PneumoSono) criou a conta e vai conectar o número da
-  clínica; a Larissa (Dermatovet) está terminando o cadastro sozinha (sem mensagem da Maria).
+- **Clientes:** a CLI-904 (o incidente acima); a CLI-913 criou a conta e vai conectar o número da clínica.
 
 ## Maria — 95%
 
@@ -70,7 +68,7 @@ saas-standards#2, e as ideias para depois ficam em `orquestrador/brainstorm.md`.
   hora em hora e manda o e-mail "O Claude voltou"); depois, a primeira rodada da empresa (os 6 "Só testar" e o "bora
   trabalhar", Brasil, R$ 40 no mês e R$ 3 por dia).
 - **Para o Jean:** colar as instruções novas do Projeto (o arquivo de 07/12) e, se quiser, encerrar no Projeto a
-  missão 10 (a retomada da Larissa).
+  missão 10 (a retomada de uma clínica).
 - **Segunda etapa (14/12, no brainstorm):** os avisos com contexto, a mesma pessoa com outro número, a regra de não
   incomodar (com a prospecção).
 
