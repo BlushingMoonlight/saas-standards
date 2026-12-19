@@ -195,3 +195,9 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      banco sem porta pública), todo dia às 3h17.
   7. **A cidade aproximada em Aparelhos** sai do banco, pela tabela `central_entrada.ip_cidades` (faixas de IP), sem
      mandar o IP a nenhum serviço; o kit chega com ela vazia, e a lista fica sem a cidade até a base ser decidida.
+- **19/12/2026, o IP só do `X-Real-Ip`** (os dois kits): o "Conferir o pedido" usa só o `x-real-ip`, que o Traefik do
+  Dokploy grava com o IP da conexão, e não cai mais no `x-forwarded-for`, que quem pede escreve; sem ele (ou fora do
+  formato de um IP), o IP fica vazio e os pedidos contam juntos no limite, que fica mais rígido, nunca mais frouxo. O
+  passo 10 dos dois LEIA-ME diz como provar na instalação que o `x-real-ip` chega e é o de verdade; o `workflow.mjs`
+  dos dois kits prova que o `x-forwarded-for` sozinho não vira IP
+  ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).
