@@ -176,3 +176,22 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
      ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).
   5. O `rodar.sh` dos dois kits passou a provar também a atualização: o SQL da `main` (o que uma empresa já rodou) e
      depois o novo, com o mesmo teste.
+- **19/12/2026, o kit da Central endurecido** (saas-standards#111, as sugestões do revisor):
+  1. **A config incompleta recusa:** sem o `rp_id` e a `origem` certos (o domínio e o https dele ou de um subdomínio
+     dele), o SQL não instala e a entrada recusa todo pedido; a comparação do `rpIdHash` não passa mais calada com um
+     valor vazio.
+  2. **O "Remover" de uma chave trava a pessoa:** dois pedidos ao mesmo tempo, de dois aparelhos, esperam um pelo outro,
+     e a conta nunca fica sem nenhuma chave (o `rodar.sh` prova com duas conexões de verdade).
+  3. **A chave da passkey nova é a do `authenticatorData`:** o workflow lê a chave COSE de lá (ES256, RS256 e Ed25519),
+     compara com a que a página mandou e o algoritmo, e só ele manda o `chave_ok`, que o banco exige
+     ([WebAuthn, o registro de uma credencial](https://www.w3.org/TR/webauthn-3/#sctn-registering-a-new-credential)).
+  4. **O usuário do banco do n8n só executa** as quatro funções da porta (`pedido`, `passkey_chave`, `passkey_entrar` e
+     `limpar`), que rodam com os direitos do dono do esquema e o `search_path` fixo
+     ([Postgres, SECURITY DEFINER](https://www.postgresql.org/docs/current/sql-createfunction.html#SQL-CREATEFUNCTION-SECURITY)).
+  5. **A página não abre dentro de um frame:** o `entrada.js` a deixa vazia; o cabeçalho `frame-ancestors 'none'` fica
+     para o servidor que puder mandá-lo
+     ([OWASP Clickjacking](https://cheatsheetseries.owasp.org/cheatsheets/Clickjacking_Defense_Cheat_Sheet.html)).
+  6. **A limpeza diária** é o workflow `NN - Sistema - Limpeza da Central` do kit (no n8n da empresa, que alcança o
+     banco sem porta pública), todo dia às 3h17.
+  7. **A cidade aproximada em Aparelhos** sai do banco, pela tabela `central_entrada.ip_cidades` (faixas de IP), sem
+     mandar o IP a nenhum serviço; o kit chega com ela vazia, e a lista fica sem a cidade até a base ser decidida.

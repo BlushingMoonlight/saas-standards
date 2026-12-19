@@ -46,8 +46,15 @@ BEGIN
   r := central_entrada.pedido('passkey_opcoes', v_sessao, '{}', '10.0.0.1', 'iPad · Safari');
   ASSERT r->'resposta'->>'ok' = 'true', 'opções da passkey';
   v_chal := r->'resposta'->>'desafio';
+  -- Sem a chave conferida pelo workflow (chave_ok: a da página igual à do authenticatorData), não grava.
   r := central_entrada.pedido('passkey_criar', v_sessao, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
          'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'cliente', pg_temp.cliente('webauthn.create', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.0.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'sem chave_ok, a passkey não é gravada';
+  v_chal := (central_entrada.pedido('passkey_opcoes', v_sessao, '{}', '10.0.0.1', 'iPad · Safari'))->'resposta'->>'desafio';
+  r := central_entrada.pedido('passkey_criar', v_sessao, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
+         'chave', pg_temp.chave_falsa(), 'chave_ok', 'true', 'algoritmo', -7,
          'cliente', pg_temp.cliente('webauthn.create', v_chal, 'https://exemplo.com.br'),
          'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.0.1', 'iPad · Safari');
   ASSERT r->'resposta'->>'ok' = 'true', 'passkey criada: ' || r::text;
@@ -57,7 +64,7 @@ BEGIN
   ASSERT r->'email'->>'assunto' LIKE '%chave de acesso nova', 'o e-mail "Chave de acesso nova" sai sempre';
   -- O mesmo desafio de criação não vale duas vezes.
   r := central_entrada.pedido('passkey_criar', v_sessao, jsonb_build_object('credencial', central_entrada.b64url(gen_random_bytes(16)),
-         'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'chave', pg_temp.chave_falsa(), 'chave_ok', 'true', 'algoritmo', -7,
          'cliente', pg_temp.cliente('webauthn.create', v_chal, 'https://exemplo.com.br'),
          'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, gen_random_bytes(16))), '10.0.0.1', 'iPad · Safari');
   ASSERT r->'resposta'->>'ok' = 'false', 'desafio de criação é de uso único';
@@ -243,7 +250,7 @@ BEGIN
   v_sessao := r->'resposta'->>'sessao';
   r := central_entrada.pedido('passkey_opcoes', v_sessao, '{}', '10.0.0.5', 'Mac · Chrome');
   r := central_entrada.pedido('passkey_criar', v_sessao, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
-         'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'chave', pg_temp.chave_falsa(), 'chave_ok', 'true', 'algoritmo', -7,
          'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
          'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.0.5', 'Mac · Chrome');
   ASSERT r->'resposta'->>'ok' = 'true' AND jsonb_array_length(r->'resposta'->'codigos') = 10, 'depois da recuperação, 10 códigos novos';
@@ -428,7 +435,7 @@ BEGIN
   ASSERT r->'resposta'->>'ok' = 'false', 'antes da chave nova, nada sai (a sessão restrita só ativa o Face ID)';
   r := central_entrada.pedido('passkey_opcoes', v_s, '{}', '10.0.9.6', 'Mac · Safari');
   r := central_entrada.pedido('passkey_criar', v_s, jsonb_build_object('credencial', central_entrada.b64url(v_cred),
-         'chave', pg_temp.chave_falsa(), 'algoritmo', -7,
+         'chave', pg_temp.chave_falsa(), 'chave_ok', 'true', 'algoritmo', -7,
          'cliente', pg_temp.cliente('webauthn.create', r->'resposta'->>'desafio', 'https://exemplo.com.br'),
          'autenticador', pg_temp.autenticador('exemplo.com.br', 69, 0, v_cred)), '10.0.9.6', 'Mac · Safari');
   ASSERT r->'resposta'->>'ok' = 'true' AND jsonb_array_length(r->'resposta'->'chaves_antigas') = 1, 'a resposta lista a chave antiga ' || r::text;
@@ -494,6 +501,66 @@ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM central_entrada.pessoas WHERE id = v_rafa), 'a limpeza tira a pessoa removida há 12 meses';
   RAISE NOTICE 'ok: 10 remover um administrador (o normal, os erros e o pedido do Face ID); a entrada cai na hora; o e-mail fica livre';
 END $$;
+
+-- ===================================================================== 11) a config, a cidade e o usuário do n8n
+DO $$
+DECLARE r jsonb;
+BEGIN
+  -- Sem o rp_id (ou com a origem de outro domínio), nada entra: a página mostra "Tente de novo".
+  UPDATE central_entrada.config SET valor = '' WHERE chave = 'rp_id';
+  ASSERT NOT central_entrada.config_ok(), 'rp_id vazio: config incompleta';
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ana@exemplo.com.br"}', '10.0.11.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'falha' = 'true' AND r->'email' IS NULL, 'sem rp_id: recusa, sem e-mail';
+  r := central_entrada.passkey_entrar('{"credencial": "x"}', true, NULL, '10.0.11.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'falha' = 'true', 'sem rp_id: a passkey também recusa';
+  DELETE FROM central_entrada.config WHERE chave = 'rp_id';
+  ASSERT NOT central_entrada.config_ok(), 'sem a linha do rp_id: config incompleta';
+  INSERT INTO central_entrada.config VALUES ('rp_id', 'exemplo.com.br');
+  UPDATE central_entrada.config SET valor = 'https://outro.com.br' WHERE chave = 'origem';
+  ASSERT NOT central_entrada.config_ok(), 'origem de outro domínio';
+  UPDATE central_entrada.config SET valor = 'https://exemploXcom.br' WHERE chave = 'origem';
+  ASSERT NOT central_entrada.config_ok(), 'o ponto do domínio não é qualquer letra';
+  UPDATE central_entrada.config SET valor = 'http://exemplo.com.br' WHERE chave = 'origem';
+  ASSERT NOT central_entrada.config_ok(), 'origem sem https';
+  UPDATE central_entrada.config SET valor = 'https://central.exemplo.com.br' WHERE chave = 'origem';
+  ASSERT central_entrada.config_ok(), 'origem num subdomínio do rp_id vale';
+  UPDATE central_entrada.config SET valor = 'https://exemplo.com.br' WHERE chave = 'origem';
+  ASSERT central_entrada.config_ok(), 'config de volta';
+
+  -- A cidade aproximada: só com a base carregada, e só pelo banco.
+  ASSERT central_entrada.cidade_do_ip('203.0.113.9') IS NULL, 'sem base, sem cidade';
+  INSERT INTO central_entrada.ip_cidades VALUES ('203.0.113.0', '203.0.113.127', 'Itajaí'), ('203.0.113.200', '203.0.113.255', 'Florianópolis'),
+    ('2001:db8::', '2001:db8::ffff', 'São Paulo') ON CONFLICT DO NOTHING;
+  ASSERT central_entrada.cidade_do_ip('203.0.113.9') = 'Itajaí', 'IP na faixa';
+  ASSERT central_entrada.cidade_do_ip('203.0.113.150') IS NULL, 'IP entre duas faixas: nada';
+  ASSERT central_entrada.cidade_do_ip('203.0.113.250') = 'Florianópolis', 'outra faixa';
+  ASSERT central_entrada.cidade_do_ip('2001:db8::1') = 'São Paulo', 'IPv6';
+  ASSERT central_entrada.cidade_do_ip('') IS NULL AND central_entrada.cidade_do_ip('lixo') IS NULL AND central_entrada.cidade_do_ip(NULL) IS NULL, 'fora do formato: nada';
+  DELETE FROM central_entrada.ip_cidades;
+  RAISE NOTICE 'ok: 11.1 a config incompleta recusa tudo; 11.2 a cidade aproximada pela base local';
+END $$;
+
+-- O usuário do n8n só executa as quatro funções da porta.
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'teste_n8n') THEN CREATE ROLE teste_n8n LOGIN IN ROLE central_entrada_executar; END IF;
+END $$;
+SET ROLE teste_n8n;
+DO $$
+DECLARE r jsonb; v_negado int := 0;
+BEGIN
+  r := central_entrada.pedido('entrar_email', NULL, '{"email": "ninguem@exemplo.com.br"}', '10.0.11.2', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o pedido roda com o usuário do n8n: ' || r::text;
+  ASSERT central_entrada.passkey_chave('nada') = '{}', 'a chave da passkey também';
+  PERFORM central_entrada.limpar();
+  BEGIN PERFORM 1 FROM central_entrada.pessoas; EXCEPTION WHEN insufficient_privilege THEN v_negado := v_negado + 1; END;
+  BEGIN UPDATE central_entrada.config SET valor = 'x' WHERE chave = 'marca'; EXCEPTION WHEN insufficient_privilege THEN v_negado := v_negado + 1; END;
+  BEGIN PERFORM central_entrada.dono_definir('eu@exemplo.com.br', 'Eu'); EXCEPTION WHEN insufficient_privilege THEN v_negado := v_negado + 1; END;
+  BEGIN PERFORM central_entrada.gerar_codigos(1); EXCEPTION WHEN insufficient_privilege THEN v_negado := v_negado + 1; END;
+  BEGIN PERFORM central_entrada.reiniciar_dono(); EXCEPTION WHEN insufficient_privilege THEN v_negado := v_negado + 1; END;
+  ASSERT v_negado = 5, 'ler, gravar e as outras funções: negado (' || v_negado || ' de 5)';
+  RAISE NOTICE 'ok: 11.3 o usuário do n8n só executa o pedido, a chave, a entrada com a passkey e a limpeza';
+END $$;
+RESET ROLE;
 
 SELECT central_entrada.limpar();
 \echo 'Todos os testes do kit da Central passaram.'
