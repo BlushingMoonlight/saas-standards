@@ -30,3 +30,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; o protótipo e o kit da Central saíram; o kit do painel vem na próxima sessão)
 - 0023 — (sem uso: o número ficou vago em 18/12/2026)
 - 0024 — Uma lista só para tudo o que falta: a saas-standards#88 (aceito em 18/12/2026; substitui o 0015)
+- 0025 — Zerar a fila: o achado miúdo se corrige no PR ou morre; só o que importa entra na #88 (aceito em 19/12/2026)
