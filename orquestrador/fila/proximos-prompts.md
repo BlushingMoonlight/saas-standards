@@ -22,7 +22,6 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
 
 ## A segunda etapa, decidida pelo Jean (11/12/2026, 15h47)
 
-- **Sem data, só no brainstorm:** o motor white label (seção 3).
 - **Agora, na fila da RXSync:** todo cadastro é um lead (5.1), só na RXSync (a AVX não tem cadastro).
 - **Fila, só RXSync (e a Maria onde couber):** a entrada padrão, só a Central e o painel da RXSync (5); a API da
   RXSync para a Maria (6.1); a credencial com id e a lista (7.1); os conferidores que comparam conteúdo (7.2); os
@@ -119,7 +118,6 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
 
 ## Segunda etapa (não é prompt agora)
 
-- O motor white label: ver a seção "Segunda etapa" do BACKLOG.md. Começa só depois de fechar as três; revisão em 14/12/2026.
 
 ## RXSync, para o próximo prompt (anotado em 10/12, 15h46)
 - **Todas as clínicas no Claude agora (decisão do Jean, 15h45, ciente do risco):** tirar a `rx_ia_claude_termos_ok` do caminho da `rx_ia_escolher` (SQL novo); a `ia_claude_todas` ligada (o Jean ligou às 15h44) basta; a OpenAI só de reserva; DEC nova com a decisão e o risco; a Política em vigor cita a Anthropic (ajustar se não citar, sem aviso extra); testes; revisor Opus.

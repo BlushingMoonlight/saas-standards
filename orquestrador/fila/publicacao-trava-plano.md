@@ -64,5 +64,5 @@ outra. O estado no banco (DEC-141) fez a segunda pegar o que a primeira deixou p
 
 ## 5. Para depois (não entra agora)
 
-- O kit da publicação para as empresas novas (o motor white label, a segunda etapa) já nasce com a trava no banco, o
+- O kit da publicação para as empresas novas já nasce com a trava no banco, o
   estado da publicação e a mensagem certa: vira um padrão em `standards/` quando o primeiro kit for escrito.

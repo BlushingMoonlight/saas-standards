@@ -10,7 +10,7 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
 
 - **Primeira etapa (agora):** fechar a RXSync, a Maria Luísa e a AVX, bem feitos, no padrão.
 - **Regra do Jean (06/12):** o que é brainstorm (mudança pesada, empresa nova, padrão novo que mexe nos projetos em andamento) fica para a segunda etapa; agora só o que fecha a primeira.
-- **Segunda etapa (depois):** o motor white label e a entrada padrão (seções 3 e 5). Revisão marcada para 14/12/2026, 10h10,
+- **Segunda etapa (depois):** a entrada padrão (seção 5). Revisão marcada para 14/12/2026, 10h10,
   e só começa se a primeira etapa tiver fechado. Também no `BACKLOG.md`, seção "Segunda etapa".
 
 ## 2. O ecossistema (a holding)
@@ -19,34 +19,10 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
 - **A Maria Luísa** é a funcionária de todas as empresas e toca a empresa de agentes dela, que prospecta para os
   negócios. Fala com os negócios só pela API dela; o código dela nunca entra no repositório de um negócio.
 - **As empresas:**
-  - **RXSync:** atendimento com IA para clínicas (e, no futuro, o motor white label de agendamento e atendimento);
+  - **RXSync:** atendimento com IA para clínicas;
   - **AVX:** automação residencial, no mundo físico;
 - **Cada negócio novo** nasce ligado à API da Maria e pode virar frente da empresa de agentes.
 
-## 3. O motor white label (segunda etapa)
-
-- Um motor neutro de agenda e atendimento por WhatsApp com IA, para qualquer área (salão, estética automotiva e as
-  que vierem). Cada área é uma marca ligada ao motor pelo mesmo padrão; a RXSync vira só mais uma marca.
-- **Caminho:** copiar a RXSync, neutralizar a cópia, virar a RXSync para o motor e apagar a antiga, sem deixar código
-  velho (como na Fase 4). Os nomes internos atuais (`rxsync`, `rx_*`) podem ficar.
-- **O site da RXSync fica intocado:** endereços, conteúdo, guias, sitemap, robots.txt e Google Analytics não mudam;
-  só mudam, por trás, os endereços do servidor. Endereço público que mudar, só com redirecionamento 301 e com o ok do
-  Jean. É o site que traz clientes pelo Google e pelo ChatGPT.
-- **Cada área tem o seu site,** criado separadamente a partir de um modelo, no padrão de SEO e GEO da RXSync, com
-  domínio, Termos e Política próprios. **Definido (16/12):** um site por nicho, como especialista; ninguém de fora sabe
-  que o motor é o mesmo; todas as marcas na mesma empresa e no mesmo CNPJ (muda só a fachada). Áreas previstas: salão
-  de beleza, cabeleireiro, estética automotiva e outras.
-- **Vender a RXSync de hoje para um salão:** não. As palavras, a assistente, o contrato e a marca são de saúde.
-- **Meta:** com o motor pronto, uma área nova sai em um dia (o site do modelo, a configuração da marca e as ligações).
-- **Primeiro passo:** a análise de viabilidade e tamanho saiu em 16/12/2026
-  ([`pesquisas/motor-white-label.md`](pesquisas/motor-white-label.md)), e o Jean respondeu todas as questões dela no
-  mesmo dia.
-- **O ADR** (muda a independência entre projetos, ADR 0011) é o [ADR 0023](../adr/0023-motor-white-label.md), aceito
-  em 16/12/2026, sem data para começar: **um código e uma instalação para todas as marcas** (o site é um por nicho; o
-  sistema é um para todo mundo). A RXSync é clonada para um repositório e um projeto novos, o motor é construído lá, a
-  RXSync é plugada nele e o projeto antigo e o `rxsync-sistema` são apagados por último; até lá, a RXSync segue em
-  paralelo. A separação dos dados (inclusive os de saúde) é pelo banco, como condição obrigatória; o critério de saúde
-  decide as regras de cada marca. Cerca de 46 a 66 sessões de 1 hora.
 
 ## 5. Painel e Central (o vocabulário de todas as empresas)
 
@@ -55,9 +31,6 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
 - **Cada empresa tem a sua Central,** no mesmo padrão: a do RXSync (a "Central RXSync", que já existe), a da AVX (o painel técnico) e a da Maria (hoje o Projeto, a leitura e o painel de TV).
 - **Tudo o mais padronizado possível:** os mesmos nomes, a mesma organização, as mesmas telas onde a função é a mesma
   (entrar, falhas, pedidos, ajustes, aparelhos), para o Jean nunca se perder entre uma e outra.
-- **Definido (06/12):** a Central única é a do motor white label. A RXSync (que continua sendo a RXSync), o salão, a
-  estética automotiva e as próximas áreas dividem a mesma Central, porque são o mesmo motor. As outras empresas (AVX,
-  Maria) têm cada uma a sua Central, no mesmo padrão.
 - **Vocabulário fixo:** **Central** é a do dono e dos administradores; **painel** é o do cliente ou usuário (a clínica
   no RXSync, o morador na AVX). Não se chama de "aplicativo" enquanto não estiver nas lojas.
 - **A entrada padrão (decidido pelo Jean em 06/12; feito na segunda etapa, a partir de 14/12):** as telas e o método de entrar são exatamente
@@ -78,8 +51,7 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
 - **O modelo é o cadastro progressivo da RXSync** (pesquisado a fundo e aplicado no CP-1 a CP-6): a conta nasce com o
   mínimo (nome, e-mail e WhatsApp, um aceite e um código no e-mail) e o resto é pedido depois, dentro do painel, quando
   faz sentido. **A conferir na segunda etapa:** se esse modelo serve de fato a todas as empresas (a AVX é por convite do titular da casa), e o que muda em cada uma.
-- **Depois da conta, é uma árvore:** cada plataforma pede os dados dela. As marcas do motor white label variam pouco
-  entre si (a clínica, o salão, a estética automotiva); a AVX é outra coisa (a casa, os moradores, as peças).
+- **Depois da conta, é uma árvore:** cada plataforma pede os dados dela. A RXSync é a clínica; a AVX é outra coisa (a casa, os moradores, as peças).
 
 ### 5.2 Os fluxogramas e os organogramas (06/12)
 
@@ -89,14 +61,10 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
 ## 6. A hierarquia das IAs (06/12)
 
 - **O Jean** decide os limites de tudo.
-- **Duas IAs:** a **Maria Luísa** (prospecção e gestão, para todas as empresas) e o **motor de atendimento** (a IA que
-  conversa com os clientes de cada marca do motor white label: a RXSync, o salão, a estética automotiva...).
-- **A Maria não manda no motor:** trabalha para ele pela API, só no que o Jean liga (touch points) e na lista fechada de
-  comandos. Se a IA da Maria errar, o atendimento das marcas continua de pé.
-- **O motor é uma empresa só, com vários sites:** um banco, com os dados de cada marca separados por dentro, inclusive
-  a saúde (decidido em 16/12, ADR 0023: o RLS, a marca em cada consulta e o teste da separação). Uma Central para todas
-  as marcas dele, num subdomínio do `duartecavalheiro.com`.
-- A AVX fica fora do motor, com a sua Central.
+- **Duas IAs:** a **Maria Luísa** (prospecção e gestão, para todas as empresas) e a **IA de atendimento** de cada
+  empresa (a que conversa com os clientes: a da RXSync).
+- **A Maria não manda no atendimento:** trabalha para cada empresa pela API, só no que o Jean liga (touch points) e na lista fechada de
+  comandos. Se a IA da Maria errar, o atendimento continua de pé.
 
 ### 6.1 As portas entre a Maria e as empresas (06/12)
 
@@ -107,7 +75,7 @@ Atualizado em 16/12/2026, 18h40. O que está em aberto, de todos os projetos, fi
   comunicação que já existe.
 - **A API de cada empresa para a Maria (uma por empresa, no mesmo padrão):** por onde a Maria age dentro da empresa
   (liberar teste, marcar reunião, corrigir cadastro, responder um cliente pelo Jean). Hoje só existe o começo (o
-  "pare" e o "esquecer"). A RXSync (o motor), a AVX e as próximas têm.
+  "pare" e o "esquecer"). A RXSync e a AVX têm.
 - **Segurança:** cada ação nasce desligada e o Jean liga uma por uma (touch point); dinheiro e apagar dado pedem o
   "pode" dele; tudo fica registrado. A Maria age como representante do Jean, nunca acima dele.
 
