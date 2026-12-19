@@ -1,3 +1,5 @@
+> **Regra (ADR 0024, 18/12/2026):** tudo o que falta mora só na saas-standards#88. "Tudo" quer dizer tudo: antes de responder ao Jean o que falta, conferir todas as fontes do ADR 0024 (item 8); fonte não conferida é dita no começo da resposta, com o prompt da varredura junto. Nunca entregar lista parcial como completa.
+
 # Como assumir o orquestrador
 
 Para qualquer Claude (outra conta, outra conversa) assumir o papel de orquestrador sem o Jean explicar nada. Escrito em

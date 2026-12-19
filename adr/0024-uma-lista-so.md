@@ -25,3 +25,24 @@ falta", o Jean recebeu uma lista que deixava itens de fora, porque eles moravam 
    etapa" ou "depois".
 6. O bloco do `saas-standards` (`templates/CLAUDE.md`) aponta para a #88 no lugar da #2; os repositórios recebem o bloco
    novo no próximo PR de cada um.
+
+## "Tudo" quer dizer tudo (regra do Jean, 18/12/2026, 23h49)
+
+7. **Quando o Jean pede "tudo o que falta"**, a resposta é a #88 inteira e mais nada fica de fora: não existe "só o
+   desta etapa", "só a fila", "o resto está no brainstorm". Antes de responder, o orquestrador confere que a #88 está
+   em dia com todas as fontes abaixo; se alguma fonte não foi conferida desde a última varredura, ele diz isso **no
+   começo** da resposta, com o nome da fonte, e manda o prompt da varredura na mesma resposta. Nunca apresenta uma lista
+   parcial como se fosse completa.
+8. **As fontes que a varredura cobre (todas, sempre):**
+   - no `saas-standards`: a #88; o `BACKLOG.md` inteiro; o `MANUAL.md`; o `orquestrador/brainstorm.md` inteiro; o
+     `orquestrador/panorama.md`; todos os arquivos de `orquestrador/fila/` e `orquestrador/pesquisas/`; o que um ADR
+     deixa "a fazer";
+   - em cada repositório ativo: as Issues abertas; os PRs abertos; o `docs/questoes-abertas.md`; o
+     `docs/onde-paramos.md`; os `docs/planos/`; as Pendências dos PRs mergeados; os "Pontos de atenção" do `docs/mapa/`;
+   - as decisões do Jean nas conversas com o orquestrador, que entram na #88 no mesmo dia.
+9. **Quando a varredura roda:** sempre que o Jean pedir "tudo", e no mínimo uma vez por semana. O resultado vai para a
+   #88 (o que está aberto entra; o que já saiu sai, com o PR ou a DEC), e cada fonte que guardava pendência passa a
+   apontar para a #88.
+10. **Regra para as sessões:** pendência nova nunca nasce fora da #88. A sessão escreve as Pendências no PR, e o
+    orquestrador as leva para a #88 no Merge; quem escrever "fica para depois" num documento sem item na #88 está
+    criando uma pendência escondida, e a revisão bloqueia.
