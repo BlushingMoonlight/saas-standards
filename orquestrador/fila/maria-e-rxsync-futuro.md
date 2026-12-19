@@ -21,7 +21,7 @@ ficou guardada para a próxima vez.
    - a pergunta da pessoa, curta e marcada como texto de terceiro;
    - como ele responde.
 2. **O Jean responde direto no WhatsApp dele.**
-   - Ele responde ao aviso citando a mensagem, ou escreve "responde a Larissa, ...". A Maria transforma a resposta numa
+   - Ele responde ao aviso citando a mensagem, ou escreve "responde a [nome], ...". A Maria transforma a resposta numa
      mensagem natural para a pessoa, no tom do manual.
    - O servidor mostra o texto e espera o "pode", como no recado (trava 29). Com o "pode", a mensagem sai na hora.
    - Se ele responder sem citar e houver mais de uma dúvida esperando, a Maria pergunta de qual se trata.
@@ -233,7 +233,7 @@ pequena, para priorizar a lista.
 ### 1h. A Maria pede as próprias melhorias, e o Claude Code faz uma vez por dia (Jean, 04/12/2026, 18h49)
 
 **O pedido do Jean:**
-- A Maria já devia ter retomado sozinha os cadastros parados, como fez com a Nayana e a Larissa (item 10 do plano).
+- A Maria já devia ter retomado sozinha os cadastros parados, como fez com duas clínicas (item 10 do plano).
 - Ela identifica uma melhoria e registra o pedido no GitHub.
 - Uma vez por dia, o Claude Code lê os pedidos novos e monta o projeto estruturado, do jeito que o Jean e o
   orquestrador fazem: fluxo, passo a passo e PRs. Depois, ou faz, ou deixa pronto para o ok do Jean.
@@ -339,10 +339,8 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
 
 - **Cadastro novo também por e-mail ao Jean.** Hoje o aviso de "vendas" (o workflow 20, cadastro novo) vai só para a
   Central e para a notificação do aparelho. Três leads (CLI-912 a 914) chegaram sem o Jean saber.
-- **Ficha contraditória na Central.** A PneumoSono (CLI-913) e a Dermatovet (CLI-914) mostram o selo "Lead sem aceite"
+- **Ficha contraditória na Central.** Duas clínicas (CLI-913 e CLI-914) mostravam o selo "Lead sem aceite"
   e, no "Caminho da clínica", "Aceite dos Termos ✓" com data (01/12 e 02/12). Ver qual dos dois está errado.
-- **A Implantação por R$ 299** foi oferecida à Dermatovet em 04/12 e depois corrigida na conversa (três correções
-  seguidas). Ela escolheu o Essencial sem a implantação, então não há nada a registrar na Central.
 - **O Jean instala a Central como app no iPad** e liga as notificações, para receber os avisos de vendas (os passos
   foram passados no chat de 04/12).
 
@@ -364,9 +362,9 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
 
 - **Retomada do cadastro do RXSync (Jean, 04/12, 23h40):** a Maria manda WhatsApp para todos os que pararam, com ou sem o aceite, como ele já tinha decidido; o Jean aceita o risco, já explicado, de a Meta bloquear o número da Maria, que é o de todos os negócios. Registrar como DEC no plano do cadastro progressivo, com o risco escrito; o e-mail vai a todos pelo legítimo interesse.
 
-- **Lead novo é prioridade máxima (Jean, 04/12, 23h33):** todo lead novo, de qualquer origem (cadastro começado, pedido de demonstração, mini teste, formulário da AVX, WhatsApp, indicação), cai na Maria e ela avisa o Jean na hora, com o nome, a empresa, a origem e o que a pessoa pediu. Os dois pedidos de demonstração do RXSync de 13/11 (Ailanna, IGO) e 03/12 (Ari, HUB MEDICAL) ficaram sem contato porque só caíam na Central. Até a API da Maria ligar: o RXSync manda e-mail ao Jean na hora a cada pedido de demonstração, cadastro e mini teste (o 41/20/40), como ponte. E a Central junta tudo numa visão só de leads (os pedidos, os cadastros parados, os mini testes), com o que a Maria já fez com cada um. Vai no próximo prompt do RXSync (prioridade antes do resto) e no da Maria (o evento "lead novo" com o aviso imediato ao Jean, sempre ligado).
+- **Lead novo é prioridade máxima (Jean, 04/12, 23h33):** todo lead novo, de qualquer origem (cadastro começado, pedido de demonstração, mini teste, formulário da AVX, WhatsApp, indicação), cai na Maria e ela avisa o Jean na hora, com o nome, a empresa, a origem e o que a pessoa pediu. Os dois pedidos de demonstração do RXSync de 13/11 e de 03/12 ficaram sem contato porque só caíam na Central. Até a API da Maria ligar: o RXSync manda e-mail ao Jean na hora a cada pedido de demonstração, cadastro e mini teste (o 41/20/40), como ponte. E a Central junta tudo numa visão só de leads (os pedidos, os cadastros parados, os mini testes), com o que a Maria já fez com cada um. Vai no próximo prompt do RXSync (prioridade antes do resto) e no da Maria (o evento "lead novo" com o aviso imediato ao Jean, sempre ligado).
 
-- **Venda consultiva, não de estagiária (Jean, 04/12, 23h39):** a Maria não abre com link, teste, reunião ou o Jean. Primeira mensagem em balões curtos (oi, quem é, o contexto, uma pergunta aberta). Depois conduz como vendedora experiente: uma pergunta curta por vez para entender a clínica e a dor (quem responde o WhatsApp, fora do horário, recepção sobrecarregada, faltas, remarcação, o sistema que usa), escuta e usa as palavras da pessoa; só com a dor clara mostra como resolve; teste ou conversa com o Jean só quando a pessoa demonstra interesse, como próximo passo natural; sem despejar recursos nem preço sem pergunta. Passar para o `manuais/vendas.md` e os manuais das marcas no próximo prompt da sessão da Maria, com casos no conjunto de testes do papel Maria. Origem: os lotes 28 e 29 (Ari e Ailanna), que saíram robóticos mesmo com o tom novo da onda 2.
+- **Venda consultiva, não de estagiária (Jean, 04/12, 23h39):** a Maria não abre com link, teste, reunião ou o Jean. Primeira mensagem em balões curtos (oi, quem é, o contexto, uma pergunta aberta). Depois conduz como vendedora experiente: uma pergunta curta por vez para entender a clínica e a dor (quem responde o WhatsApp, fora do horário, recepção sobrecarregada, faltas, remarcação, o sistema que usa), escuta e usa as palavras da pessoa; só com a dor clara mostra como resolve; teste ou conversa com o Jean só quando a pessoa demonstra interesse, como próximo passo natural; sem despejar recursos nem preço sem pergunta. Passar para o `manuais/vendas.md` e os manuais das marcas no próximo prompt da sessão da Maria, com casos no conjunto de testes do papel Maria. Origem: os lotes 28 e 29 (duas leads), que saíram robóticos mesmo com o tom novo da onda 2.
 
 - **Maria, a abertura em balões (pedido do Jean, 04/12, 23h45):** hoje a primeira mensagem de uma missão, o recado e a rodada nova saem num balão só. Pedido pronto do Projeto: cada linha vira um balão, com o "digitando..." e uma pausa proporcional, na ordem; os balões de um mesmo envio nunca são descartados por mensagem que chegue no meio (o caso do contato 25 em 04/12; a DEC-173 vale só para a resposta da IA); se a pessoa responder no meio, os que faltam saem e a resposta é tratada depois; a trava 35 e a conferência de saída valem para o envio inteiro; testes do envio normal, da resposta automática no meio e do lote recusado; DEC nova e o projeto.md ("Esses textos saem numa mensagem só"). O Merge é do orquestrador. **E poucas perguntas:** na venda consultiva, no máximo 2 ou 3 perguntas na conversa toda, escolhidas para achar a dor, nunca um interrogatório; quando a pessoa já disse o bastante, a Maria para de perguntar e propõe. Vai no próximo prompt da sessão da Maria, com a venda consultiva.
 
@@ -386,4 +384,4 @@ A pesquisa está em [`futuro-ai-native-pesquisa.md`](futuro-ai-native-pesquisa.m
 
 - **Economia do GitHub Actions (05/12):** os minutos incluídos acabaram em 5 dias (US$ 25,09: rxsync 11,77, rxsync-sistema 5,54, marialuisa-sistema 3,69, o do Toada, encerrado em 11/12, 1,57, avxautomacao-sistema 1,20). O Jean pôs cartão e um orçamento de Actions (US$ 5; sugerido 30). No próximo prompt do RXSync (os dois repositórios): concurrency com cancel-in-progress, paths para os testes pesados (os de tela do rxsync só quando mexe em tela), timeout-minutes, a frequência das rotinas agendadas e a conta de minutos economizados. A Maria já recebeu. O `merge_maria.sh` já não dispara de novo o que rodou (saas-standards#5).
 
-- **Lição do caderno de vendas: quando a pessoa diz que não precisa mais (05/12, 08h15, a Ailanna):** depois de 3 semanas sem resposta nossa, ela respondeu "não estou precisando mais", e a Maria só agradeceu. Regra: agradecer, deixar a porta aberta ("se mudar alguma coisa, me chama por aqui") e, uma vez só e de leve, perguntar o que resolveu (aprendizado para o Jean), sem insistir. **E um dado errado:** a origem dos dois leads ficou "indicacao_jean", quando era "pedido de demonstração no site"; a sessão confere a origem que o Projeto grava nas missões. Vai no próximo prompt da Maria.
+- **Lição do caderno de vendas: quando a pessoa diz que não precisa mais (05/12, 08h15, uma lead):** depois de 3 semanas sem resposta nossa, ela respondeu "não estou precisando mais", e a Maria só agradeceu. Regra: agradecer, deixar a porta aberta ("se mudar alguma coisa, me chama por aqui") e, uma vez só e de leve, perguntar o que resolveu (aprendizado para o Jean), sem insistir. **E um dado errado:** a origem dos dois leads ficou "indicacao_jean", quando era "pedido de demonstração no site"; a sessão confere a origem que o Projeto grava nas missões. Vai no próximo prompt da Maria.

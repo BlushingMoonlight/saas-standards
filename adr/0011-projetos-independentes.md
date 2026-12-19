@@ -33,7 +33,7 @@ compartilhado".
 
 5. **Sem Telegram em nenhum lugar** (o Jean, 01/12/2026): nenhum projeto manda aviso, recebe comando nem guarda token do
    Telegram. Avisos internos vão para o painel de administração de cada projeto e, quando precisar sair dele, por e-mail.
-   O RXSync já não chama o Telegram desde o `sql/083`; as sobras (nomes de nós, comentários e textos) saem num PR dele.
+   O RXSync já não chama o Telegram desde o `sql/083`, e as sobras (nomes de nós, comentários e textos) já saíram dos workflows.
 
 6. **Servidores sempre no endereço automático do Dokploy** (o Jean, 01/12/2026): o n8n, a Evolution e o que mais rodar
    no Dokploy ficam no endereço `sslip.io` que o Dokploy gera, com HTTPS, sem subdomínio próprio nem registro de DNS
