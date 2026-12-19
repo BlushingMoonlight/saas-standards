@@ -8,6 +8,11 @@
 const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
 
 (() => {
+  // Dentro de um frame (outro site por cima, para um clique escondido), a página não aparece nem liga nada. O cabeçalho
+  // frame-ancestors faria isso do servidor, mas o <meta> da CSP não o aceita (o LEIA-ME, passo 3, diz como mandá-lo do servidor). Fora do frame, o
+  // atributo data-solta mostra a página (o entrada.css a esconde até aqui).
+  if (window.top !== window.self) { document.documentElement.replaceChildren(); return; }
+  document.documentElement.dataset.solta = '';
   const SESSAO = 'central_sessao';
   const LEMBRANCA = 'central_lembranca';
   const $ = (s, el = document) => el.querySelector(s);
@@ -361,13 +366,15 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     b.addEventListener('click', fn);
     return b;
   }
+  const cidade = a => (a.cidade ? ` · ${a.cidade} (aprox.)` : '');
   async function aparelhos() {
     const r = await pedido('seguranca');
     if (!r.ok) return r.ativar_faceid ? ativarTela() : undefined;
     estado.aparelhos = r.aparelhos.length;
     const lista = $('[data-sub="aparelhos"] [data-lista]');
     lista.replaceChildren(...r.aparelhos.map(a => item(a.nome.split(' · ')[0] || a.nome,
-      a.este ? [[`${COMO[a.como] || a.como} · agora`], ['Este aparelho', 'rotulo-este']] : [[`${COMO[a.como] || a.como} · ${quando(a.ultimo_uso_em)}`]],
+      // A cidade aproximada vem do banco só quando a empresa carregou a base de faixas de IP (o LEIA-ME, passo 12).
+      a.este ? [[`${COMO[a.como] || a.como} · agora${cidade(a)}`], ['Este aparelho', 'rotulo-este']] : [[`${COMO[a.como] || a.como} · ${quando(a.ultimo_uso_em)}${cidade(a)}`]],
       a.este ? null : botaoPequeno('Esquecer', async () => { await pedido('aparelho_esquecer', { id: a.id }); if (sessionStorage.getItem(SESSAO)) aparelhos(); }))));
     mostrar('dentro', 'aparelhos');
     return r;

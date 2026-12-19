@@ -34,6 +34,8 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--cor-fundo); color: var(--cor-texto); font: var(--letra)/1.5 var(--fonte); }
 a { color: var(--cor-principal); }
 [hidden] { display: none !important; }
+/* A página só aparece fora de um frame: o entrada.js põe o data-solta (contra o clique escondido). */
+html:not([data-solta]) body { visibility: hidden; }
 
 /* ===== A moldura: uma tela por vez, no meio, até 440 px ===== */
 .moldura { max-width: 440px; margin: 0 auto; padding: var(--espaco); min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 12px; }

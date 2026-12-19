@@ -1,0 +1,76 @@
+{
+  "id": "TROQUElimpezaCentral",
+  "name": "NN - Sistema - Limpeza da Central",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## NN - Sistema - Limpeza da Central (kit do saas-standards, ADR 0022)\n\nUma vez por dia, às 3h17 (horário de Brasília), chama `central_entrada.limpar()`: apaga os desafios vencidos, as sessões e os aparelhos velhos, as chaves e os códigos que saíram há 30 dias, o registro com mais de 12 meses e a pessoa removida há 12 meses.\n\n**Uma função fixa, sem nada de fora:** nenhum dado entra pelo pedido. A resposta é só a contagem do que saiu (nenhum dado de pessoa).\n\n**Troque na empresa:** o número NN (faixa 00–09, Sistema), a credencial \"Postgres (TROQUE)\" (o mesmo usuário do banco da entrada, que só executa as quatro funções da porta) e o workflow de erro da empresa nas configurações (Settings › Error Workflow), para a falha da limpeza virar aviso. Ligue o workflow (Active) depois de rodar o SQL do kit.",
+        "height": 380,
+        "width": 520
+      },
+      "id": "4b0e7a52-6c1d-4f43-9a52-1d8f3f0b7c11",
+      "name": "Leia-me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-320, -360]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "17 3 * * *"
+            }
+          ]
+        }
+      },
+      "id": "9d1c2f64-0b8e-4a3b-8f61-6a2d5e9c4b20",
+      "name": "Todo dia às 3h17",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- A limpeza da entrada da Central (uma vez por dia). Função fixa: central_entrada.limpar.\nSELECT central_entrada.limpar() AS r;",
+        "options": {}
+      },
+      "id": "e3a7b915-5f2c-4d0a-b6c8-0f4e8d2a7c33",
+      "name": "Limpar a entrada da Central",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [240, 0],
+      "credentials": {
+        "postgres": {
+          "id": "TROQUE",
+          "name": "Postgres (TROQUE)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 3h17": {
+      "main": [
+        [
+          {
+            "node": "Limpar a entrada da Central",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "saveExecutionProgress": false,
+    "saveManualExecutions": false,
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "none",
+    "timezone": "America/Sao_Paulo",
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner"
+  }
+}

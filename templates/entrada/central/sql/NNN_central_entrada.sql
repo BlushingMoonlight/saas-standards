@@ -4,7 +4,8 @@
 --   pedido, e manda o e-mail só para o endereço que o banco devolve.
 -- O fluxo: templates/entrada/fluxo.md do saas-standards (seções 3 a 9). As telas: templates/entrada/central/index.html.
 -- Quem usa: o workflow da entrada da Central (central_entrada.pedido, central_entrada.passkey_chave e
---   central_entrada.passkey_entrar) e a limpeza da empresa (central_entrada.limpar, uma vez por dia).
+--   central_entrada.passkey_entrar) e a limpeza da empresa (central_entrada.limpar, uma vez por dia, pelo workflow
+--   "NN - Sistema - Limpeza da Central" do kit). O usuário do banco do n8n só executa essas quatro funções (seção 9).
 -- Pode rodar de novo sem problema: CREATE SCHEMA/TABLE/INDEX IF NOT EXISTS, CREATE OR REPLACE FUNCTION e a config com
 --   ON CONFLICT DO NOTHING (o valor que a empresa já gravou fica).
 -- Na empresa: copie para o sql/ do repositório -sistema com o próximo número livre e troque os três valores da config
@@ -233,6 +234,18 @@ CREATE INDEX IF NOT EXISTS registro_erros_ip ON central_entrada.registro (ip, qu
 CREATE INDEX IF NOT EXISTS registro_erros_email ON central_entrada.registro (email_hash, quando) WHERE evento = 'erro';
 CREATE INDEX IF NOT EXISTS registro_erros_aparelho ON central_entrada.registro (aparelho, quando) WHERE evento = 'erro';
 
+-- A cidade aproximada de Segurança › Aparelhos (fluxo, seção 7), sem mandar o IP para fora: a empresa carrega aqui,
+-- se quiser, uma base de faixas de IP baixada (o LEIA-ME diz como). Vazia (o normal do kit), a cidade não aparece.
+CREATE TABLE IF NOT EXISTS central_entrada.ip_cidades (
+  inicio  inet PRIMARY KEY,   -- primeiro IP da faixa
+  fim     inet NOT NULL,      -- último IP da faixa
+  cidade  text NOT NULL       -- a cidade (a base é aproximada: a do provedor, não a da pessoa)
+);
+COMMENT ON TABLE central_entrada.ip_cidades IS 'Faixas de IP e a cidade aproximada (base baixada pela empresa; vazia = sem cidade). O IP nunca sai do banco.';
+COMMENT ON COLUMN central_entrada.ip_cidades.inicio IS 'Primeiro IP da faixa (IPv4 ou IPv6).';
+COMMENT ON COLUMN central_entrada.ip_cidades.fim IS 'Último IP da faixa.';
+COMMENT ON COLUMN central_entrada.ip_cidades.cidade IS 'A cidade, como aparece em Segurança › Aparelhos ("Itajaí (aprox.)").';
+
 -- ============================================================ 3) ajudantes
 
 CREATE OR REPLACE FUNCTION central_entrada.sha(t text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
@@ -250,6 +263,25 @@ CREATE OR REPLACE FUNCTION central_entrada.de_b64url(t text) RETURNS bytea LANGU
 $$;
 CREATE OR REPLACE FUNCTION central_entrada.cfg(p text) RETURNS text LANGUAGE sql STABLE AS $$
   SELECT valor FROM central_entrada.config WHERE chave = p;
+$$;
+-- A cidade aproximada de um IP, pela tabela ip_cidades (a faixa de início mais próximo abaixo dele). Sem base, IP
+-- privado ou fora do formato: nada.
+CREATE OR REPLACE FUNCTION central_entrada.cidade_do_ip(p_ip text) RETURNS text LANGUAGE plpgsql STABLE AS $$
+DECLARE v inet; c text;
+BEGIN
+  BEGIN v := btrim(COALESCE(p_ip, ''))::inet; EXCEPTION WHEN OTHERS THEN RETURN NULL; END;
+  SELECT x.cidade INTO c FROM (SELECT cidade, fim FROM central_entrada.ip_cidades WHERE inicio <= v ORDER BY inicio DESC LIMIT 1) x
+   WHERE x.fim >= v;
+  RETURN c;
+END $$;
+-- A config da passkey está completa e coerente? O rp_id é um domínio, a origem é o https dele (ou de um subdomínio
+-- dele). Faltou um dos dois, ou estão errados: a entrada recusa tudo (sem isso, a comparação com NULL passaria calada).
+CREATE OR REPLACE FUNCTION central_entrada.config_ok() RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT COALESCE(r ~ '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$'
+     AND o ~ '^https://[a-z0-9.-]+(:[0-9]{1,5})?$'
+     AND (h = r OR right(h, length(r) + 1) = '.' || r), false)
+    FROM (SELECT central_entrada.cfg('rp_id') AS r, central_entrada.cfg('origem') AS o,
+                 substring(central_entrada.cfg('origem') FROM '^https://([^:/]+)') AS h) c;
 $$;
 CREATE OR REPLACE FUNCTION central_entrada.mascarar(p_email text) RETURNS text LANGUAGE sql IMMUTABLE AS $$
   SELECT left(split_part(p_email, '@', 1), 1) || '•••@' || split_part(p_email, '@', 2);
@@ -639,6 +671,7 @@ BEGIN
     ad := central_entrada.de_b64url(d->>'autenticador');
   EXCEPTION WHEN OTHERS THEN cd := NULL;
   END;
+  IF NOT central_entrada.config_ok() THEN RETURN central_entrada.r('{"ok": false, "falha": true}'); END IF;
   SELECT * INTO k FROM central_entrada.passkeys WHERE credencial = d->>'credencial' AND removida_em IS NULL FOR UPDATE;
   -- A passkey não se adivinha: só o aparelho lembrado (o dele) ou o IP (com folga larga) param; o e-mail nunca.
   v_ap := central_entrada.aparelho_de(k.pessoa_id, d->>'lembranca');
@@ -655,7 +688,7 @@ BEGIN
   IF NOT COALESCE(p_assinatura_ok, false)
      OR x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now()
      OR cd->>'type' IS DISTINCT FROM 'webauthn.get' OR cd->>'origin' IS DISTINCT FROM central_entrada.cfg('origem')
-     OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
+     OR substring(ad FROM 1 FOR 32) IS DISTINCT FROM digest(central_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0
      OR (x.pessoa_id IS NOT NULL AND x.pessoa_id <> k.pessoa_id)
      OR (COALESCE(d->>'usuario', '') <> '' AND d->>'usuario' <> p.user_handle)
@@ -708,9 +741,10 @@ END $$;
 
 -- Grava a passkey nova (attestation "none": o servidor confia na chave que a página manda; por isso só logo depois de
 -- uma entrada completa, com desafio de uso único, o type, a origem, o rpIdHash, UP e UV conferidos, o id da credencial
--- igual ao do authenticatorData, e o e-mail "Chave de acesso nova" sempre). A primeira chave tira a sessão do modo
+-- igual ao do authenticatorData, a chave pública igual à do authenticatorData (o workflow converte a chave COSE de lá e
+-- compara com a que a página mandou; só ele manda chave_ok) e o e-mail "Chave de acesso nova" sempre). A primeira chave tira a sessão do modo
 -- restrito, lembra o aparelho e, se a pessoa não tem códigos de recuperação, devolve os 10 (só desta vez).
--- d: {credencial, chave (SPKI em base64url), algoritmo, cliente, autenticador}.
+-- d: {credencial, chave (SPKI em base64url), algoritmo, cliente, autenticador, chave_ok (do workflow, nunca da página)}.
 CREATE OR REPLACE FUNCTION central_entrada.passkey_criar(s central_entrada.sessoes, d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE cd jsonb; ad bytea; x central_entrada.desafios; v_flags int; v_len int; v_cred bytea; v_lembr text; v_codigos jsonb;
 BEGIN
@@ -729,8 +763,9 @@ BEGIN
   v_flags := get_byte(ad, 32);
   v_len := (get_byte(ad, 53) << 8) | get_byte(ad, 54);
   IF cd->>'type' IS DISTINCT FROM 'webauthn.create' OR cd->>'origin' IS DISTINCT FROM central_entrada.cfg('origem')
-     OR substring(ad FROM 1 FOR 32) <> digest(central_entrada.cfg('rp_id'), 'sha256')
+     OR substring(ad FROM 1 FOR 32) IS DISTINCT FROM digest(central_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0 OR (v_flags & 64) = 0
+     OR COALESCE(d->>'chave_ok', '') <> 'true'
      OR length(ad) < 55 + v_len OR substring(ad FROM 56 FOR v_len) <> v_cred
      OR COALESCE(d->>'algoritmo', '') NOT IN ('-7', '-8', '-257')
      OR COALESCE(d->>'chave', '') !~ '^[A-Za-z0-9_-]+$' OR length(d->>'chave') NOT BETWEEN 40 AND 1200
@@ -766,11 +801,12 @@ CREATE OR REPLACE FUNCTION central_entrada.chaves_antigas(s central_entrada.sess
     FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em < s.criada_em;
 $$;
 
--- Segurança › Aparelhos e Segurança › Chaves de acesso (sem lembrança, sessão nem chave).
+-- Segurança › Aparelhos e Segurança › Chaves de acesso (sem lembrança, sessão nem chave; nem o IP: só a cidade
+-- aproximada, da tabela ip_cidades, quando a empresa a carregou).
 CREATE OR REPLACE FUNCTION central_entrada.seguranca(s central_entrada.sessoes) RETURNS jsonb LANGUAGE sql STABLE AS $$
   SELECT central_entrada.r(jsonb_build_object('ok', true,
     'aparelhos', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'nome', nome, 'como', como, 'ultimo_uso_em', ultimo_uso_em,
-                    'este', id = s.lembranca_id) ORDER BY id = s.lembranca_id DESC, ultimo_uso_em DESC), '[]')
+                    'cidade', central_entrada.cidade_do_ip(ultimo_ip), 'este', id = s.lembranca_id) ORDER BY id = s.lembranca_id DESC, ultimo_uso_em DESC), '[]')
                     FROM central_entrada.lembrancas WHERE pessoa_id = s.pessoa_id AND desativado_em IS NULL
                      AND vence_em > now() AND ultimo_uso_em > now() - interval '30 days'),
     'chaves', (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id, 'aparelho', aparelho, 'criada_em', criada_em,
@@ -797,6 +833,8 @@ RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE d jsonb := COALESCE(p_dados, '{}'); s central_entrada.sessoes; p central_entrada.pessoas; v_id bigint; v_email text; n int; v_antigo text;
         v_sit text;
 BEGIN
+  -- Sem o rp_id e a origem certos na config, nada entra (a página mostra "Tente de novo").
+  IF NOT central_entrada.config_ok() THEN RETURN central_entrada.r('{"ok": false, "falha": true}'); END IF;
   -- ---------- sem sessão
   IF p_acao = 'retomar' THEN RETURN central_entrada.retomar(d, p_ip, p_nav);
   ELSIF p_acao = 'lembranca_usada' THEN RETURN central_entrada.lembranca_usada(d);
@@ -847,6 +885,9 @@ BEGIN
         '"Sair de todos os aparelhos" foi usado em ' || COALESCE(NULLIF(p_nav, ''), 'aparelho ?') || '. As chaves de acesso continuam valendo.'));
   ELSIF p_acao = 'passkey_remover' THEN
     IF NOT central_entrada.faceid_recente(s.id, interval '5 minutes') THEN RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}'); END IF;
+    -- Trava a pessoa: dois "Remover" ao mesmo tempo esperam um pelo outro, e o segundo já conta sem a chave do
+    -- primeiro (sem isso, os dois contavam 2 chaves e a conta ficava sem nenhuma).
+    PERFORM 1 FROM central_entrada.pessoas WHERE id = s.pessoa_id FOR UPDATE;
     IF (SELECT count(*) FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL) <= 1 THEN
       RETURN central_entrada.r('{"ok": false, "ultima": true}');
     END IF;
@@ -888,6 +929,9 @@ BEGIN
     -- recuperação, até 30 minutos depois, com a chave nova já criada nela (o Face ID de agora). Tira todas as chaves
     -- de antes desta sessão; a nova fica.
     IF s.como <> 'recuperacao' OR s.criada_em <= now() - interval '30 minutes' THEN RETURN central_entrada.r('{"ok": false, "prazo": true}'); END IF;
+    -- A trava vem ANTES da conferência da chave nova: um "Remover" da chave nova, em outra conexão, pode já ter a trava
+    -- e tirá-la; conferindo antes de travar, a antiga sairia também e a conta ficaria sem nenhuma chave.
+    PERFORM 1 FROM central_entrada.pessoas WHERE id = s.pessoa_id FOR UPDATE;   -- a mesma trava do "Remover"
     IF NOT central_entrada.faceid_recente(s.id, interval '30 minutes')
        OR NOT EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em >= s.criada_em) THEN
       RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}');
@@ -1013,4 +1057,39 @@ BEGIN
      AND NOT EXISTS (SELECT 1 FROM central_entrada.desafios WHERE pessoa_id = x.id);
   GET DIAGNOSTICS n = ROW_COUNT; r := r || jsonb_build_object('removidas', n);
   RETURN r;
+END $$;
+
+-- ============================================================ 9) a conferência da config e quem pode chamar
+
+-- Recusa instalar com o rp_id ou a origem faltando ou errados (a entrada também recusa, a cada pedido).
+DO $$
+BEGIN
+  IF NOT central_entrada.config_ok() THEN
+    RAISE EXCEPTION 'A config da Central está incompleta: o rp_id tem de ser o domínio (exemplo.com.br) e a origem, o https dele ou de um subdomínio dele (https://exemplo.com.br).';
+  END IF;
+END $$;
+
+-- O usuário do banco do n8n só executa as quatro funções da porta (o pedido, a chave da passkey, a entrada com a
+-- passkey e a limpeza); nada de ler ou gravar as tabelas direto. Elas rodam com os direitos do dono do esquema
+-- (SECURITY DEFINER), com o search_path fixo (o pg_catalog, o esquema do pgcrypto e o pg_temp por último, como pede
+-- a documentação do Postgres). O grupo central_entrada_executar nasce aqui, sem login; o usuário com senha é criado à
+-- mão no terminal do Postgres (o LEIA-ME, passo 4), e a senha nunca entra no repositório.
+DO $$
+DECLARE v_cripto text := (SELECT quote_ident(extnamespace::regnamespace::text) FROM pg_extension WHERE extname = 'pgcrypto');
+        f text;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'central_entrada_executar') THEN
+    CREATE ROLE central_entrada_executar NOLOGIN;
+  END IF;
+  REVOKE ALL ON ALL TABLES IN SCHEMA central_entrada FROM PUBLIC;
+  REVOKE ALL ON ALL SEQUENCES IN SCHEMA central_entrada FROM PUBLIC;
+  REVOKE ALL ON ALL FUNCTIONS IN SCHEMA central_entrada FROM PUBLIC;
+  REVOKE ALL ON ALL TABLES IN SCHEMA central_entrada FROM central_entrada_executar;
+  REVOKE ALL ON ALL FUNCTIONS IN SCHEMA central_entrada FROM central_entrada_executar;
+  GRANT USAGE ON SCHEMA central_entrada TO central_entrada_executar;
+  FOREACH f IN ARRAY ARRAY['central_entrada.pedido(text, text, jsonb, text, text)', 'central_entrada.passkey_chave(text)',
+                           'central_entrada.passkey_entrar(jsonb, boolean, text, text, text)', 'central_entrada.limpar()'] LOOP
+    EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER SET search_path = pg_catalog, %s, pg_temp', f, v_cripto);
+    EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO central_entrada_executar', f);
+  END LOOP;
 END $$;

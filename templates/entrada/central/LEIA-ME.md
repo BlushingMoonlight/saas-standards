@@ -12,12 +12,13 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
 | Arquivo | O que é |
 |---|---|
 | `index.html`, `entrada.css`, `entrada.js` | As telas (Entrar, Não consigo entrar e as três saídas dela, Código, Recuperar, Ativar o Face ID, Códigos de recuperação, Segurança e Pessoas, com "Trocar o e-mail" e "Remover" de um administrador). A marca são as variáveis no topo do `entrada.css`; nada de fonte nem script de fora. |
-| `n8n/NN - Sistema - Entrada da Central.json` | O workflow: recebe o pedido da página, confere a assinatura da passkey com o `crypto` do Node, chama as funções do banco e manda o e-mail que o banco devolver. Nenhuma regra mora nele. |
+| `n8n/NN - Sistema - Entrada da Central.json` | O workflow: recebe o pedido da página, confere a assinatura da passkey e, na passkey nova, que a chave da página é a do `authenticatorData`, com o `crypto` do Node; chama as funções do banco e manda o e-mail que o banco devolver. Nenhuma regra mora nele. |
+| `n8n/NN - Sistema - Limpeza da Central.json` | A rotina diária: todo dia às 3h17 chama `central_entrada.limpar()`, uma função fixa, sem nada de fora. A falha vai ao workflow de erro da empresa. |
 | `sql/NNN_central_entrada.sql` | O esquema `central_entrada`: as tabelas e as funções com toda a regra (validades, limites, bloqueios, a conferência da passkey, as sessões). Pode rodar de novo. |
 | `sql/NNN_central_dono.sql` | Define o dono (o e-mail e o primeiro nome), por PR no `-sistema` da empresa. |
 | `sql/NNN_central_reiniciar.sql` | A emergência: o dono perdeu o aparelho e os 10 códigos. Apaga as chaves, as sessões, os aparelhos e os códigos dele; ele entra de novo pelo código no e-mail. |
 | `teste/rodar.sh`, `teste/teste.sql` | O teste do SQL num Postgres local, que some no fim. |
-| `teste/workflow.mjs` | O teste dos nós de código do workflow (a conferência do pedido, a da assinatura e a separação dos e-mails), sem o n8n. |
+| `teste/workflow.mjs` | O teste dos nós de código do workflow (a conferência do pedido, a da chave da passkey nova, a da assinatura e a separação dos e-mails) e da forma da limpeza, sem o n8n. |
 | `capturas/` | As telas novas "Tirar as chaves antigas" e Pessoas › "Remover" (a lista e a espera), a 390 px e 820 px. |
 
 ## A segurança, em uma linha cada (o ADR 0022 e a pesquisa, NIST SP 800-63B e OWASP)
@@ -40,6 +41,16 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
   pede o Face ID.
 - A passkey é obrigatória na Central e só é criada até 5 minutos depois de uma entrada completa, com o e-mail "Chave de
   acesso nova" sempre. Remover uma chave e gerar códigos novos pedem o Face ID de novo.
+- A passkey nova só é gravada se a chave pública que a página mandou (`getPublicKey()`) for a mesma do
+  `authenticatorData` (a chave COSE, com o mesmo algoritmo): o workflow confere e só ele manda o `chave_ok`, que o banco
+  exige. Dois "Remover" ao mesmo tempo (de dois aparelhos) esperam um pelo outro: a trava da pessoa impede que a conta
+  fique sem nenhuma chave.
+- Sem o `rp_id` e a `origem` certos na `config` (o domínio e o https dele ou de um subdomínio dele), o SQL não instala e
+  a entrada recusa todo pedido ("Tente de novo"): nada de comparação calada com um valor vazio.
+- O usuário do banco do n8n só executa as quatro funções da porta (`pedido`, `passkey_chave`, `passkey_entrar` e
+  `limpar`), que rodam com os direitos do dono do esquema e o `search_path` fixo; ele não lê nem grava nenhuma tabela.
+- A página não abre dentro de um frame (contra o clique escondido): o `entrada.js` a deixa vazia. Onde o servidor do
+  site puder mandar cabeçalhos, mande também o `frame-ancestors 'none'` (passo 3).
 - A sessão dura 8 horas no máximo e cai com 30 minutos sem uso. O registro guarda 12 meses, sem nenhum segredo.
 - O dono só muda por SQL num PR (nunca por um segredo do GitHub nem por uma variável do n8n); os administradores
   entram por convite do dono, que vale 7 dias.
@@ -57,20 +68,33 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
    os cantos nas variáveis do topo do `entrada.css`, pelos tokens da empresa.
 3. **Troque o endereço do n8n** em três lugares, sempre o mesmo domínio: o `ENDERECO` no topo do `entrada.js`, o
    `connect-src` da CSP no `index.html` e, no workflow, o `allowedOrigins` do nó "Webhook (entrada)" (este último com o
-   endereço da Central, não o do n8n).
+   endereço da Central, não o do n8n). Se o servidor do site da empresa manda cabeçalhos (o GitHub Pages não manda),
+   ponha nas telas da Central `Content-Security-Policy: frame-ancestors 'none'`; sem ele, o `entrada.js` já deixa a
+   página vazia dentro de um frame.
 4. **Troque o banco:** no `sql/NNN_central_entrada.sql`, os três valores da tabela `config` (o domínio da Central, o
    endereço dela e o nome que vai no assunto dos e-mails), marcados com `TROQUE`. No workflow, a credencial
    "Postgres (TROQUE)" pela do banco da empresa (o banco do projeto dela no Dokploy, separado do banco do n8n, ADR 0012).
+   Sem o `rp_id` ou a `origem`, ou com a origem fora do domínio do `rp_id`, o SQL para com o erro "A config da Central
+   está incompleta".
+   **O usuário do n8n só executa as funções:** o SQL cria o grupo `central_entrada_executar` (sem login). Depois de
+   rodar o SQL, no terminal do Postgres do projeto, crie o usuário com senha e ponha os dados dele na credencial
+   "Postgres (TROQUE)" dos dois workflows (a senha fica só na credencial do n8n, nunca no repositório):
+   `CREATE ROLE central_n8n LOGIN PASSWORD '<uma senha longa sorteada>' IN ROLE central_entrada_executar;`
 5. **Troque o e-mail:** a credencial "Resend (TROQUE)" e o remetente do nó "Mandar o e-mail" pelos da empresa. Os textos
    dos e-mails são curtos de propósito: a empresa os põe na moldura dela (na RXSync, a da P12).
-6. **Dê os números:** o `NN` do workflow na faixa 00–09 (Sistema) do n8n da empresa, e o `NNN` de cada SQL no próximo
+6. **Dê os números:** o `NN` de cada workflow na faixa 00–09 (Sistema) do n8n da empresa, e o `NNN` de cada SQL no próximo
    número livre da pasta `sql/` dela. Rode o `central_entrada` antes do dono.
 7. **Libere o `crypto` no n8n:** a variável `NODE_FUNCTION_ALLOW_BUILTIN=crypto` no serviço do n8n (sem ela, o nó
-   "Conferir a assinatura" falha e ninguém entra pela passkey).
+   "Conferir a assinatura" falha e ninguém entra pela passkey, e o "Conferir o pedido" não confere a chave nova, e
+   nenhuma passkey é criada).
 8. **Defina o dono** com o `sql/NNN_central_dono.sql`, num PR no `-sistema` da empresa. Repositório público: combine
    com o Jean antes de escrever o e-mail real.
-9. **Ligue a limpeza:** uma rotina diária da empresa chama `SELECT central_entrada.limpar();` (apaga os desafios
-   vencidos, as sessões e as lembranças velhas e o registro com mais de 12 meses).
+9. **Ligue a limpeza:** importe o `n8n/NN - Sistema - Limpeza da Central.json` no n8n da empresa (o mesmo do
+   workflow da entrada; é lá que o banco é alcançado, sem porta pública, por isso não é uma Action do GitHub), dê o
+   número `NN`, troque a credencial "Postgres (TROQUE)" pela do usuário do passo 4, escolha o workflow de erro da
+   empresa em Settings › Error Workflow e ligue (Active). Todo dia às 3h17 ele chama `central_entrada.limpar()`
+   (apaga os desafios vencidos, as sessões e as lembranças velhas, o registro com mais de 12 meses e a pessoa removida
+   há 12 meses). Para conferir: no dia seguinte, em Executions, nenhuma execução com erro.
 10. **Confira que o Traefik grava o IP de quem pede.** Os limites por IP contam pelo `x-real-ip` (senão, pelo primeiro
    `x-forwarded-for`); se o proxy deixar passar o cabeçalho que o pedido trouxe, quem pede troca de "IP" a cada pedido e
    fura os limites por IP. O Traefik do Dokploy apaga os `X-Forwarded-*` e o `X-Real-Ip` que chegam de fora e grava o
@@ -86,6 +110,12 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
      quem mandou, nunca o `203.0.113.9`. Se vier o falso, corrija o `traefik.yml` antes de ligar a entrada.
 11. **Prove no aparelho de verdade:** entre pelo código, ative o Face ID, saia, entre de novo só com o Face ID, num
     iPhone, num iPad e num Android. Esta é a prova real da passkey que o kit ainda não teve.
+
+12. **A cidade aproximada em Aparelhos (desligada):** a lista mostra "Itajaí (aprox.)" só quando a tabela
+    `central_entrada.ip_cidades` tem faixas de IP (início, fim e cidade). A cidade sai do banco, pelo IP que ele já
+    guarda; o IP nunca vai a um serviço de fora. O kit chega com a tabela vazia, e a lista fica sem a cidade. Como
+    carregar a base (de onde ela vem, o crédito que ela pede e quem atualiza) ainda não está decidido: até lá, não
+    carregue.
 
 ## Como rodar os testes
 
@@ -104,4 +134,7 @@ com passkey e a recuperação (com os 10 códigos novos depois dela), o erro de 
 aparelho lembrado e o IP), o aparelho lembrado, sair de todos, a troca do e-mail do administrador pelo dono, o dono e as
 três pendências da saas-standards#112 (os limites de envio por quem pede, o aviso ao e-mail antigo e as chaves antigas)
 e remover um administrador (o normal, o pedido do Face ID e os erros; a entrada que cai na hora; o e-mail livre para um
-convite novo; a limpeza).
+convite novo; a limpeza), a config incompleta que recusa tudo, a cidade aproximada pela base local, o usuário do n8n que
+só executa as quatro funções da porta e, fora do `teste.sql`, a corrida de dois "Remover" ao mesmo tempo (dois
+pedidos de verdade, em duas conexões). O `workflow.mjs` confere também a chave da passkey nova (a da página igual à do
+`authenticatorData`, em ES256, RS256 e Ed25519, e as recusas) e a forma do workflow da limpeza.
