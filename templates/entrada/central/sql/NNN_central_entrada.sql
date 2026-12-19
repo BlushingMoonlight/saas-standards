@@ -929,11 +929,13 @@ BEGIN
     -- recuperação, até 30 minutos depois, com a chave nova já criada nela (o Face ID de agora). Tira todas as chaves
     -- de antes desta sessão; a nova fica.
     IF s.como <> 'recuperacao' OR s.criada_em <= now() - interval '30 minutes' THEN RETURN central_entrada.r('{"ok": false, "prazo": true}'); END IF;
+    -- A trava vem ANTES da conferência da chave nova: um "Remover" da chave nova, em outra conexão, pode já ter a trava
+    -- e tirá-la; conferindo antes de travar, a antiga sairia também e a conta ficaria sem nenhuma chave.
+    PERFORM 1 FROM central_entrada.pessoas WHERE id = s.pessoa_id FOR UPDATE;   -- a mesma trava do "Remover"
     IF NOT central_entrada.faceid_recente(s.id, interval '30 minutes')
        OR NOT EXISTS (SELECT 1 FROM central_entrada.passkeys WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em >= s.criada_em) THEN
       RETURN central_entrada.r('{"ok": false, "pedir_faceid": true}');
     END IF;
-    PERFORM 1 FROM central_entrada.pessoas WHERE id = s.pessoa_id FOR UPDATE;   -- a mesma trava do "Remover"
     UPDATE central_entrada.passkeys SET removida_em = now() WHERE pessoa_id = s.pessoa_id AND removida_em IS NULL AND criada_em < s.criada_em;
     GET DIAGNOSTICS n = ROW_COUNT;
     PERFORM central_entrada.registrar('passkey_removida', s.pessoa_id, jsonb_build_object('antigas', n), p_ip, p_nav);
