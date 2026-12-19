@@ -6,7 +6,7 @@ Estado único das mudanças que cruzam SaaS. O de um SaaS só fica nas Issues da
 
 ## Agora (atualizado em 14/12/2026, 23h40)
 
-Tudo o que está em aberto, de todos os projetos, fica na **lista central**, a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88), numerado e em ondas; o que o Jean faz à mão fica também na [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2) (ADR 0015). Este arquivo guarda só o histórico (o Roadmap abaixo). O Toada foi encerrado em 11/12/2026 (ADR 0020). Para assumir o orquestrador, comece por [`orquestrador/LEIA-ME.md`](orquestrador/LEIA-ME.md).
+Tudo o que está em aberto, de todos os projetos, fica na **lista central**, a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88), numerado e em ondas; o que o Jean faz à mão também (ADR 0024). Este arquivo guarda só o histórico (o Roadmap abaixo). O Toada foi encerrado em 11/12/2026 (ADR 0020). Para assumir o orquestrador, comece por [`orquestrador/LEIA-ME.md`](orquestrador/LEIA-ME.md).
 
 **Pausado:** o uso do Fable (revisores e revisão de fase), desde 03/12/2026.
 
@@ -135,12 +135,8 @@ Só começa quando as quatro estiverem fechadas. O brainstorm com tudo o que já
 
 ## Pendências transversais (contexto)
 
-As tarefas do Jean ficam só na Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2) (ADR 0015); aqui fica só o contexto do que ainda cruza projetos. Revisada em 04/12/2026, 23h10: o que já estava feito saiu (o Supabase apagado, o plano da Fase 4 aprovado e executado, os endereços automáticos do RXSync, o formulário da AVX fora do RXSync, os merges de 01/12, que estão no Roadmap).
+A lista única do que falta, inclusive o que o Jean faz à mão, é a Issue [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88) (ADR 0024, ADR 0025); aqui fica só o contexto do que cruza projetos, sem pendência. Revisada em 04/12/2026, 23h10: o que já estava feito saiu (o Supabase apagado, o plano da Fase 4 aprovado e executado, os endereços automáticos do RXSync, o formulário da AVX fora do RXSync, os merges de 01/12, que estão no Roadmap).
 
-- **A prova do GitHub (OIDC) no workflow 00:** resolvida no RXSync (crypto do Node, DEC-228); a AVX e a Maria usam o mesmo pipeline. Conferir em cada projeto quando ele mexer no 00.
-- **AVX, ADR 0011:** a Evolution da AVX entra com o mordomo; a conta própria da OpenAI e o Headscale (ADR 0010) estão na lista do Jean.
-- **Design em HTML (ADR 0004):** desconectar o conector de design, apagar o `FIGMA_TOKEN` e revogar o token: na lista do Jean. Os repositórios já não citam a ferramenta.
-- **Branches mergeados** do `rxsync-sistema`: só o Jean apaga, pelo GitHub (na lista dele).
 - **Proteção da `main`:** ligada nos 6 repositórios (a regra "proteger-main", ADR 0007, nota de 19/12/2026). Se ainda falta exigir PR e CI verde, isso fica só na [#88](https://github.com/BlushingMoonlight/saas-standards/issues/88).
 - **MCP do Dokploy: não será montado por enquanto** (ADR 0021, Jean, 11/12/2026, 20h26). O Dokploy gratuito não tem papel só de leitura, e o serviço próprio com o porteiro do Docker ainda exporia os segredos de todos os contêineres. Volta só se o Dokploy tiver um papel só de leitura de verdade. O desenho de 04/12 saiu, e a montagem sai da lista do Jean.
 - **A leitura do banco por projeto** (ADR 0021): um usuário do Postgres só de leitura e um workflow com o "MCP Server Trigger" em cada n8n, no molde do 18 da Maria (ADR 0009), num conector `n8n {Projeto} (leitura)`. A RXSync já fez o dela (DEC-353 do `rxsync-sistema`); o que ainda faltar nos outros fica só na [#88](https://github.com/BlushingMoonlight/saas-standards/issues/88).
