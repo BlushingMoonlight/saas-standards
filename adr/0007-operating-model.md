@@ -23,3 +23,6 @@ Jean programa tudo com Claude Code (sem PC, iPad/Android) e quer tocar vários S
 - + Paralelismo real sem perder o padrão.
 - + Caminho pros agentes autônomos no futuro.
 - − Exige o bloco nos `CLAUDE.md` e o transversal pelo `BACKLOG`.
+
+## Nota de 19/12/2026 (a proteção da `main`)
+A nota "a `main` **não é protegida**" acima ficou para trás: desde 09/12/2026 os 6 repositórios têm a regra "proteger-main" do GitHub (ruleset ativo na branch padrão, sem exceção para ninguém), que barra apagar a `main` e forçá-la para trás. A regra não exige PR, revisão nem CI verde: o "nunca push na `main`" e o Merge só com a CI verde continuam convenção do `CLAUDE.md` e do `standards/workflow.md`. Conferido pela API (`repos/BlushingMoonlight/<repo>/rulesets`) em 19/12/2026.
