@@ -46,3 +46,5 @@ falta", o Jean recebeu uma lista que deixava itens de fora, porque eles moravam 
 10. **Regra para as sessões:** pendência nova nunca nasce fora da #88. A sessão escreve as Pendências no PR, e o
     orquestrador as leva para a #88 no Merge; quem escrever "fica para depois" num documento sem item na #88 está
     criando uma pendência escondida, e a revisão bloqueia.
+
+> **Nota de 19/12/2026:** o ADR 0025 diz o que entra na #88: só o que importa (defeito, cliente, dinheiro, segurança, dado de terceiro, lei ou decisão do Jean). O miúdo se corrige no PR ou é descartado.
