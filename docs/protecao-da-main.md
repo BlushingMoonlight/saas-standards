@@ -5,8 +5,6 @@ lista central, saas-standards#88). Escrito em 18/12/2026 (horário de Brasília)
 confere depois (seção 3).
 
 Repositórios: `saas-standards`, `rxsync`, `avxautomacao`, `marialuisa-painel`, `rxsync-sistema` e `marialuisa-sistema`.
-O `dinamica-corrida` fica de fora por enquanto: é privado, está com o Actions parado pela cobrança e, no GitHub Free, a
-regra (ruleset) só existe em repositório público.
 
 ## 1. O que a proteção faz e o que continua funcionando
 
@@ -230,5 +228,3 @@ o `[backup]`. Antes de desligar, peça a ele para ler o motivo: a própria recus
    nome, `conferir`, e o GitHub conta o pulado como verde: um vermelho seguido de uma edição da descrição apareceria
    verde para a regra (o Merge do orquestrador exige a última rodada que de fato rodou verde e não cai nisso). O `marialuisa-sistema` já resolveu igual na
    DEC-431 (o job pulado ganha outro nome).
-4. **O `dinamica-corrida`:** volta à conversa quando o Actions dele voltar. Sendo privado, a regra precisa de um plano
-   pago do GitHub; no Free, só repositório público tem.
