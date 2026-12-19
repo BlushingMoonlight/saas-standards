@@ -3,7 +3,7 @@
 ## O que é isto
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este repositório guarda tudo que é comum. Cada SaaS fica no seu próprio repositório, independente e clonável.
 
-## Repositórios (8 no total: este, os dois da RXSync, o da AVX, o da Maria Luísa, o da Korda e o da Dinâmica de Corrida)
+## Repositórios (5 no total: este, os dois da RXSync, o da AVX e o da Maria Luísa)
 - `saas-standards` (este) — padrões globais. Privado.
 - `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts.
 
@@ -12,7 +12,6 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
 | AVX | `avxautomacao` | só o site no ar, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
 | Maria Luísa (agente secretária, uso pessoal) | `marialuisa-sistema` | criado em 01/12/2026; a parte do papel (Fase 5 adiantada) |
-| Korda (volantes de competição) | `korda` | criado em 16/12/2026, público; só o site, no padrão do site da AVX; produto em especificação e simulação; ainda sem `-sistema` |
 
 Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto de um ex-cliente, DEC-221 do RXSync). Encerrado em 11/12/2026: o Toada (`toada` e `toada-sistema`, com o projeto `toada` do Dokploy), por decisão do Jean (ADR 0020); quem apaga é o Jean.
 
@@ -30,7 +29,6 @@ Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `centr
 ## Produtos
 - **RXSync** — SaaS **multi-clínica**. Cliente ativo real: **a CLI-904**. O projeto de um ex-cliente saiu por inteiro (DEC-221: site, workflow 42 e as `demo_*` no `sql/107`); o **plano Enterprise e a API ficam**.
 - **AVX Automação** — automação residencial, **local-first** (Raspberry por cliente). Produto na Fase 3.
-- **Korda** — volantes de competição com tela e botões (designs GT e Fórmula, sem e com tela), um volante só com kit por carro: FuelTech, VW MQB e BMW G20 no lançamento; Ford e Porsche logo depois (`korda`, DEC-001 a DEC-008).
 
 ## "Central" (não confundir)
 A Central pessoal/Pepper foi apagada. A **Central RXSync** é o painel admin **dentro** do RXSync e **fica**.
