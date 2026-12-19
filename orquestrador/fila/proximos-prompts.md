@@ -100,12 +100,7 @@ A Maria e a RXSync vão a 100%, pelo ciclo do ADR 0019; depois das duas, a AVX. 
   Agenda (decisão do Jean). Pelo método: fluxo, encaixe na tela de importação, código. No mesmo par, o
   `maria/conhecimento.md` ganha a novidade.
 
-- **Na fila (10/12, 13h40), no próximo prompt da sessão da RXSync:** a revisão independente do #429 (comentário
-  7566952931): o bloqueio (o `docs/decisoes-indice.md` sem a DEC-323; e a descrição) e as sugestões 3 a 6 (o cenário do
-  25 que não prova o aviso à clínica de depois, os dois casos que faltam no teste, a proteção contra rodar de novo e o
-  texto da descrição). Decisão do Jean (10/12): durante o teste, a clínica recebe o resumo do teste uma vez por semana,
-  não todo dia; fazer do jeito padrão (um ajuste da clínica ou da Central, a frequência do resumo do teste, com o
-  diário como padrão para as outras), nunca o código de uma clínica no workflow. O #429 entra até 24/12.
+- ~~A revisão do #429~~: saiu da fila em 18/12/2026, por decisão do Jean (o rxsync-sistema#429 foi fechado sem Merge).
 
 ## AVX
 
