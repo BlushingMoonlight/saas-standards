@@ -69,7 +69,7 @@ Credenciais: **CR** = "API do Claude (RXSync)"; **OR** = "OpenAI account".
 | 10 "Transcrever áudio" | áudio do paciente vira texto | OpenAI, `whisper-1` | OR | sim | R, sem limite próprio | Vê nada |
 | 10 "Ler documento" | ler foto ou PDF do paciente | OpenAI, `gpt-4o-mini` | OR | sim, onde o plano tem o recurso | R: arquivo até 8 MB | Vê nada |
 | 13 "Perguntar à IA (dono)" | assistente de gestão | pelo 08 | CR / OR | sim | R: perguntas por dia por clínica (20 no Essencial e teste, 60 nos outros; `sql/173`) | só tokens em `ia_uso` |
-| 06 "Perguntar à IA (1 a 4)" | assistente da Central | pelo 08 (o Claude com esforço médio) | CR / OR | sim (`tela_assistente`) | R: 100 perguntas por dia e 10 por minuto (`sql/061`) | Central › Métricas (hoje R$ 0, ver abaixo) |
+| 06 "Perguntar à IA (1 a 4)" | assistente da Central | pelo 08 (o Claude com esforço médio) | CR / OR | sim (`tela_assistente`) | R: 100 perguntas por dia e 10 por minuto (`sql/061`) | Central › Métricas (sem o preço, ver abaixo) |
 | 40 "OpenAI (mini teste)" | "Teste a assistente" no site | OpenAI, `gpt-5.6-luna` | OR | sim | R: 5 mensagens e 8 chamadas por teste; 3 testes por WhatsApp e 8 por IP em 24h; 300 por dia | Vê nada |
 
 Script à mão: `scripts/ia_comparar.mjs` chama as duas APIs com chaves de teste do ambiente, fora de qualquer teto.
@@ -111,7 +111,7 @@ do plano do Jean.
 ## O que não tem teto ou não mostra custo
 
 1. **RXSync não tem teto em reais**, nem por dia nem por mês, para nenhum uso. O teto da Maria não a cobre.
-2. **Central › Métricas mostra custo zero:** `preco_mil_tokens_entrada` e `_saida` estão em 0 (conferido em 21/12). Além
+2. **Central › Métricas não mostra o custo em reais:** `preco_mil_tokens_entrada` e `_saida` estão em 0 (conferido em 21/12). Além
    disso, o cartão cobre só o assistente da Central, e o preço pedido é o "da OpenAI", com o Central rodando no Claude.
 3. **O consumo das clínicas e do assistente de gestão** (`ia_uso`) está só no banco, em tokens, sem tela e sem reais.
 4. **Fora de qualquer contagem:** o áudio (10), a leitura de documento (10) e o mini teste do site (40).
