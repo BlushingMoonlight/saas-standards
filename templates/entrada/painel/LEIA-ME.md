@@ -41,8 +41,8 @@ caminho do "Não consigo entrar", os limites por e-mail, por aparelho e por IP) 
   preliminares do contrato, LGPD, art. 7º, V). A conta criada muda o lead para `conta_criada`. O lead que parou sai
   depois de `lead_dias` sem novidade (30, como a RXSync).
 - **Quem parou retoma de onde parou:** o e-mail do lead começado, digitado em Entrar, recebe o código que termina a
-  conta, com a mesma resposta na página; o aceite do primeiro passo vale se as versões não mudaram, senão a pessoa
-  aceita no primeiro acesso. A cadência de lembretes (a Maria, o e-mail) é de cada empresa.
+  conta, com a mesma resposta na página; nada do lead (o nome, o WhatsApp e o aceite, digitados antes de alguém provar
+  o e-mail) passa à conta, e a pessoa aceita no primeiro acesso. A cadência de lembretes (a Maria, o e-mail) é de cada empresa.
 - **A entrada de quem já tem conta não gera lead** (ADR 0022, Q5). O e-mail que já tem conta recebe, no "Criar conta",
   a mesma resposta na página e um e-mail que diz onde entrar, sem código.
 - **A Maria (ADR 0014):** nasce desligada. Com a config `maria = ligada`, a resposta leva o lead ao nó "Avisar a

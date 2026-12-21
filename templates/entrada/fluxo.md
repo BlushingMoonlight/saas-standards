@@ -217,9 +217,9 @@ não gera lead (Q5); o e-mail que já tem conta recebe a mesma resposta na pági
 
 **Quem parou no código retoma de onde parou** (decisão do Jean de 21/12/2026): o e-mail digitado em **Entrar** de quem
 tem o lead começado (e ainda nenhuma conta) recebe o código que termina a conta ("Para terminar, o código é …"); o
-"Entrar" da tela Código cria a conta como o passo 3, com o nome e o WhatsApp do lead. A página recebe a mesma resposta
-de um e-mail sem conta (nada diz quem é lead). O aceite do passo 2 vale se as versões da config não mudaram; senão, a
-conta nasce sem aceite e a pessoa vê **Antes de entrar** (seção 6). Toques: o e-mail e "Continuar" (2), o código e
+"Entrar" da tela Código cria a conta. A página recebe a mesma resposta de um e-mail sem conta (nada diz quem é lead).
+Nada do lead passa à conta: o nome, o WhatsApp e o aceite foram digitados antes de alguém provar o e-mail, talvez por
+outra pessoa. A conta nasce sem eles, a pessoa vê **Antes de entrar** (seção 6), e o resto o painel pede depois. Toques: o e-mail e "Continuar" (2), o código e
 "Entrar" (2). A cadência de lembretes para quem parou (a Maria, o e-mail) continua de cada empresa.
 
 ## 8. Sair

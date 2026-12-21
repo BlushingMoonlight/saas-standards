@@ -490,10 +490,12 @@ BEGIN
   r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', v_cod), '10.1.20.3', 'Mac · Safari');
   ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'sessao', 'o código certo cria a conta ' || r::text;
   SELECT * INTO v_p FROM painel_entrada.pessoas WHERE email = 'lua@exemplo.com.br';
-  ASSERT v_p.papel = 'dono' AND v_p.nome = 'Lua' AND v_p.whatsapp = '4733331111' AND v_p.aceite_versao = v_aceite, 'a conta nasce com o lead e o aceite do primeiro passo';
+  -- O lead foi digitado antes de alguém provar o e-mail (talvez por outra pessoa): nada dele passa à conta.
+  ASSERT v_p.papel = 'dono' AND v_p.nome = '' AND v_p.whatsapp = '' AND v_p.aceite_em IS NULL AND v_p.aceite_versao = '',
+    'na retomada, a conta nasce sem o nome, o WhatsApp e o aceite do lead';
   ASSERT (SELECT etapa FROM painel_entrada.leads WHERE email = 'lua@exemplo.com.br') = 'conta_criada', 'o lead vira conta';
-  ASSERT (painel_entrada.pedido('eu', r->'resposta'->>'sessao', '{}', '10.1.20.3', 'Mac · Safari'))->'resposta'->>'aceitar_termos' = 'false', 'sem pedir o aceite de novo';
-  -- Com as versões trocadas depois do primeiro passo, a conta nasce sem aceite e a pessoa aceita no primeiro acesso.
+  ASSERT (painel_entrada.pedido('eu', r->'resposta'->>'sessao', '{}', '10.1.20.3', 'Mac · Safari'))->'resposta'->>'aceitar_termos' = 'true', 'a retomada pede o aceite no primeiro acesso';
+  -- Mesmo com as versões trocadas depois do primeiro passo, a retomada pede o aceite.
   r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Noa", "email": "noa@exemplo.com.br", "whatsapp": "4733332222", "aceite": true}', '10.1.20.4', 'iPhone · Safari');
   UPDATE painel_entrada.config SET valor = 'Termos v2 · Política de Privacidade v2' WHERE chave = 'aceite';
   r := painel_entrada.pedido('entrar_email', NULL, '{"email": "noa@exemplo.com.br"}', '10.1.20.5', 'Mac · Safari');
@@ -504,7 +506,7 @@ BEGIN
   -- O e-mail que já tem conta continua no código de entrar, nunca no da retomada.
   r := painel_entrada.pedido('entrar_email', NULL, '{"email": "lua@exemplo.com.br"}', '10.1.20.6', 'Mac · Safari');
   ASSERT r->'email'->>'assunto' LIKE '%código de entrada%', 'quem já tem conta recebe o código de entrar';
-  RAISE NOTICE 'ok: quem parou no "Criar conta" retoma pelo Entrar (o código termina a conta; o aceite novo quando as versões mudaram)';
+  RAISE NOTICE 'ok: quem parou no "Criar conta" retoma pelo Entrar (o código termina a conta, sem os dados nem o aceite do lead)';
 END $$;
 
 -- ===================================================================== a passkey e o bloqueio (saas-standards#111, decisão de 21/12/2026)

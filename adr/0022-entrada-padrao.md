@@ -211,5 +211,5 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   3. **No painel, o convidado aceita os Termos no primeiro acesso** (a equipe convidada pelo dono e o titular convidado
      pela Central): a tela "Antes de entrar" vem antes de tudo, até do Face ID, e o banco recusa as outras ações até o
      aceite, que grava quando e as versões. **E quem parou no "Criar conta" retoma de onde parou:** o e-mail digitado
-     em Entrar recebe o código que termina a conta, com a mesma resposta de sempre na página; o aceite do primeiro passo
-     vale se as versões não mudaram, senão a pessoa aceita no primeiro acesso.
+     em Entrar recebe o código que termina a conta, com a mesma resposta de sempre na página; nada do lead (o nome, o
+     WhatsApp e o aceite, digitados antes de alguém provar o e-mail) passa à conta, e a pessoa aceita no primeiro acesso.

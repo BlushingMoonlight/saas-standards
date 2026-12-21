@@ -742,8 +742,9 @@ BEGIN
     RETURN painel_entrada.r('{"ok": false, "vencido": true}');
   END IF;
   -- O código certo prova o e-mail: só agora o nome, o WhatsApp e o aceite deste pedido vão ao lead e à conta. Na
-  -- retomada pelo Entrar (o desafio sem nome), o lead fica como estava, e o aceite do primeiro passo só vale se as
-  -- versões não mudaram; senão, a conta nasce sem aceite e a pessoa aceita no primeiro acesso (pedido, aceitar_termos).
+  -- retomada pelo Entrar (o desafio sem nome), nada do lead passa à conta: o nome, o WhatsApp e o aceite do lead foram
+  -- digitados antes de alguém provar o e-mail, talvez por outra pessoa. A conta nasce sem nome, sem WhatsApp e sem
+  -- aceite, e a pessoa aceita no primeiro acesso (pedido, aceitar_termos); o resto o painel pede depois.
   IF (c.linha).nome IS NOT NULL THEN
     UPDATE painel_entrada.leads SET nome = (c.linha).nome, whatsapp = COALESCE((c.linha).whatsapp, whatsapp),
            aceite_em = (c.linha).criado_em, aceite_versao = painel_entrada.cfg('aceite'), ip = (c.linha).ip
@@ -751,9 +752,11 @@ BEGIN
   END IF;
   INSERT INTO painel_entrada.contas (origem) VALUES ('criar_conta') RETURNING id INTO v_conta;
   INSERT INTO painel_entrada.pessoas (conta_id, email, nome, whatsapp, papel, situacao, aceite_em, aceite_versao)
-  VALUES (v_conta, l.email, l.nome, l.whatsapp, 'dono', 'ativa',
-          CASE WHEN l.aceite_versao = painel_entrada.cfg('aceite') THEN l.aceite_em END,
-          CASE WHEN l.aceite_versao = painel_entrada.cfg('aceite') THEN l.aceite_versao ELSE '' END) RETURNING id INTO v_pessoa;
+  VALUES (v_conta, l.email,
+          CASE WHEN (c.linha).nome IS NOT NULL THEN l.nome ELSE '' END,
+          CASE WHEN (c.linha).nome IS NOT NULL THEN l.whatsapp ELSE '' END, 'dono', 'ativa',
+          CASE WHEN (c.linha).nome IS NOT NULL THEN l.aceite_em END,
+          CASE WHEN (c.linha).nome IS NOT NULL THEN l.aceite_versao ELSE '' END) RETURNING id INTO v_pessoa;
   UPDATE painel_entrada.leads SET etapa = 'conta_criada', conta_id = v_conta, atualizado_em = now() WHERE id = l.id;
   PERFORM painel_entrada.registrar('conta_criada', v_pessoa, jsonb_build_object('conta', v_conta, 'lead', l.id), p_ip, p_nav);
   s := painel_entrada.abrir_sessao(v_pessoa, 'conta', NULL, false, p_ip, p_nav);
