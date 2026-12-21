@@ -29,7 +29,8 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
   novo (saas-standards#112). Na conta que já tem passkey, o código sozinho não entra: pede também um dos 10 códigos de recuperação.
 - O limite de erros nunca vale para todos: 5 erros num aparelho lembrado param só ele; 10 erros num e-mail param esse
   e-mail só para os aparelhos desconhecidos; 50 erros num IP param esse IP só para os aparelhos desconhecidos; tudo por
-  15 minutos. A passkey nunca para pelo e-mail. E-mail que não existe recebe a mesma resposta, no mesmo tempo (a página
+  15 minutos. A passkey certa nunca para pelo bloqueio, e só o desafio gasto com a resposta errada conta erro (o pedido
+  sem desafio é recusado sem contar; saas-standards#111). E-mail que não existe recebe a mesma resposta, no mesmo tempo (a página
   não diz se a conta existe) e nenhum e-mail.
 - "Não consigo entrar" leva a três saídas: não recebi o código (o spam, o e-mail certo, reenviar com espera), perdi o
   aparelho ou o Face ID (o código no e-mail mais um código de recuperação; depois, 10 códigos novos) e perdi o acesso ao

@@ -306,7 +306,9 @@ $$;
 --     e-mail por 15 minutos (o e-mail que não tem conta conta igual: a resposta não diz se a conta existe).
 --   aparelho desconhecido, por IP, com folga larga: 50 erros do mesmo IP em 15 minutos param esse IP 15 minutos (a rede
 --     do celular põe muita gente atrás do mesmo IP).
--- A passkey certa não se adivinha: a entrada por ela nunca para pelo contador do e-mail. Devolve até quando, ou vazio.
+-- A passkey certa não se adivinha: a entrada por ela nunca para por contador nenhum, e só o desafio gasto com a resposta
+-- errada conta erro (decisão do Jean de 21/12/2026, saas-standards#111; central_entrada.passkey_entrar). Devolve até
+-- quando, ou vazio.
 DROP FUNCTION IF EXISTS central_entrada.resposta_bloqueio(text);
 DROP FUNCTION IF EXISTS central_entrada.bloqueado_ate(text);
 DROP FUNCTION IF EXISTS central_entrada.errou(text, bigint, text, text);
@@ -501,7 +503,8 @@ DROP FUNCTION IF EXISTS central_entrada.passkey_desafio(text);
 CREATE OR REPLACE FUNCTION central_entrada.passkey_desafio(d jsonb, p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r jsonb; v_chal text := central_entrada.b64url(gen_random_bytes(32));
 BEGIN
-  r := central_entrada.resposta_bloqueio(p_ip, NULL, central_entrada.aparelho_de(NULL, d->>'lembranca')); IF r IS NOT NULL THEN RETURN r; END IF;
+  -- Sem o bloqueio aqui (saas-standards#111): a passkey nunca para pelo contador do aparelho nem pelo do IP; o teto
+  -- abaixo segura os desafios, e só o desafio gasto com a resposta errada conta erro (passkey_entrar).
   -- Teto por IP: 60 desafios sem pessoa por hora (a tela Entrar pede um a cada abertura; mais que isso é robô).
   IF (SELECT count(*) FROM central_entrada.desafios WHERE para = 'passkey' AND pessoa_id IS NULL AND ip = left(COALESCE(p_ip, ''), 80)
         AND criado_em > now() - interval '1 hour') >= 60 THEN
@@ -673,20 +676,27 @@ BEGIN
   END;
   IF NOT central_entrada.config_ok() THEN RETURN central_entrada.r('{"ok": false, "falha": true}'); END IF;
   SELECT * INTO k FROM central_entrada.passkeys WHERE credencial = d->>'credencial' AND removida_em IS NULL FOR UPDATE;
-  -- A passkey não se adivinha: só o aparelho lembrado (o dele) ou o IP (com folga larga) param; o e-mail nunca.
+  -- O bloqueio nunca para a passkey (decisão do Jean de 21/12/2026, saas-standards#111): ela resiste a phishing e não se
+  -- adivinha, então nem o contador do aparelho nem o do IP recusam a passkey certa. E só conta erro o pedido que gastou
+  -- um desafio válido (de uso único, 5 minutos, com o teto de 60 por hora por IP do passkey_desafio): o POST com uma
+  -- credencial qualquer, sem desafio, é recusado sem contar, e ninguém enche os contadores de graça.
   v_ap := central_entrada.aparelho_de(k.pessoa_id, d->>'lembranca');
-  r := central_entrada.resposta_bloqueio(p_ip, NULL, v_ap); IF r IS NOT NULL THEN RETURN r; END IF;
-  IF cd IS NULL OR ad IS NULL OR length(ad) < 37 OR k.id IS NULL THEN
+  IF cd IS NOT NULL THEN
+    SELECT * INTO x FROM central_entrada.desafios
+     WHERE token_hash = central_entrada.sha(cd->>'challenge') AND para IN ('passkey', 'reconfirmar') FOR UPDATE;
+  END IF;
+  IF x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now() THEN
+    RETURN central_entrada.r('{"ok": false, "faceid": true}');
+  END IF;
+  UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id;   -- gasto agora, com a resposta certa ou errada
+  IF ad IS NULL OR length(ad) < 37 OR k.id IS NULL THEN
     PERFORM central_entrada.errou('passkey_invalida', k.pessoa_id, p_ip, p_nav, NULL, v_ap);
     RETURN central_entrada.r('{"ok": false, "faceid": true}');
   END IF;
-  SELECT * INTO x FROM central_entrada.desafios
-   WHERE token_hash = central_entrada.sha(cd->>'challenge') AND para IN ('passkey', 'reconfirmar') FOR UPDATE;
   v_flags := get_byte(ad, 32);
   v_cont := (get_byte(ad, 33)::bigint << 24) | (get_byte(ad, 34) << 16) | (get_byte(ad, 35) << 8) | get_byte(ad, 36);
   SELECT * INTO p FROM central_entrada.pessoas WHERE id = k.pessoa_id;
   IF NOT COALESCE(p_assinatura_ok, false)
-     OR x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now()
      OR cd->>'type' IS DISTINCT FROM 'webauthn.get' OR cd->>'origin' IS DISTINCT FROM central_entrada.cfg('origem')
      OR substring(ad FROM 1 FOR 32) IS DISTINCT FROM digest(central_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0
@@ -694,11 +704,9 @@ BEGIN
      OR (COALESCE(d->>'usuario', '') <> '' AND d->>'usuario' <> p.user_handle)
      OR ((k.contador > 0 OR v_cont > 0) AND v_cont <= k.contador)
      OR p.situacao <> 'ativa' THEN
-    IF x.id IS NOT NULL THEN UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id; END IF;
     PERFORM central_entrada.errou('passkey_recusada', k.pessoa_id, p_ip, p_nav, NULL, v_ap);
     RETURN central_entrada.r('{"ok": false, "faceid": true}');
   END IF;
-  UPDATE central_entrada.desafios SET usado_em = now() WHERE id = x.id;
   UPDATE central_entrada.passkeys SET contador = v_cont, ultimo_uso_em = now() WHERE id = k.id;
 
   -- Confirmar o Face ID de novo (ação perigosa), dentro de uma sessão da mesma pessoa.

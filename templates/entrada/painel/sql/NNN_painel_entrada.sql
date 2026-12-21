@@ -303,7 +303,7 @@ CREATE TABLE IF NOT EXISTS painel_entrada.registro (
 COMMENT ON TABLE painel_entrada.registro IS 'O registro da entrada (12 meses). Nunca o código, a lembrança, a sessão nem a chave.';
 COMMENT ON COLUMN painel_entrada.registro.id IS 'Número do registro.';
 COMMENT ON COLUMN painel_entrada.registro.quando IS 'Quando aconteceu.';
-COMMENT ON COLUMN painel_entrada.registro.evento IS 'entrada, erro, bloqueio, conta_pedida, conta_criada, passkey_criada, passkey_removida, aparelho_lembrado, aparelho_esquecido, copia, saida, saida_todos, convite, email_trocado, conta_convidada ou pessoa_removida.';
+COMMENT ON COLUMN painel_entrada.registro.evento IS 'entrada, erro, bloqueio, conta_pedida, conta_criada, passkey_criada, passkey_removida, aparelho_lembrado, aparelho_esquecido, copia, saida, saida_todos, convite, email_trocado, conta_convidada, pessoa_removida ou aceite (o convidado aceitou os Termos e a Política no primeiro acesso).';
 COMMENT ON COLUMN painel_entrada.registro.pessoa_id IS 'A pessoa, quando se sabe.';
 COMMENT ON COLUMN painel_entrada.registro.detalhes IS 'O que ajuda a entender (o motivo do erro, como entrou); nunca segredo.';
 COMMENT ON COLUMN painel_entrada.registro.ip IS 'IP do pedido (os limites por IP contam por aqui).';
@@ -572,7 +572,8 @@ END $$;
 CREATE OR REPLACE FUNCTION painel_entrada.passkey_desafio(d jsonb, p_ip text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r jsonb; v_chal text := painel_entrada.b64url(gen_random_bytes(32));
 BEGIN
-  r := painel_entrada.resposta_bloqueio(p_ip, NULL, painel_entrada.aparelho_de(NULL, d->>'lembranca')); IF r IS NOT NULL THEN RETURN r; END IF;
+  -- Sem o bloqueio aqui (saas-standards#111): a passkey nunca para pelo contador do aparelho nem pelo do IP; o teto
+  -- abaixo segura os desafios, e só o desafio gasto com a resposta errada conta erro (passkey_entrar).
   -- Teto por IP: 60 desafios sem pessoa por hora (a tela Entrar pede um a cada abertura; mais que isso é robô).
   IF (SELECT count(*) FROM painel_entrada.desafios WHERE para = 'passkey' AND pessoa_id IS NULL AND ip = left(COALESCE(p_ip, ''), 80)
         AND criado_em > now() - interval '1 hour') >= 60 THEN
@@ -588,7 +589,7 @@ END $$;
 -- Os limites de envio: painel_entrada.limite_envio (por e-mail e por quem pede).
 CREATE OR REPLACE FUNCTION painel_entrada.entrar_email(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r jsonb; v_email text := lower(btrim(COALESCE(d->>'email', ''))); v_eh text; p painel_entrada.pessoas;
-        v_token text := painel_entrada.sorteio(32); v_cod text; v_ap text;
+        v_token text := painel_entrada.sorteio(32); v_cod text; v_ap text; v_lead bigint;
 BEGIN
   IF v_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' OR length(v_email) > 200 THEN
     RETURN painel_entrada.r('{"ok": false, "email_invalido": true}');
@@ -600,15 +601,29 @@ BEGIN
   IF p.id IS NULL AND NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = v_email AND situacao <> 'removida') THEN
     p := painel_entrada.convite_usar(v_email);
   END IF;
+  -- Quem parou no "Criar conta" (o lead que ainda não virou conta) retoma de onde parou (decisão do Jean de 21/12/2026,
+  -- saas-standards#113): o e-mail digitado em Entrar recebe o código que termina a criação da conta (um desafio "conta",
+  -- como o do "Criar conta"), e o "Entrar" da tela Código cria a conta. A página recebe a mesma resposta de sempre.
+  IF p.id IS NULL THEN
+    SELECT id INTO v_lead FROM painel_entrada.leads WHERE email = v_email AND etapa = 'comecou' AND conta_id IS NULL
+       AND NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = v_email AND situacao <> 'removida');
+  END IF;
   -- E-mail sem conta: sempre aparelho desconhecido (senão o limite diferente diria que a conta não existe).
   v_ap := CASE WHEN p.id IS NOT NULL THEN painel_entrada.aparelho_de(p.id, d->>'lembranca') END;
   r := painel_entrada.limite_envio(v_email, v_eh, v_ap, p_ip); IF r IS NOT NULL THEN RETURN r; END IF;
   r := painel_entrada.resposta_bloqueio(p_ip, v_eh, v_ap); IF r IS NOT NULL THEN RETURN r; END IF;
   v_cod := lpad(((('x' || encode(gen_random_bytes(4), 'hex'))::bit(32)::bigint) % 1000000)::text, 6, '0');
-  INSERT INTO painel_entrada.desafios (para, pessoa_id, email_hash, token_hash, codigo_hash, expira_em, ip, aparelho)
-  VALUES ('codigo', p.id, v_eh, painel_entrada.sha(v_token), painel_entrada.sha(v_cod), now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80), v_ap);
+  INSERT INTO painel_entrada.desafios (para, pessoa_id, lead_id, email_hash, token_hash, codigo_hash, expira_em, ip, aparelho)
+  VALUES (CASE WHEN v_lead IS NOT NULL THEN 'conta' ELSE 'codigo' END, p.id, v_lead, v_eh, painel_entrada.sha(v_token), painel_entrada.sha(v_cod),
+          now() + interval '10 minutes', left(COALESCE(p_ip, ''), 80), v_ap);
   r := painel_entrada.r(jsonb_build_object('ok', true, 'desafio', v_token, 'email_mascarado', painel_entrada.mascarar(v_email),
     'reenviar_em', now() + interval '60 seconds'));
+  IF v_lead IS NOT NULL THEN
+    UPDATE painel_entrada.leads SET atualizado_em = now() WHERE id = v_lead;
+    RETURN r || jsonb_build_object('email', painel_entrada.email_para(v_email, 'código para terminar a conta ' || v_cod,
+      'Você começou a criar a sua conta e parou no código. Para terminar, o código é ' || v_cod
+      || '. Ele vale 10 minutos e só uma vez. Se não foi você que pediu, ignore este e-mail.'));
+  END IF;
   IF p.id IS NOT NULL THEN
     r := r || jsonb_build_object('email', painel_entrada.email(p.id, 'código de entrada ' || v_cod,
       'Seu código de entrada é ' || v_cod || '. Ele vale 10 minutos e só uma vez. Se não foi você que pediu, ignore este e-mail.'));
@@ -646,6 +661,10 @@ END $$;
 CREATE OR REPLACE FUNCTION painel_entrada.entrar_codigo(d jsonb, p_ip text, p_nav text) RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE c record; s jsonb; v_lid bigint; v_lembr text;
 BEGIN
+  -- O código da retomada do "Criar conta" (entrar_email, o lead que parou): o "Entrar" termina a criação da conta.
+  IF EXISTS (SELECT 1 FROM painel_entrada.desafios WHERE token_hash = painel_entrada.sha(d->>'desafio') AND para = 'conta') THEN
+    RETURN painel_entrada.conta_confirmar(d, p_ip, p_nav);
+  END IF;
   SELECT * INTO c FROM painel_entrada.conferir_desafio('codigo', d->>'desafio',
     EXISTS (SELECT 1 FROM painel_entrada.desafios WHERE token_hash = painel_entrada.sha(d->>'desafio')
               AND codigo_hash = painel_entrada.sha(regexp_replace(COALESCE(d->>'codigo', ''), '\D', '', 'g'))), d->>'lembranca', p_ip, p_nav);
@@ -722,13 +741,19 @@ BEGIN
   IF l.id IS NULL OR EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE email = l.email AND situacao <> 'removida') THEN
     RETURN painel_entrada.r('{"ok": false, "vencido": true}');
   END IF;
-  -- O código certo prova o e-mail: só agora o nome, o WhatsApp e o aceite deste pedido vão ao lead e à conta.
-  UPDATE painel_entrada.leads SET nome = COALESCE((c.linha).nome, nome), whatsapp = COALESCE((c.linha).whatsapp, whatsapp),
-         aceite_em = (c.linha).criado_em, aceite_versao = painel_entrada.cfg('aceite'), ip = (c.linha).ip
-   WHERE id = l.id RETURNING * INTO l;
+  -- O código certo prova o e-mail: só agora o nome, o WhatsApp e o aceite deste pedido vão ao lead e à conta. Na
+  -- retomada pelo Entrar (o desafio sem nome), o lead fica como estava, e o aceite do primeiro passo só vale se as
+  -- versões não mudaram; senão, a conta nasce sem aceite e a pessoa aceita no primeiro acesso (pedido, aceitar_termos).
+  IF (c.linha).nome IS NOT NULL THEN
+    UPDATE painel_entrada.leads SET nome = (c.linha).nome, whatsapp = COALESCE((c.linha).whatsapp, whatsapp),
+           aceite_em = (c.linha).criado_em, aceite_versao = painel_entrada.cfg('aceite'), ip = (c.linha).ip
+     WHERE id = l.id RETURNING * INTO l;
+  END IF;
   INSERT INTO painel_entrada.contas (origem) VALUES ('criar_conta') RETURNING id INTO v_conta;
   INSERT INTO painel_entrada.pessoas (conta_id, email, nome, whatsapp, papel, situacao, aceite_em, aceite_versao)
-  VALUES (v_conta, l.email, l.nome, l.whatsapp, 'dono', 'ativa', l.aceite_em, l.aceite_versao) RETURNING id INTO v_pessoa;
+  VALUES (v_conta, l.email, l.nome, l.whatsapp, 'dono', 'ativa',
+          CASE WHEN l.aceite_versao = painel_entrada.cfg('aceite') THEN l.aceite_em END,
+          CASE WHEN l.aceite_versao = painel_entrada.cfg('aceite') THEN l.aceite_versao ELSE '' END) RETURNING id INTO v_pessoa;
   UPDATE painel_entrada.leads SET etapa = 'conta_criada', conta_id = v_conta, atualizado_em = now() WHERE id = l.id;
   PERFORM painel_entrada.registrar('conta_criada', v_pessoa, jsonb_build_object('conta', v_conta, 'lead', l.id), p_ip, p_nav);
   s := painel_entrada.abrir_sessao(v_pessoa, 'conta', NULL, false, p_ip, p_nav);
@@ -762,20 +787,27 @@ BEGIN
   EXCEPTION WHEN OTHERS THEN cd := NULL;
   END;
   SELECT * INTO k FROM painel_entrada.passkeys WHERE credencial = d->>'credencial' AND removida_em IS NULL FOR UPDATE;
-  -- A passkey não se adivinha: só o aparelho lembrado (o dele) ou o IP (com folga larga) param; o e-mail nunca.
+  -- O bloqueio nunca para a passkey (decisão do Jean de 21/12/2026, saas-standards#111): ela resiste a phishing e não se
+  -- adivinha, então nem o contador do aparelho nem o do IP recusam a passkey certa. E só conta erro o pedido que gastou
+  -- um desafio válido (de uso único, 5 minutos, com o teto de 60 por hora por IP do passkey_desafio): o POST com uma
+  -- credencial qualquer, sem desafio, é recusado sem contar, e ninguém enche os contadores de graça.
   v_ap := painel_entrada.aparelho_de(k.pessoa_id, d->>'lembranca');
-  r := painel_entrada.resposta_bloqueio(p_ip, NULL, v_ap); IF r IS NOT NULL THEN RETURN r; END IF;
-  IF cd IS NULL OR ad IS NULL OR length(ad) < 37 OR k.id IS NULL THEN
+  IF cd IS NOT NULL THEN
+    SELECT * INTO x FROM painel_entrada.desafios
+     WHERE token_hash = painel_entrada.sha(cd->>'challenge') AND para IN ('passkey', 'reconfirmar') FOR UPDATE;
+  END IF;
+  IF x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now() THEN
+    RETURN painel_entrada.r('{"ok": false, "faceid": true}');
+  END IF;
+  UPDATE painel_entrada.desafios SET usado_em = now() WHERE id = x.id;   -- gasto agora, com a resposta certa ou errada
+  IF ad IS NULL OR length(ad) < 37 OR k.id IS NULL THEN
     PERFORM painel_entrada.errou('passkey_invalida', k.pessoa_id, p_ip, p_nav, NULL, v_ap);
     RETURN painel_entrada.r('{"ok": false, "faceid": true}');
   END IF;
-  SELECT * INTO x FROM painel_entrada.desafios
-   WHERE token_hash = painel_entrada.sha(cd->>'challenge') AND para IN ('passkey', 'reconfirmar') FOR UPDATE;
   v_flags := get_byte(ad, 32);
   v_cont := (get_byte(ad, 33)::bigint << 24) | (get_byte(ad, 34) << 16) | (get_byte(ad, 35) << 8) | get_byte(ad, 36);
   SELECT * INTO p FROM painel_entrada.pessoas WHERE id = k.pessoa_id;
   IF NOT COALESCE(p_assinatura_ok, false)
-     OR x.id IS NULL OR x.usado_em IS NOT NULL OR x.expira_em <= now()
      OR cd->>'type' IS DISTINCT FROM 'webauthn.get' OR cd->>'origin' IS DISTINCT FROM painel_entrada.cfg('origem')
      OR substring(ad FROM 1 FOR 32) <> digest(painel_entrada.cfg('rp_id'), 'sha256')
      OR (v_flags & 1) = 0 OR (v_flags & 4) = 0
@@ -783,11 +815,9 @@ BEGIN
      OR (COALESCE(d->>'usuario', '') <> '' AND d->>'usuario' <> p.user_handle)
      OR ((k.contador > 0 OR v_cont > 0) AND v_cont <= k.contador)
      OR NOT painel_entrada.pode_entrar(p.id) THEN
-    IF x.id IS NOT NULL THEN UPDATE painel_entrada.desafios SET usado_em = now() WHERE id = x.id; END IF;
     PERFORM painel_entrada.errou('passkey_recusada', k.pessoa_id, p_ip, p_nav, NULL, v_ap);
     RETURN painel_entrada.r('{"ok": false, "faceid": true}');
   END IF;
-  UPDATE painel_entrada.desafios SET usado_em = now() WHERE id = x.id;
   UPDATE painel_entrada.passkeys SET contador = v_cont, ultimo_uso_em = now() WHERE id = k.id;
 
   -- Confirmar o Face ID de novo (ação perigosa), dentro de uma sessão da mesma pessoa.
@@ -951,7 +981,7 @@ BEGIN
   ELSIF p_acao = 'conta_confirmar' THEN RETURN painel_entrada.conta_confirmar(d, p_ip, p_nav);
   ELSIF p_acao NOT IN ('eu', 'passkey_opcoes', 'passkey_criar', 'seguranca', 'reconfirmar_desafio', 'aparelho_esquecer', 'sair',
                        'sair_todos', 'passkey_remover', 'chaves_antigas_remover', 'pessoas', 'convidar', 'pessoa_trocar_email',
-                       'pessoa_remover', 'email_trocar', 'email_confirmar') THEN
+                       'pessoa_remover', 'email_trocar', 'email_confirmar', 'aceitar_termos') THEN
     RETURN painel_entrada.r('{"ok": false, "acao_invalida": true}');
   END IF;
 
@@ -959,10 +989,24 @@ BEGIN
   s := painel_entrada.sessao(p_sessao);
   IF s.id IS NULL OR NOT painel_entrada.pode_entrar(s.pessoa_id) THEN RETURN painel_entrada.r('{"ok": false, "sair": true}'); END IF;
   SELECT * INTO p FROM painel_entrada.pessoas WHERE id = s.pessoa_id;
+  -- Quem entrou sem ter aceitado os Termos e a Política (o convidado pelo dono ou pela Central, e quem retomou o "Criar
+  -- conta" depois de as versões mudarem) aceita no primeiro acesso, antes de tudo (decisão do Jean de 21/12/2026,
+  -- saas-standards#113): até lá, só o "eu", o aceite e o "Sair".
+  IF p.aceite_em IS NULL AND p_acao NOT IN ('eu', 'aceitar_termos', 'sair') THEN
+    RETURN painel_entrada.r('{"ok": false, "aceitar_termos": true}');
+  END IF;
 
   IF p_acao = 'eu' THEN
     RETURN painel_entrada.r(jsonb_build_object('ok', true, 'nome', p.nome, 'email', p.email, 'papel', p.papel, 'conta_id', p.conta_id,
-      'tem_chave', EXISTS (SELECT 1 FROM painel_entrada.passkeys WHERE pessoa_id = p.id AND removida_em IS NULL)));
+      'tem_chave', EXISTS (SELECT 1 FROM painel_entrada.passkeys WHERE pessoa_id = p.id AND removida_em IS NULL),
+      'aceitar_termos', p.aceite_em IS NULL, 'aceite', painel_entrada.cfg('aceite')));
+  ELSIF p_acao = 'aceitar_termos' THEN
+    -- O aceite do primeiro acesso: a marca na tela é obrigatória (d.aceite = true); grava quando e as versões (a prova).
+    IF COALESCE(d->>'aceite', '') <> 'true' THEN RETURN painel_entrada.r('{"ok": false, "aceite_falta": true}'); END IF;
+    UPDATE painel_entrada.pessoas SET aceite_em = now(), aceite_versao = painel_entrada.cfg('aceite') WHERE id = p.id AND aceite_em IS NULL;
+    GET DIAGNOSTICS n = ROW_COUNT;
+    IF n > 0 THEN PERFORM painel_entrada.registrar('aceite', p.id, jsonb_build_object('versao', painel_entrada.cfg('aceite')), p_ip, p_nav); END IF;
+    RETURN painel_entrada.r('{"ok": true}');
   ELSIF p_acao = 'passkey_opcoes' THEN RETURN painel_entrada.passkey_opcoes(s, p_ip);
   ELSIF p_acao = 'passkey_criar' THEN RETURN painel_entrada.passkey_criar(s, d, p_ip, p_nav);
   ELSIF p_acao = 'sair' THEN

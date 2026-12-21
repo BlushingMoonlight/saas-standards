@@ -21,6 +21,8 @@ assert.equal(rodar('Conferir o pedido', { headers: cab, body: { acao: 'apagar_tu
 assert.equal(rodar('Conferir o pedido', { headers: cab, body: { acao: 'recuperar' } }).caminho, 'recusar', 'o painel não tem a recuperação da Central');
 const conta = rodar('Conferir o pedido', { headers: cab, body: { acao: 'conta_pedir', dados: { nome: 'Ana', aceite: true } } });
 assert.equal(conta.caminho, 'direto'); assert.equal(conta.dados.aceite, true, 'o aceite (verdadeiro ou falso) passa');
+const termos = rodar('Conferir o pedido', { headers: { ...cab, 'x-painel-sessao': 'a'.repeat(64) }, body: { acao: 'aceitar_termos', dados: { aceite: true } } });
+assert.equal(termos.caminho, 'direto', 'o aceite dos Termos do convidado passa (#113)'); assert.equal(termos.dados.aceite, true);
 let p = rodar('Conferir o pedido', { headers: cab, body: { acao: 'passkey_entrar', dados: { credencial: 'abc', assinatura_ok: true, _x: 1, obj: {} } } });
 assert.equal(p.caminho, 'passkey');
 assert.deepEqual(p.dados, { credencial: 'abc' }, 'assinatura_ok, chaves com _ e objetos nunca vêm da página');
@@ -77,4 +79,22 @@ assert.equal(sepMaria({}, () => ({ first: () => ({ json: lead }) }), require).le
 assert.equal(sepMaria({}, () => ({ first: () => ({ json: junta }) }), require).length, 0, 'sem o lead: nada');
 const avisar = w.nodes.find(n => n.name === 'Avisar a Maria (desligado)');
 assert.equal(avisar.disabled, true, 'nasce desligado'); assert.equal(avisar.parameters.url, '', 'sem endereço');
+// A tela: nenhuma mensagem sai com o título vazio; o limite de envios (1 por minuto, 10 por dia e os tetos) tem o
+// título e o texto do Jean de 21/12/2026 (saas-standards#111), e o de 3 por hora, o do protótipo.
+{
+  const js = readFileSync(new URL('../entrada.js', import.meta.url), 'utf8');
+  const chamadas = js.split('\n').filter(l => /mensagem\(/.test(l) && !/function mensagem/.test(l));
+  assert.ok(chamadas.length > 5, 'achou as mensagens da tela');
+  for (const l of chamadas) assert.doesNotMatch(l, /mensagem\([^,]+,\s*'[a-z]+',\s*(''|[^,]*\?[^:]*:\s*'')/, 'título vazio: ' + l.trim());
+  assert.match(js, /mensagem\(msg, 'espera', 'Muitas tentativas\.', 'Espere um pouco e tente de novo\.'\)/, 'o limite tem título e texto');
+  assert.match(js, /if \(r\.por_hora\) mensagem\(msg, 'espera', 'Já mandamos 3 códigos nesta hora\.'/, 'o de 3 por hora continua o do protótipo');
+}
+// A tela "Antes de entrar" (o aceite do convidado, #113): existe, tem a marca obrigatória e o JavaScript a usa.
+{
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const js = readFileSync(new URL('../entrada.js', import.meta.url), 'utf8');
+  assert.match(html, /data-tela="termos"[\s\S]*id="t-aceite" required[\s\S]*Aceitar e entrar/, 'a tela dos Termos');
+  assert.match(js, /pedido\('aceitar_termos'/, 'o JavaScript manda o aceite');
+  assert.match(js, /if \(eu\.aceitar_termos\) return termosTela/, 'o aceite vem antes de abrir o painel');
+}
 console.log('Todos os testes do workflow do kit do painel passaram.');

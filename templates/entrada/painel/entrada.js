@@ -20,7 +20,7 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
   const Face = ANDROID ? 'A digital' : 'O Face ID';
   const AGORA_NAO = 'painel_agora_nao';   // "Agora não" no Ativar o Face ID: não pergunta de novo neste aparelho por 30 dias
   const COM_APARELHO = ['passkey_desafio', 'entrar_email', 'entrar_codigo'];
-  const estado = { email: '', desafio: '', reenviarEm: 0, timer: 0, conditional: null, aparelhos: 0, antigas: [], modo: 'entrar', conta: null, perdi: false, eu: null, meu: '' };
+  const estado = { email: '', desafio: '', reenviarEm: 0, timer: 0, conditional: null, aparelhos: 0, antigas: [], depoisTermos: null, modo: 'entrar', conta: null, perdi: false, eu: null, meu: '' };
 
   // ---------- conversa com o n8n
   async function pedido(acao, dados = {}) {
@@ -201,7 +201,10 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
     }
     if (caso === 'limite') {
       $('[data-vale]', tela).hidden = true;
-      mensagem(msg, 'espera', r.por_hora ? 'Já mandamos 3 códigos nesta hora.' : '', `Use o último que chegou ou peça outro às ${r.ate_hora}.`);
+      // O de 3 por hora tem o texto do protótipo; os outros (1 por minuto, 10 por dia e os tetos por e-mail e por IP),
+      // o do Jean de 21/12/2026 (saas-standards#111). A hora de pedir de novo fica no "Mandar outro código às …".
+      if (r.por_hora) mensagem(msg, 'espera', 'Já mandamos 3 códigos nesta hora.', `Use o último que chegou ou peça outro às ${r.ate_hora}.`);
+      else mensagem(msg, 'espera', 'Muitas tentativas.', 'Espere um pouco e tente de novo.');
       reenviar.setAttribute('aria-disabled', 'true'); reenviar.textContent = `Mandar outro código às ${r.ate_hora}`;
       outro.hidden = true;
     }
@@ -235,7 +238,13 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
     if (codigo.length !== 6) return $('#e-codigo').focus();
     codigoTela('conferindo');
     const r = await pedido(estado.modo === 'conta' ? 'conta_confirmar' : 'entrar_codigo', { desafio: estado.desafio, codigo });
-    if (r.ok && r.sessao) { sessionStorage.setItem(SESSAO, r.sessao); return oferecerFaceId(); }
+    if (r.ok && r.sessao) {
+      sessionStorage.setItem(SESSAO, r.sessao);
+      // O convidado (e quem retomou o "Criar conta" com versões novas) aceita os Termos antes de tudo, até do Face ID.
+      const eu = await pedido('eu');
+      if (eu.ok && eu.aceitar_termos) return termosTela(oferecerFaceId);
+      return oferecerFaceId();
+    }
     if (r.bloqueado) return codigoTela('bloqueado', r);
     if (r.errado && !r.vencido) { codigoTela('errado', r); $('#e-codigo').value = codigo; return; }
     if (r.vencido || r.errado) return codigoTela('vencido', r);
@@ -308,7 +317,23 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
     entrou(sessionStorage.getItem(SESSAO));
   }
   // ---------- Dentro: menu, Segurança e Pessoas
+  // ---------- Aceitar os Termos no primeiro acesso (o convidado; saas-standards#113): antes de tudo, uma vez.
+  function termosTela(depois) {
+    const tela = $('[data-tela="termos"]');
+    estado.depoisTermos = depois;
+    $('#t-aceite').checked = false; $('[data-msg]', tela).hidden = true;
+    mostrar('termos');
+  }
+  async function aceitarTermos() {
+    const tela = $('[data-tela="termos"]'); const msg = $('[data-msg]', tela); const c = $('#t-aceite');
+    if (!c.checkValidity()) return c.reportValidity();
+    const r = await pedido('aceitar_termos', { aceite: c.checked });
+    if (r.ok) { const depois = estado.depoisTermos; estado.depoisTermos = null; return depois(); }
+    if (r.aceite_falta) return mensagem(msg, 'erro', 'Falta o aceite.', 'Marque que leu e aceita os Termos e a Política.');
+    if (!r.sair) falha(msg);
+  }
   function dentro(eu) {
+    if (eu.aceitar_termos) return termosTela(() => entrou(sessionStorage.getItem(SESSAO)));
     estado.eu = eu;
     $('[data-nome]').textContent = eu.nome || eu.email;
     $('#menu-conta [data-so-dono]').hidden = eu.papel !== 'dono';
@@ -527,6 +552,8 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/painel-entrada';
     $('#f-meu-email').addEventListener('submit', ev => { ev.preventDefault(); meuEmailSeguir(); });
     $('#f-meu-codigo').addEventListener('submit', ev => { ev.preventDefault(); meuEmailSeguir(); });
     $('[data-acao="tirar-antigas"]').addEventListener('click', tirarAntigas);
+    $('#f-termos').addEventListener('submit', ev => { ev.preventDefault(); aceitarTermos(); });
+    $('[data-acao="termos-sair"]').addEventListener('click', () => pedido('sair'));
     $('[data-acao="antigas-nao"]').addEventListener('click', () => { estado.antigas = []; entrou(sessionStorage.getItem(SESSAO)); });
     $('[data-acao="menu"]').addEventListener('click', ev => {
       const m = $('#menu-conta'); m.hidden = !m.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!m.hidden));

@@ -202,7 +202,10 @@ const ENDERECO = 'https://n8n.exemplo.com.br/webhook/central-entrada';
     }
     if (caso === 'limite') {
       $('[data-vale]', tela).hidden = true;
-      mensagem(msg, 'espera', r.por_hora ? 'Já mandamos 3 códigos nesta hora.' : '', `Use o último que chegou ou peça outro às ${r.ate_hora}.`);
+      // O de 3 por hora tem o texto do protótipo; os outros (1 por minuto, 10 por dia e os tetos por e-mail e por IP),
+      // o do Jean de 21/12/2026 (saas-standards#111). A hora de pedir de novo fica no "Mandar outro código às …".
+      if (r.por_hora) mensagem(msg, 'espera', 'Já mandamos 3 códigos nesta hora.', `Use o último que chegou ou peça outro às ${r.ate_hora}.`);
+      else mensagem(msg, 'espera', 'Muitas tentativas.', 'Espere um pouco e tente de novo.');
       reenviar.setAttribute('aria-disabled', 'true'); reenviar.textContent = `Mandar outro código às ${r.ate_hora}`;
       outro.hidden = true;
     }

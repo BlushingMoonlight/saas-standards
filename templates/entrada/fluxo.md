@@ -121,7 +121,9 @@ Decisão do Jean de 15/12/2026: o "Não consigo entrar" tem o caminho de recuper
 - **Os limites de envio contam por e-mail e por quem pede** (saas-standards#112): por e-mail e pelo aparelho lembrado
   (senão, pelo IP), 1 código por minuto, 3 por hora e 10 por dia; por e-mail, de todos os aparelhos desconhecidos
   juntos, 30 por dia (para a caixa não ser inundada); por IP, somando os e-mails, 20 por hora. Assim, quem gasta os
-  envios de um e-mail de fora não trava o código da pessoa num aparelho novo nem no aparelho lembrado dela.
+  envios de um e-mail de fora não trava o código da pessoa num aparelho novo nem no aparelho lembrado dela. Na tela
+  Código, o de 3 por hora diz "Já mandamos 3 códigos nesta hora."; os outros dizem "Muitas tentativas." e "Espere um
+  pouco e tente de novo." (decisão do Jean de 21/12/2026), e o "Mandar outro código às …" mostra a hora.
 - **Toda troca de e-mail avisa também o e-mail antigo** (saas-standards#112): o dono que troca o e-mail de um
   administrador (Central) ou de alguém da equipe (painel), a própria pessoa que troca o dela (painel, em Segurança ›
   "Trocar o e-mail", com o código no e-mail novo) e a Central da empresa que troca o do dono do painel.
@@ -137,8 +139,10 @@ Decisão do Jean de 15/12/2026: o "Não consigo entrar" tem o caminho de recuper
   | **E-mail**, de aparelhos desconhecidos | os erros naquele e-mail (com conta ou não) | 10 em 15 minutos | aquele e-mail, só para os aparelhos desconhecidos, 15 minutos |
   | **IP**, de aparelhos desconhecidos, com folga larga | os erros daquele IP | 50 em 15 minutos | aquele IP, só para os aparelhos desconhecidos, 15 minutos (a rede do celular põe muita gente atrás do mesmo IP) |
 
-  Cada desafio de código ainda morre com 5 erros. A passkey não se adivinha: a entrada por ela nunca para pelo contador
-  do e-mail. Assim, quem erra de propósito no e-mail do dono não trava o iPad lembrado dele nem o Face ID dele, e o erro
+  Cada desafio de código ainda morre com 5 erros. **A passkey nunca para pelo bloqueio** (decisão do Jean de 21/12/2026,
+  saas-standards#111): ela resiste a phishing e não se adivinha, então nenhum contador recusa a passkey certa, e só
+  conta erro o pedido que gastou um desafio válido (o POST com uma credencial qualquer, sem desafio, é recusado sem
+  contar; o desafio tem o teto de 60 por hora por IP). Assim, quem erra de propósito no e-mail do dono não trava o iPad lembrado dele nem o Face ID dele, e o erro
   de um e-mail não trava o de outro.
 
 ## 6. Definir o dono (a Central)
@@ -156,6 +160,12 @@ num PR do repositório `-sistema` dela, como a RXSync já faz com o `central_ace
 
 No painel, o dono é quem criou a conta (o cadastro progressivo) ou quem a Central convidou (na AVX, o titular da casa).
 Ele convida a equipe ou os moradores pelo mesmo "Convidar".
+
+**O convidado aceita os Termos no primeiro acesso** (só o painel; decisão do Jean de 21/12/2026): quem entra sem ter
+aceitado (a equipe convidada pelo dono e o titular convidado pela Central) vê a tela **Antes de entrar** antes de tudo,
+até do Face ID: a marca "Li e aceito os Termos e a Política de Privacidade" (começa desmarcada) e "Aceitar e entrar"
+(2 toques), ou "Sair". O banco recusa as outras ações até o aceite (`aceitar_termos`) e grava quando e as versões
+(a config `aceite`), como no "Criar conta"; o registro guarda o evento `aceite`.
 
 ### 6.1 Pessoas: convidar, trocar o e-mail e remover (o dono)
 
@@ -204,6 +214,13 @@ não gera lead (Q5); o e-mail que já tem conta recebe a mesma resposta na pági
 | 2 | pessoa | o nome, o e-mail, o WhatsApp, o aceite e "Continuar" → `conta_pedir` (o lead fica gravado) | 5 |
 | 3 | pessoa | o código sugerido e "Entrar" → `conta_confirmar` (a conta nasce, o aparelho fica lembrado) | 2 |
 | 4 | pessoa | "Ativar o Face ID" ou "Agora não" | 1 |
+
+**Quem parou no código retoma de onde parou** (decisão do Jean de 21/12/2026): o e-mail digitado em **Entrar** de quem
+tem o lead começado (e ainda nenhuma conta) recebe o código que termina a conta ("Para terminar, o código é …"); o
+"Entrar" da tela Código cria a conta como o passo 3, com o nome e o WhatsApp do lead. A página recebe a mesma resposta
+de um e-mail sem conta (nada diz quem é lead). O aceite do passo 2 vale se as versões da config não mudaram; senão, a
+conta nasce sem aceite e a pessoa vê **Antes de entrar** (seção 6). Toques: o e-mail e "Continuar" (2), o código e
+"Entrar" (2). A cadência de lembretes para quem parou (a Maria, o e-mail) continua de cada empresa.
 
 ## 8. Sair
 

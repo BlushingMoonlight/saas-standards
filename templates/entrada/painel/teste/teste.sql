@@ -175,6 +175,7 @@ BEGIN
   ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'eva@exemplo.com.br', 'convite à equipe';
   ASSERT (painel_entrada.pedido('convidar', v_s, '{"email": "bruno@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari'))->'resposta'->>'ok' = 'true', 'convite a quem só é lead';
   v_eva := (SELECT id FROM painel_entrada.pessoas WHERE email = 'eva@exemplo.com.br');
+  UPDATE painel_entrada.pessoas SET aceite_em = now() WHERE id = v_eva;   -- o aceite do primeiro acesso (testado no bloco dos Termos)
   r := painel_entrada.pedido('pessoa_trocar_email', v_s, '{"email_atual": "eva@exemplo.com.br", "email_novo": "eva.nova@exemplo.com.br"}', '10.1.5.1', 'iPad · Safari');
   ASSERT r->'resposta'->>'ok' = 'true' AND r->'email'->>'para' = 'eva.nova@exemplo.com.br' AND r->'emails'->0->>'para' = 'eva@exemplo.com.br',
     'a equipe: o convite ao novo e o aviso ao antigo ' || r::text;
@@ -371,6 +372,7 @@ BEGIN
   v_rui := r->'resposta'->>'sessao'; v_lembr := r->'resposta'->>'lembranca';
   PERFORM painel_entrada.pedido('lembranca_usada', NULL, jsonb_build_object('lembranca', v_lembr), '10.1.9.4', 'iPhone · Safari');
   v_rui_id := (SELECT id FROM painel_entrada.pessoas WHERE email = 'rui@exemplo.com.br' AND situacao = 'ativa');
+  UPDATE painel_entrada.pessoas SET aceite_em = now() WHERE id = v_rui_id;   -- o aceite do primeiro acesso (testado no bloco dos Termos)
   INSERT INTO painel_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo, aparelho) VALUES (v_rui_id, 'cred-rui', pg_temp.chave_falsa(), -7, 'iPhone');
 
   -- Os casos de erro: sem a confirmação recente, pede o Face ID; quem é da equipe não remove; o dono não sai por aqui.
@@ -442,5 +444,110 @@ BEGIN
   PERFORM painel_entrada.limpar();
   ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE id = v_rui_id), 'a limpeza tira a pessoa removida há 12 meses';
   RAISE NOTICE 'ok: 9.2 o convite pendente (igual na lista, vira de verdade com o e-mail livre, sai pelo "Remover"), o convite vencido e a limpeza';
+END $$;
+
+-- ===================================================================== os Termos do convidado e a retomada do "Criar conta" (#113, 21/12/2026)
+DO $$
+DECLARE r jsonb; v_des text; v_cod text; v_s text; v_p painel_entrada.pessoas; v_aceite text := painel_entrada.cfg('aceite');
+BEGIN
+  -- 1) O convidado (aqui, o titular que a Central convidou) aceita os Termos no primeiro acesso, antes de tudo.
+  PERFORM painel_entrada.conta_convidar('olivia@exemplo.com.br', 'Casa Exemplo');
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "olivia@exemplo.com.br"}', '10.1.20.1', 'iPad · Safari');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'o convidado entra pelo código ' || r::text;
+  v_s := r->'resposta'->>'sessao';
+  r := painel_entrada.pedido('eu', v_s, '{}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta'->>'aceitar_termos' = 'true', 'o "eu" diz que falta o aceite';
+  r := painel_entrada.pedido('seguranca', v_s, '{}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'aceitar_termos' = 'true' AND r->'resposta'->>'ok' = 'false', 'sem o aceite, nada mais anda';
+  r := painel_entrada.pedido('passkey_opcoes', v_s, '{}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'aceitar_termos' = 'true', 'nem o Face ID antes do aceite';
+  r := painel_entrada.pedido('aceitar_termos', v_s, '{"aceite": false}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'aceite_falta' = 'true', 'sem a marca, não aceita';
+  r := painel_entrada.pedido('aceitar_termos', v_s, '{"aceite": true}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'aceitou';
+  SELECT * INTO v_p FROM painel_entrada.pessoas WHERE email = 'olivia@exemplo.com.br';
+  ASSERT v_p.aceite_em IS NOT NULL AND v_p.aceite_versao = v_aceite, 'grava quando e as versões aceitas';
+  ASSERT EXISTS (SELECT 1 FROM painel_entrada.registro WHERE evento = 'aceite' AND pessoa_id = v_p.id), 'o aceite fica no registro';
+  r := painel_entrada.pedido('eu', v_s, '{}', '10.1.20.1', 'iPad · Safari');
+  ASSERT r->'resposta'->>'aceitar_termos' = 'false', 'depois do aceite, o "eu" não pede mais';
+  ASSERT (painel_entrada.pedido('seguranca', v_s, '{}', '10.1.20.1', 'iPad · Safari'))->'resposta'->>'ok' = 'true', 'e o resto anda';
+  ASSERT NOT EXISTS (SELECT 1 FROM painel_entrada.pessoas WHERE papel = 'dono' AND aceite_em IS NULL
+                       AND conta_id IN (SELECT id FROM painel_entrada.contas WHERE origem = 'criar_conta')), 'quem criou a conta já aceitou';
+  RAISE NOTICE 'ok: o convidado aceita os Termos no primeiro acesso, antes de tudo';
+
+  -- 2) Quem parou no código do "Criar conta" retoma de onde parou pelo Entrar: o código termina a conta.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Lua", "email": "lua@exemplo.com.br", "whatsapp": "4733331111", "aceite": true}', '10.1.20.2', 'iPhone · Safari');
+  ASSERT (SELECT etapa FROM painel_entrada.leads WHERE email = 'lua@exemplo.com.br') = 'comecou', 'parou no código';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "lua@exemplo.com.br"}', '10.1.20.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'desafio' AND r->'email'->>'assunto' LIKE '%terminar a conta%', 'o Entrar manda o código que termina a conta';
+  ASSERT (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys(r->'resposta') k)
+       = (SELECT array_agg(k ORDER BY k) FROM jsonb_object_keys((painel_entrada.pedido('entrar_email', NULL, '{"email": "ninguem@exemplo.com.br"}', '10.1.20.9', 'Mac · Safari'))->'resposta') k),
+    'a página recebe a mesma resposta de um e-mail sem conta';
+  v_des := r->'resposta'->>'desafio'; v_cod := pg_temp.codigo_do_email(r);
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', '000000'), '10.1.20.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'errado' = 'true' OR r->'resposta'->>'ok' = 'false', 'o código errado não cria a conta';
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', v_des, 'codigo', v_cod), '10.1.20.3', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'sessao', 'o código certo cria a conta ' || r::text;
+  SELECT * INTO v_p FROM painel_entrada.pessoas WHERE email = 'lua@exemplo.com.br';
+  ASSERT v_p.papel = 'dono' AND v_p.nome = 'Lua' AND v_p.whatsapp = '4733331111' AND v_p.aceite_versao = v_aceite, 'a conta nasce com o lead e o aceite do primeiro passo';
+  ASSERT (SELECT etapa FROM painel_entrada.leads WHERE email = 'lua@exemplo.com.br') = 'conta_criada', 'o lead vira conta';
+  ASSERT (painel_entrada.pedido('eu', r->'resposta'->>'sessao', '{}', '10.1.20.3', 'Mac · Safari'))->'resposta'->>'aceitar_termos' = 'false', 'sem pedir o aceite de novo';
+  -- Com as versões trocadas depois do primeiro passo, a conta nasce sem aceite e a pessoa aceita no primeiro acesso.
+  r := painel_entrada.pedido('conta_pedir', NULL, '{"nome": "Noa", "email": "noa@exemplo.com.br", "whatsapp": "4733332222", "aceite": true}', '10.1.20.4', 'iPhone · Safari');
+  UPDATE painel_entrada.config SET valor = 'Termos v2 · Política de Privacidade v2' WHERE chave = 'aceite';
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "noa@exemplo.com.br"}', '10.1.20.5', 'Mac · Safari');
+  r := painel_entrada.pedido('entrar_codigo', NULL, jsonb_build_object('desafio', r->'resposta'->>'desafio', 'codigo', pg_temp.codigo_do_email(r)), '10.1.20.5', 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true', 'cria a conta';
+  ASSERT (painel_entrada.pedido('eu', r->'resposta'->>'sessao', '{}', '10.1.20.5', 'Mac · Safari'))->'resposta'->>'aceitar_termos' = 'true', 'versões novas: pede o aceite';
+  UPDATE painel_entrada.config SET valor = v_aceite WHERE chave = 'aceite';
+  -- O e-mail que já tem conta continua no código de entrar, nunca no da retomada.
+  r := painel_entrada.pedido('entrar_email', NULL, '{"email": "lua@exemplo.com.br"}', '10.1.20.6', 'Mac · Safari');
+  ASSERT r->'email'->>'assunto' LIKE '%código de entrada%', 'quem já tem conta recebe o código de entrar';
+  RAISE NOTICE 'ok: quem parou no "Criar conta" retoma pelo Entrar (o código termina a conta; o aceite novo quando as versões mudaram)';
+END $$;
+
+-- ===================================================================== a passkey e o bloqueio (saas-standards#111, decisão de 21/12/2026)
+-- Só conta erro o pedido que gastou um desafio válido, e o bloqueio (do aparelho ou do IP) nunca para a passkey certa.
+DO $$
+DECLARE r jsonb; v_cred text; v_cont bigint; v_chal text; v_ip text := '10.9.9.9';
+BEGIN
+  SELECT k.credencial, k.contador INTO v_cred, v_cont FROM painel_entrada.passkeys k JOIN painel_entrada.pessoas p ON p.id = k.pessoa_id
+   WHERE k.removida_em IS NULL AND painel_entrada.pode_entrar(p.id) ORDER BY k.id LIMIT 1;
+  IF v_cred IS NULL THEN   -- as chaves dos blocos de cima já saíram: uma chave nova para quem ainda entra
+    v_cred := painel_entrada.b64url(gen_random_bytes(16)); v_cont := 0;
+    INSERT INTO painel_entrada.passkeys (pessoa_id, credencial, chave_publica, algoritmo)
+    SELECT p.id, v_cred, pg_temp.chave_falsa(), -7 FROM painel_entrada.pessoas p WHERE painel_entrada.pode_entrar(p.id) ORDER BY p.id LIMIT 1;
+  END IF;
+  ASSERT v_cred IS NOT NULL, 'há uma passkey para o teste';
+  -- 1) Sem desafio válido (inventado, ou sem o clientDataJSON): recusa e não conta erro, nem com 100 pedidos.
+  FOR i IN 1..100 LOOP
+    r := painel_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred,
+           'cliente', pg_temp.cliente('webauthn.get', 'inventado' || i, 'https://exemplo.com.br'),
+           'autenticador', pg_temp.autenticador('exemplo.com.br', 5, 0, NULL)), true, NULL, v_ip, 'Mac · Safari');
+    ASSERT r->'resposta'->>'ok' = 'false', 'sem desafio válido: recusa';
+  END LOOP;
+  r := painel_entrada.passkey_entrar('{"credencial": "x"}', true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'credencial qualquer, sem nada: recusa';
+  ASSERT (SELECT count(*) FROM painel_entrada.registro WHERE evento = 'erro' AND ip = v_ip) = 0, 'o pedido sem desafio não conta erro';
+  -- 2) O desafio gasto com a resposta errada conta 1 erro; o mesmo desafio de novo é recusado e não conta outra vez.
+  r := painel_entrada.pedido('passkey_desafio', NULL, '{}', v_ip, 'Mac · Safari'); v_chal := r->'resposta'->>'desafio';
+  r := painel_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), false, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'assinatura errada: recusa';
+  r := painel_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'o desafio gasto não vale de novo';
+  ASSERT (SELECT count(*) FROM painel_entrada.registro WHERE evento = 'erro' AND ip = v_ip) = 1, 'só o desafio gasto conta erro, uma vez';
+  -- 3) O IP bloqueado (50 erros em 15 minutos) para o código, mas a passkey certa entra.
+  INSERT INTO painel_entrada.registro (evento, detalhes, ip) SELECT 'erro', '{"motivo": "teste"}', v_ip FROM generate_series(1, 49);
+  ASSERT painel_entrada.bloqueado_ate(v_ip, NULL, NULL) IS NOT NULL, 'o IP ficou bloqueado';
+  r := painel_entrada.pedido('passkey_desafio', NULL, '{}', v_ip, 'Mac · Safari'); v_chal := r->'resposta'->>'desafio';
+  ASSERT r->'resposta'->>'ok' = 'true', 'o IP bloqueado ainda recebe o desafio da passkey';
+  r := painel_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'sessao', 'o bloqueio do IP não para a passkey certa ' || r::text;
+  DELETE FROM painel_entrada.registro WHERE ip = v_ip;
+  RAISE NOTICE 'ok: a passkey e o bloqueio (só o desafio gasto conta erro; o bloqueio nunca para a passkey)';
 END $$;
 \echo 'Todos os testes do kit do painel passaram.'
