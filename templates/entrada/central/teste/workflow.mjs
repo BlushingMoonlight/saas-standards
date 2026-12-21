@@ -111,4 +111,14 @@ assert.equal(l.nodes.some(n => /webhook/i.test(n.type)), false, 'nada entra de f
 assert.deepEqual(l.connections[gatilho.name].main[0].map(c => c.node), [limpar[0].name]);
 assert.equal(l.settings.saveDataSuccessExecution, 'none'); assert.equal(l.settings.timezone, 'America/Sao_Paulo');
 assert.equal(l.active, false, 'chega desligado: a empresa liga depois do SQL');
+// A tela: nenhuma mensagem sai com o título vazio; o limite de envios (1 por minuto, 10 por dia e os tetos) tem o
+// título e o texto do Jean de 21/12/2026 (saas-standards#111), e o de 3 por hora, o do protótipo.
+{
+  const js = readFileSync(new URL('../entrada.js', import.meta.url), 'utf8');
+  const chamadas = js.split('\n').filter(l => /mensagem\(/.test(l) && !/function mensagem/.test(l));
+  assert.ok(chamadas.length > 5, 'achou as mensagens da tela');
+  for (const l of chamadas) assert.doesNotMatch(l, /mensagem\([^,]+,\s*'[a-z]+',\s*(''|[^,]*\?[^:]*:\s*'')/, 'título vazio: ' + l.trim());
+  assert.match(js, /mensagem\(msg, 'espera', 'Muitas tentativas\.', 'Espere um pouco e tente de novo\.'\)/, 'o limite tem título e texto');
+  assert.match(js, /if \(r\.por_hora\) mensagem\(msg, 'espera', 'Já mandamos 3 códigos nesta hora\.'/, 'o de 3 por hora continua o do protótipo');
+}
 console.log('Todos os testes do workflow do kit da Central passaram.');

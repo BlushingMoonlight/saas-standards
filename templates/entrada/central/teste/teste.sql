@@ -562,5 +562,45 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- ===================================================================== a passkey e o bloqueio (saas-standards#111, decisão de 21/12/2026)
+-- Só conta erro o pedido que gastou um desafio válido, e o bloqueio (do aparelho ou do IP) nunca para a passkey certa.
+DO $$
+DECLARE r jsonb; v_cred text; v_cont bigint; v_chal text; v_ip text := '10.9.9.9';
+BEGIN
+  SELECT k.credencial, k.contador INTO v_cred, v_cont FROM central_entrada.passkeys k JOIN central_entrada.pessoas p ON p.id = k.pessoa_id
+   WHERE k.removida_em IS NULL AND p.situacao = 'ativa' ORDER BY k.id LIMIT 1;
+  ASSERT v_cred IS NOT NULL, 'há uma passkey para o teste';
+  -- 1) Sem desafio válido (inventado, ou sem o clientDataJSON): recusa e não conta erro, nem com 100 pedidos.
+  FOR i IN 1..100 LOOP
+    r := central_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred,
+           'cliente', pg_temp.cliente('webauthn.get', 'inventado' || i, 'https://exemplo.com.br'),
+           'autenticador', pg_temp.autenticador('exemplo.com.br', 5, 0, NULL)), true, NULL, v_ip, 'Mac · Safari');
+    ASSERT r->'resposta'->>'ok' = 'false', 'sem desafio válido: recusa';
+  END LOOP;
+  r := central_entrada.passkey_entrar('{"credencial": "x"}', true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'credencial qualquer, sem nada: recusa';
+  ASSERT (SELECT count(*) FROM central_entrada.registro WHERE evento = 'erro' AND ip = v_ip) = 0, 'o pedido sem desafio não conta erro';
+  -- 2) O desafio gasto com a resposta errada conta 1 erro; o mesmo desafio de novo é recusado e não conta outra vez.
+  r := central_entrada.pedido('passkey_desafio', NULL, '{}', v_ip, 'Mac · Safari'); v_chal := r->'resposta'->>'desafio';
+  r := central_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), false, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'assinatura errada: recusa';
+  r := central_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'false', 'o desafio gasto não vale de novo';
+  ASSERT (SELECT count(*) FROM central_entrada.registro WHERE evento = 'erro' AND ip = v_ip) = 1, 'só o desafio gasto conta erro, uma vez';
+  -- 3) O IP bloqueado (50 erros em 15 minutos) para o código, mas a passkey certa entra.
+  INSERT INTO central_entrada.registro (evento, detalhes, ip) SELECT 'erro', '{"motivo": "teste"}', v_ip FROM generate_series(1, 49);
+  ASSERT central_entrada.bloqueado_ate(v_ip, NULL, NULL) IS NOT NULL, 'o IP ficou bloqueado';
+  r := central_entrada.pedido('passkey_desafio', NULL, '{}', v_ip, 'Mac · Safari'); v_chal := r->'resposta'->>'desafio';
+  ASSERT r->'resposta'->>'ok' = 'true', 'o IP bloqueado ainda recebe o desafio da passkey';
+  r := central_entrada.passkey_entrar(jsonb_build_object('credencial', v_cred, 'cliente', pg_temp.cliente('webauthn.get', v_chal, 'https://exemplo.com.br'),
+         'autenticador', pg_temp.autenticador('exemplo.com.br', 5, v_cont::int + 1, NULL)), true, NULL, v_ip, 'Mac · Safari');
+  ASSERT r->'resposta'->>'ok' = 'true' AND r->'resposta' ? 'sessao', 'o bloqueio do IP não para a passkey certa ' || r::text;
+  DELETE FROM central_entrada.registro WHERE ip = v_ip;
+  RAISE NOTICE 'ok: a passkey e o bloqueio (só o desafio gasto conta erro; o bloqueio nunca para a passkey)';
+END $$;
+
+
 SELECT central_entrada.limpar();
 \echo 'Todos os testes do kit da Central passaram.'

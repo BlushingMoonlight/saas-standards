@@ -27,7 +27,7 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0019 — O programador aberto pelo orquestrador: um agente por tarefa, o orquestrador revisa, mergeia e notifica
 - 0020 — O Toada foi encerrado (11/12/2026): o que saiu dos repositórios e o que o Jean apaga
 - 0021 — Dokploy: sem MCP por enquanto (o gratuito não tem papel só de leitura); a leitura do banco é por projeto, pelo n8n, no molde da Maria
-- 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; o protótipo e o kit da Central saíram; o kit do painel vem na próxima sessão)
+- 0022 — A entrada padrão: passkey, código no e-mail e os dois kits (aceito em 15/12/2026; o protótipo e os kits da Central e do painel saíram)
 - 0023 — (sem uso: o número ficou vago em 18/12/2026)
 - 0024 — Uma lista só para tudo o que falta: a saas-standards#88 (aceito em 18/12/2026; substitui o 0015)
 - 0025 — Zerar a fila: o achado miúdo se corrige no PR ou morre; só o que importa entra na #88 (aceito em 19/12/2026)

@@ -141,9 +141,8 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   endereço. Saíram junto, nos dois kits, as três pendências da saas-standards#112: os limites de envio do código também
   por quem pede (o aparelho lembrado ou o IP); o aviso também ao e-mail antigo em toda troca de e-mail; e a tela "Tirar
   as chaves antigas?" logo depois da recuperação. **Ficou de fora:** a prova real no iPhone, no iPad e no Android (com
-  a primeira empresa que ligar); o aceite dos Termos pelo convidado no primeiro acesso (cada empresa decide); a regra
-  da RXSync de um teste por WhatsApp (é do negócio dela, não da entrada); a retomada de quem parou (a cadência da
-  Maria e do e-mail é de cada empresa); e a adoção por cada empresa, na segunda etapa (decisão 9).
+  a primeira empresa que ligar); a regra da RXSync de um teste por WhatsApp (é do negócio dela, não da entrada); a
+  cadência da Maria e do e-mail para quem parou (de cada empresa); e a adoção por cada empresa, na segunda etapa (decisão 9).
 - **16/12/2026, as pendências dos kits que ficaram da saas-standards#113** (o Jean pediu em 15/12/2026 tudo no padrão,
   certo e sem atalho), primeiro no fluxo ([`fluxo.md`](../templates/entrada/fluxo.md), seção 6.1), depois no protótipo
   (os casos novos de Pessoas › "Remover" nos dois kits: o normal, a confirmação, a espera, o erro e o pronto), nos kits
@@ -201,3 +200,16 @@ DEC-097, DEC-109, DEC-186, DEC-203 e DEC-228 do rxsync-sistema.
   passo 10 dos dois LEIA-ME diz como provar na instalação que o `x-real-ip` chega e é o de verdade; o `workflow.mjs`
   dos dois kits prova que o `x-forwarded-for` sozinho não vira IP
   ([Traefik, Forwarded Headers](https://doc.traefik.io/traefik/routing/entrypoints/#forwarded-headers)).
+- **21/12/2026, as três decisões do Jean** (os pontos em aberto da saas-standards#111 e da #113), no fluxo
+  ([`fluxo.md`](../templates/entrada/fluxo.md), seções 5, 6 e 7), nos kits e nos testes:
+  1. **A passkey e o bloqueio** (os dois kits): só conta erro o pedido que gastou um desafio válido (de uso único, 5
+     minutos, com o teto de 60 por hora por IP); o POST com uma credencial qualquer, sem desafio, é recusado sem contar,
+     e ninguém enche os contadores de graça. E o bloqueio (do aparelho lembrado ou do IP) nunca para a passkey certa,
+     que resiste a phishing e não se adivinha; ele para só o código no e-mail.
+  2. **O limite de envios com título:** no de 1 por minuto, no de 10 por dia e nos tetos por e-mail e por IP, a tela
+     Código diz "Muitas tentativas." e "Espere um pouco e tente de novo." (o de 3 por hora continua o do protótipo).
+  3. **No painel, o convidado aceita os Termos no primeiro acesso** (a equipe convidada pelo dono e o titular convidado
+     pela Central): a tela "Antes de entrar" vem antes de tudo, até do Face ID, e o banco recusa as outras ações até o
+     aceite, que grava quando e as versões. **E quem parou no "Criar conta" retoma de onde parou:** o e-mail digitado
+     em Entrar recebe o código que termina a conta, com a mesma resposta de sempre na página; nada do lead (o nome, o
+     WhatsApp e o aceite, digitados antes de alguém provar o e-mail) passa à conta, e a pessoa aceita no primeiro acesso.
