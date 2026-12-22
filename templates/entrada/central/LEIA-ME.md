@@ -81,6 +81,10 @@ está em [`templates/entrada/painel/`](../painel/LEIA-ME.md).
    rodar o SQL, no terminal do Postgres do projeto, crie o usuário com senha e ponha os dados dele na credencial
    "Postgres (TROQUE)" dos dois workflows (a senha fica só na credencial do n8n, nunca no repositório):
    `CREATE ROLE central_n8n LOGIN PASSWORD '<uma senha longa sorteada>' IN ROLE central_entrada_executar;`
+   Por padrão, o Postgres deixa qualquer usuário conectar em qualquer banco, inclusive no banco do próprio n8n (ali o
+   usuário novo não tem direito em tabela nenhuma, mas consegue entrar). Para fechar essa porta, no mesmo terminal:
+   `REVOKE CONNECT ON DATABASE <o banco do n8n> FROM PUBLIC;` O dono do banco do n8n continua entrando. O Postgres é
+   recurso compartilhado: combine com o Jean antes de rodar (ADR 0011).
 5. **Troque o e-mail:** a credencial "Resend (TROQUE)" e o remetente do nó "Mandar o e-mail" pelos da empresa. Os textos
    dos e-mails são curtos de propósito: a empresa os põe na moldura dela (na RXSync, a da P12).
 6. **Dê os números:** o `NN` de cada workflow na faixa 00–09 (Sistema) do n8n da empresa, e o `NNN` de cada SQL no próximo
