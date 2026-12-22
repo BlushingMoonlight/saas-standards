@@ -5,7 +5,7 @@ Nome interno `{serviço}-{escopo}`, mas o que importa é o **nome real na sessã
 | Nome interno | Nome na sessão | Escopo | Modo | Ambiente | Status |
 |---|---|---|---|---|---|
 | github-main | `Claude_Outlook` (nesta sessão) | repos da operação | escrita via PR | — | conectado |
-| resend | `Resend` | e-mails (cobre a conta) | leitura/escrita (exceção, ADR 0005) | prod | conectado |
+| resend | `Resend` | e-mails (cobre a conta) | leitura/escrita (exceção, ADR 0005); no Projeto da Maria, só enviar e consultar, com aprovação a cada uso (ADR 0009) | prod | conectado |
 | n8n-rxsync | `n8n RXSync` (conector personalizado, OAuth; ferramentas `n8n_RXSync`) | automações RXSync | leitura (nenhum workflow com "Available in MCP"; execuções não são abertas: têm mensagens de pacientes) | prod | conectado em 30/11/2026, leitura testada (32 workflows, nenhum exposto) |
 | n8n-marialuisa | `n8n Maria Luísa` (conector personalizado, OAuth; ferramentas `n8n_Maria_Lu_sa`) | agente Maria Luísa | leitura; comandos só a lista fechada de 6 do ADR 0009, quando existirem | prod | conectado em 01/12/2026, leitura testada (vazio: 0 workflows, 0 credenciais) |
 | dokploy-prod | — | infra/containers | não conectar | prod | **descartado** (Jean, 30/11/2026; reconfirmado no ADR 0021, 11/12/2026): o Dokploy gratuito não tem papel só de leitura (o membro faz deploy e lê e muda variáveis), e o MCP oficial expõe cerca de 600 ferramentas sem login no modo HTTP; infra pelo painel do Dokploy, com passo a passo do orquestrador. Volta a ser estudado só se o Dokploy tiver um papel só de leitura de verdade |
