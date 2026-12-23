@@ -13,7 +13,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
 | AVX | `avxautomacao` | só o site, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
 | Maria Luísa (a agente do Jean, ADR 0014) | `marialuisa-sistema`, `marialuisa-painel` | no ar, nos quatro papéis; o `marialuisa-painel` é o painel de TV, só com os totais, sem dado nenhum |
-| Bipo Duo (jogo de bichinho virtual) | `bipo-duo` | em construção; o jogo e o servidor dele no mesmo repositório (DEC-001 de lá), com projeto próprio no Dokploy, sem n8n e, por enquanto, sem banco |
+| Bipo Duo (jogo de bichinho virtual) | `bipo-duo` | em construção; o jogo e o servidor dele no mesmo repositório (DEC-001 de lá), com projeto próprio no Dokploy (a criação é o item 310 da #88), sem n8n e, por enquanto, sem banco |
 
 Os outros dois, `dinamica-corrida` (o app Android Passada, privado) e `passada-treinador` (a página do treinador, pública e no ar), são pessoais do Jean e não são produto da operação: saíram dos padrões em 18/12/2026, sem ligação com os outros projetos.
 
