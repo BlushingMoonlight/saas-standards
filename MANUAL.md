@@ -3,7 +3,7 @@
 ## O que é isto
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este repositório guarda tudo que é comum. Cada SaaS fica no seu próprio repositório, independente e clonável.
 
-## Repositórios (8 no GitHub)
+## Repositórios (9 no GitHub)
 - `saas-standards` (este): os padrões globais.
 - `{saas}`: site e app. `{saas}-sistema`: banco, n8n, scripts.
 - Os repositórios são públicos, sem dado de terceiro (decisão do Jean de 11/12/2026), menos o `dinamica-corrida`, que é privado.
@@ -13,6 +13,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
 | AVX | `avxautomacao` | só o site, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
 | Maria Luísa (a agente do Jean, ADR 0014) | `marialuisa-sistema`, `marialuisa-painel` | no ar, nos quatro papéis; o `marialuisa-painel` é o painel de TV, só com os totais, sem dado nenhum |
+| Bipo Duo (jogo de bichinho virtual) | `bipo-duo` | em construção; o jogo e o servidor dele no mesmo repositório (DEC-001 de lá), com projeto próprio no Dokploy, sem n8n e, por enquanto, sem banco |
 
 Os outros dois, `dinamica-corrida` (o app Android Passada, privado) e `passada-treinador` (a página do treinador, pública e no ar), são pessoais do Jean e não são produto da operação: saíram dos padrões em 18/12/2026, sem ligação com os outros projetos.
 
@@ -35,6 +36,7 @@ flowchart TB
     MLS[marialuisa-sistema<br/>n8n, SQL, manuais]
     MLP[marialuisa-painel<br/>painel de TV]
     AVX[avxautomacao<br/>site e simulador]
+    BD[bipo-duo<br/>jogo e servidor]
   end
   ORQ -->|Merge com a CI verde| GH
 
@@ -47,10 +49,14 @@ flowchart TB
       N2{{n8n}} --- B2[(banco ml)]
       N2 --- W2[Evolution]
     end
+    subgraph PBD[Projeto do Bipo Duo]
+      J1[Servidor do jogo]
+    end
   end
 
   RXS -->|publica| N1
   MLS -->|publica| N2
+  BD -->|publica| J1
   RX -->|webhooks| N1
   MLP -->|só totais| N2
   AVX -->|formulário; chat ainda desligado| N2
