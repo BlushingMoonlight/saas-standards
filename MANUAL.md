@@ -13,7 +13,7 @@ A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este 
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
 | AVX | `avxautomacao` | só o site, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
 | Maria Luísa (a agente do Jean, ADR 0014) | `marialuisa-sistema`, `marialuisa-painel` | no ar, nos quatro papéis; o `marialuisa-painel` é o painel de TV, só com os totais, sem dado nenhum |
-| Bipo Duo (jogo de bichinho virtual) | `bipo-duo` | em construção; o jogo e o servidor dele no mesmo repositório (DEC-001 de lá), com projeto próprio no Dokploy (a criação é o item 310 da #88), sem n8n e, por enquanto, sem banco |
+| Mopalu (jogo de bichinho virtual) | `mopalu` | em construção; o jogo, o servidor e o aplicativo de Android no mesmo repositório (DEC-001 de lá), com projeto próprio no Dokploy (a criação é o item 310 da #88), com o Postgres dele e sem n8n |
 
 Os outros dois, `dinamica-corrida` (o app Android Passada, privado) e `passada-treinador` (a página do treinador, pública e no ar), são pessoais do Jean e não são produto da operação: saíram dos padrões em 18/12/2026, sem ligação com os outros projetos.
 
@@ -36,7 +36,7 @@ flowchart TB
     MLS[marialuisa-sistema<br/>n8n, SQL, manuais]
     MLP[marialuisa-painel<br/>painel de TV]
     AVX[avxautomacao<br/>site e simulador]
-    BD[bipo-duo<br/>jogo e servidor]
+    MO[mopalu<br/>jogo e servidor]
   end
   ORQ -->|Merge com a CI verde| GH
 
@@ -49,14 +49,14 @@ flowchart TB
       N2{{n8n}} --- B2[(banco ml)]
       N2 --- W2[Evolution]
     end
-    subgraph PBD[Projeto do Bipo Duo]
-      J1[Servidor do jogo]
+    subgraph PMO[Projeto do Mopalu]
+      J1[Servidor do jogo] --- B3[(banco mopalu)]
     end
   end
 
   RXS -->|publica| N1
   MLS -->|publica| N2
-  BD -->|publica| J1
+  MO -->|publica| J1
   RX -->|webhooks| N1
   MLP -->|só totais| N2
   AVX -->|formulário; chat ainda desligado| N2
