@@ -31,3 +31,4 @@ Status possíveis: **proposto** · **aceito** · **substituído**.
 - 0023 — (sem uso: o número ficou vago em 18/12/2026)
 - 0024 — Uma lista só para tudo o que falta: a saas-standards#88 (aceito em 18/12/2026; substitui o 0015)
 - 0025 — Zerar a fila: o achado miúdo se corrige no PR ou morre; só o que importa entra na #88 (aceito em 19/12/2026)
+- 0026 — Três APIs: a Maria, a RXSync e a AVX só se falam por contrato (aceito em 23/12/2026; completa o 0011 e o 0014)
