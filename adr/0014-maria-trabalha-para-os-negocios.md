@@ -3,6 +3,7 @@
 > **Exceções (o site da AVX):** o formulário (09/12/2026) e o chat (17/12/2026) do site da AVX falam direto com a Maria, do navegador; as regras estão na seção "Exceções", no fim.
 
 - **Status:** aceito (decisão do Jean, 04/12/2026; o plano é o `docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, marialuisa-sistema#106, DEC-246 a DEC-249; exceções do site da AVX em 09/12/2026 e 17/12/2026)
+- **Completado pelo:** ADR 0026 (23/12/2026): os contratos, o dono de cada fato e a API da AVX
 - **Data:** 2026-12-04
 
 ## Contexto
