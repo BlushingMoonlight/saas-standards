@@ -1,6 +1,7 @@
 # ADR 0026: Três APIs (a Maria, a RXSync e a AVX só se falam por contrato)
 
-- **Status:** aceito em 23/12/2026, pelo Jean.
+- **Status:** aceito pelo Jean, que autorizou seguir as recomendações da auditoria (22/12/2026, 19h08, e 23/12/2026, 00h10).
+- **Data:** 2026-12-23
 - **Completa:** o ADR 0011 e o ADR 0014. O item 4 do ADR 0014 (o arquivo de conhecimento) passa a levar também os textos aprovados.
 
 ## Contexto
@@ -26,10 +27,10 @@ O Jean pediu, em 23/12/2026, que tudo entre a Maria e a RXSync, e entre a Maria 
 
 4. **Versão:** dentro da v1 só se acrescenta. Tirar, renomear, exigir campo novo ou apertar um limite é a v2, com as duas no ar até ninguém usar a antiga.
 5. **Ordem do Merge:** quem recebe aceita o campo novo primeiro; só depois quem envia manda.
-6. **O que cruza a API é código fixo** (`em_teste`), nunca o rótulo da tela. Evento tem `evento_id`, igual em todo reenvio. Uma chave por par e por direção; quem recebe guarda só o SHA-256.
+6. **O que cruza a API é código fixo** (`em_teste`), nunca o rótulo da tela. Evento tem `evento_id`, igual em todo reenvio. Uma chave por par, direção e uso (os eventos e a consulta podem dividir a mesma); quem recebe guarda só o SHA-256.
 7. **A API da AVX não tem servidor.** Ela é o contrato e um arquivo público, só de leitura, no próprio site (`/api/v1/avx.json`), gerado do `maria/conhecimento.md`, mais a publicação que já vai à Maria no Merge. A AVX não recebe nada. O formulário e o chat do site são portas da API da Maria (as exceções do ADR 0014).
 8. **O conferidor na CI** (`scripts/fronteira.mjs`, o mesmo nos três): o contrato bate com o código e não quebra o anterior, e o que é do outro não entra. O que já existia fica numa lista que só diminui.
-9. **Exceção com data: o e-mail da AVX no workflow 41 da RXSync.** O plano do Resend tem um webhook só. A RXSync avisa que chegou e-mail, sem o conteúdo. Sai quando houver o segundo webhook (o workflow 33 da Maria está pronto) e é revista até 30/06/2027.
+9. **Exceção com data: o e-mail da AVX no workflow 41 da RXSync.** O plano do Resend tem um webhook só. A RXSync avisa que chegou e-mail, sem o conteúdo. Sai quando houver o segundo webhook (o workflow 33 da Maria está pronto) e é revista até 30/06/2027 (data do orquestrador).
 
 ```mermaid
 flowchart LR
