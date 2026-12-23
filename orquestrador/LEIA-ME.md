@@ -69,7 +69,7 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 - **Publicação vermelha por falha de rede** (o n8n fora do ar, queda ou erro 5xx): rodar a "Publicar" de novo pelo
   "Run workflow" e esperar ficar verde antes do próximo Merge, em vez de deixar o Merge seguinte levar o que ficou para
   trás (a origem: [`fila/publicacao-trava-plano.md`](fila/publicacao-trava-plano.md), §3, e o rxsync-sistema#522).
-- **A `main` é protegida** nos 6 repositórios pela regra "proteger-main" do GitHub (ruleset ativo desde 09/12/2026,
+- **A `main` é protegida** em 6 repositórios (a lista: `docs/protecao-da-main.md`) pela regra "proteger-main" do GitHub (ruleset ativo desde 09/12/2026,
   sem exceção para ninguém): ninguém apaga a `main` nem a força para trás. A regra não exige PR nem CI verde: o "tudo
   por PR" e o Merge só com a CI verde continuam sendo regra escrita (`CLAUDE.md`, ADR 0007), conferida por estes scripts.
 - O proxy do orquestrador não muda configuração de repositório nem apaga branch (o Jean faz pelo GitHub).
