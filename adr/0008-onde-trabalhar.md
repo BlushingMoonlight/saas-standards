@@ -1,5 +1,7 @@
 # ADR 0008 — Onde trabalhar: orquestrador, Claude Code, subagentes
 
+> **Nota de 23/12/2026:** o Jean não leva mais prompt nem traz resposta: o orquestrador abre o programador ([ADR 0019](0019-programador-do-orquestrador.md) e [0027](0027-varios-programadores.md)). "A fila dos prompts" abaixo vale só para a sessão que o próprio Jean abrir.
+
 - **Status:** aceito
 - **Data:** 2026-11-30 (revisado em 30/11: mínimo pro Jean, revisão Fable por fase e merge delegado; em 03/12: Fable pausado, várias sessões no mesmo projeto e a fila dos prompts; em 04/12: a rodada diária e o Merge por risco, que valem a partir do PR 19 do plano da Maria, ADR 0014)
 

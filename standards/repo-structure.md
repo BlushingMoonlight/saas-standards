@@ -1,6 +1,6 @@
 # Estrutura padrão dos repositórios
 
-## `{saas}-sistema` (privado: banco, n8n, scripts)
+## `{saas}-sistema` (banco, n8n, scripts; público, sem dado de terceiro, ADR 0016)
 ```
 {saas}-sistema/
 ├── .github/           # workflows e templates

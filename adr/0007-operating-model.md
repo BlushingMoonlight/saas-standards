@@ -1,5 +1,7 @@
 # ADR 0007 — Modelo de operação (Claude Code por SaaS)
 
+> **Nota de 23/12/2026:** três pontos abaixo mudaram. A `main` é protegida contra apagar e forçar (nota no fim). O formulário da AVX vai direto à Maria (ADR 0014), e não passa mais pela RXSync. O `saas-standards` também muda só por PR: nunca push na `main`.
+
 - **Status:** aceito (o Merge da rodada diária no `marialuisa-sistema`: ver o ADR 0008)
 - **Data:** 2026-11-30
 
