@@ -1,5 +1,7 @@
 # Proteção da `main` dos repositórios públicos
 
+> **Nota de 23/12/2026:** o Jean decidiu em 21/12/2026 deixar a regra como está: ela só barra apagar e forçar a `main` (os 6 públicos, conferido pela API em 23/12), sem exigir PR nem CI. O passo a passo abaixo fica como registro e **não precisa ser feito**.
+
 O passo a passo para o Jean ligar, sozinho e pelo iPad, a proteção da `main` dos 6 repositórios públicos (item 54 da
 lista central, saas-standards#88). Escrito em 18/12/2026 (horário de Brasília). Quem liga é o Jean; o orquestrador só
 confere depois (seção 3).

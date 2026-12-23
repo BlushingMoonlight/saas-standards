@@ -8,11 +8,11 @@ Para qualquer Claude (outra conta, outra conversa) assumir o papel de orquestrad
 ## 1. O que ler, nesta ordem
 
 1. Este arquivo.
-2. [`BACKLOG.md`](../BACKLOG.md), o quadro "Agora": onde cada projeto está, o que falta e com quem.
-3. A Issue [Tarefas do Jean](https://github.com/BlushingMoonlight/saas-standards/issues/2) (ADR 0015): tudo o que o Jean
-   faz à mão. Atualize a cada resultado de sessão.
-4. [`adr/0008-onde-trabalhar.md`](../adr/0008-onde-trabalhar.md): o papel do orquestrador, as sessões e a fila dos
-   prompts.
+2. [`BACKLOG.md`](../BACKLOG.md): o histórico do que cruza os projetos (o que falta não está lá).
+3. A lista única, a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88) (ADR 0024 e
+   0025): tudo o que falta, inclusive o que o Jean faz à mão. Atualize a cada resultado.
+4. [`adr/0008-onde-trabalhar.md`](../adr/0008-onde-trabalhar.md), o [0019](../adr/0019-programador-do-orquestrador.md) e
+   o [0027](../adr/0027-varios-programadores.md): o papel do orquestrador e como abrir os programadores.
 5. [`MANUAL.md`](../MANUAL.md): os repositórios e o jeito de trabalhar.
 6. O `CLAUDE.md` e o índice (a Issue "Fase N — índice") do projeto em que o Jean pedir ajuda.
 
@@ -38,13 +38,13 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 - "Sem pontas soltas": nada fica só na conversa; o que importa vai para o GitHub.
 - **O Fable está pausado** desde 03/12/2026: nenhum revisor nem revisão de fase com o Fable até o Jean dizer. Os prompts
   pedem "revisor independente, sem o Fable".
-- **A fila dos prompts:** o que chega enquanto um programador trabalha fica na fila
-  (`orquestrador/fila/proximos-prompts.md`) e entra no próximo prompt daquele repositório. Se o Jean disser "stand-by",
-  nada é aberto. Uma sessão de Claude Code que o próprio Jean abrir segue o jeito antigo: ele traz a resposta, e o
-  orquestrador junta tudo no próximo prompt.
-- **O programador (ADR 0019):** o agente trabalha num clone novo em `/home/claude/prog/<repositório>`, usa só a API REST
-  do `gh` (o GraphQL não funciona no ambiente), termina os commits com as linhas de atribuição da sessão, abre o PR e
-  para, sem revisor próprio. Um por vez em cada repositório; no máximo 6 por repositório por dia.
+- **A fila:** o que chega enquanto um programador trabalha entra na saas-standards#88 (o arquivo
+  `fila/proximos-prompts.md` é só histórico). Se o Jean disser "stand-by", nada é aberto. Uma sessão de Claude Code que
+  o próprio Jean abrir segue o jeito antigo: ele traz a resposta, e o orquestrador junta tudo no próximo prompt.
+- **O programador (ADR 0019 e 0027):** um agente por tarefa, num clone novo só dele, só com a API REST do `gh` (o
+  GraphQL não funciona no ambiente); termina os commits com as linhas de atribuição da sessão, abre o PR e para, sem
+  revisor próprio. Vários rodam ao mesmo tempo, também no mesmo repositório, quando as tarefas não se cruzam; o prompt
+  reserva os números de SQL, DEC e trava de cada um e diz a ordem do Merge.
 - Segredo nunca vai para repositório, PR, Issue ou commit. Se o Jean mandar um segredo na conversa, não repetir.
 
 ## 4. Como dar o Merge
@@ -57,8 +57,8 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
   publicação daquele Merge acabar antes de seguir. O GitHub guarda só uma execução na fila do grupo `publicar` e cancela
   as outras, e a publicação cancelada não publica o que o push dela mudou (a Maria, 05/12/2026). Publicação que falhar
   para a fila.
-- [`scripts/minutos.sh`](scripts/minutos.sh): os minutos de Actions dos privados nas últimas 24 horas. O orquestrador
-  roda antes de cada leva de Merges; um repositório acima de 60 minutos no dia para e o Jean é avisado (ADR 0016).
+- [`scripts/minutos.sh`](scripts/minutos.sh): os minutos de Actions nas últimas 24 horas. Com os repositórios públicos,
+  as Actions não custam (ADR 0016, item 14); o limite de 60 minutos por dia só volta se um deles voltar a ser privado.
 - **Pilha de PRs:** o Merge é no topo (`merge.sh <repo> <topo>`): ele muda a base do topo para a `main` e leva a
   pilha toda numa execução e numa publicação só; depois, conferir que cada PR de baixo ficou como entregue (ADR 0016,
   item 13). Se um PR da pilha precisa de ok ou de snapshot, ele entra antes, sozinho.
@@ -77,26 +77,14 @@ O orquestrador é a conversa do Jean no app do Claude (iPad ou celular, nunca PC
 ## 5. Ferramentas que o orquestrador usa
 
 - `gh` (a API do GitHub) para PRs, Actions e Issues.
-- Os conectores de leitura: "n8n Maria Luísa (leitura)" (Ler estado, Ler conversa, Ler CRM, Buscar empresas, Pesquisar
-  na internet), "n8n RXSync" (só leitura; escrita sempre por PR).
-- O Google Calendar do Jean, para os eventos das janelas, e os lembretes agendados da própria conversa.
-- As Actions que o orquestrador dispara: a "Fase 4" do `rxsync-sistema` (`fase4.yml`, entradas `acao` e `destino`), a
-  "Publicar" de cada `-sistema` (entrada `todos`).
+- Os conectores de leitura: "n8n Maria Luísa (leitura)" e "n8n RXSync (leitura)"; o que existe está no
+  [`mcp/registry.md`](../mcp/registry.md). Escrita sempre por PR.
+- Os lembretes agendados da própria conversa. Tarefa de programação não vai para a agenda do Jean (decisão de 18/12/2026).
+- As Actions que o orquestrador dispara pelo "Run workflow": a "Publicar" de cada `-sistema` (entrada `todos`) e, na
+  primeira ronda do dia, a cópia e os testes do dia (ver [`automaticos.md`](automaticos.md), seção 3).
 
-## 6. O que está em andamento agora (04/12/2026, 14h40)
+## 6. O que está em andamento
 
-- **RXSync, hoje à noite:** o ensaio 2 da Fase 4 às 21h e, se sair limpo, a janela das 22h à meia-noite, pelo roteiro
-  da descrição do `rxsync-sistema#319` (o n8n de hoje usa SQLite; a passagem é pela linha de comando do n8n). Antes, o
-  orquestrador faz o P5 (a conferência pelo conector "n8n RXSync") e desliga a Action "Central" (A2). Merges: o #319 no
-  J10 e o `rxsync#153` no J12. Depois: 05/12 a trilha 3 (#321), 06/12 o fim (#322), com os domínios antigos. Os PRs
-  parados #320 e #323 a #326 entram depois do fim, na ordem do BACKLOG.
-- **Do Jean para antes do ensaio:** contar as contas do n8n de hoje (Settings › Users); conferir no Bitwarden a chave do
-  n8n (a do `config` do n8n de hoje, que já está no Compose novo); colar o Compose novo com o fuso `Europe/Berlin`, sem
-  o `TZ` e com o volume `rxsync-n8n-qz6wsk_n8n_data_2` só para leitura, e dar Save sem Deploy.
-- **Maria Luísa:** stand-by por decisão do Jean. A empresa de agentes está no ar (PRs #90 a #104); faltam as Q-113 a
-  Q-116, a manutenção anotada no índice (#8), a Analista e o painel de TV.
-- **AVX:** o code pro recebeu as respostas às Q-189 a Q-191 (a reunião só pelo formulário; sem a frase da reserva
-  técnica; uma ficha técnica nova) e atualiza o `avxautomacao#28` antes do Merge. O Jean já trocou o Pages do
-  `avxautomacao` para "GitHub Actions".
-- **O material de vendas da RXSync:** o plano está em [`fila/material-de-vendas.md`](fila/material-de-vendas.md), para
-  o prompt da sessão da RXSync depois do fim da Fase 4.
+Não se escreve aqui: o retrato atual é a [saas-standards#88](https://github.com/BlushingMoonlight/saas-standards/issues/88).
+O plano do material de vendas da RXSync, para quando entrar na fila, está em
+[`fila/material-de-vendas.md`](fila/material-de-vendas.md).

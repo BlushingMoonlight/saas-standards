@@ -1,5 +1,7 @@
 # ADR 0018 — Começo, meio e fim
 
+> **Nota de 23/12/2026:** o item 2 mudou pelo [ADR 0025](0025-zerar-a-fila.md): o achado miúdo se corrige no próprio PR ou é descartado; só o que importa vai para as Pendências do PR e para a saas-standards#88.
+
 Data: 10/12/2026. Pedido do Jean: o trabalho estava se estendendo sem fim. Cada tarefa abria outras três, cada prompt
 levava duas ou três horas, e o que o cliente esperava (a resposta a uma clínica, pedida em 09/12 à tarde) ficava para
 depois por mais de 24 horas.

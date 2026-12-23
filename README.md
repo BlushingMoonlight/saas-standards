@@ -8,11 +8,11 @@ Este repositório é a **cabeça da operação**. Quem opera a plataforma inteir
 - `MANUAL.md` — como a operação inteira funciona
 - `BACKLOG.md` — estado transversal (roadmap, pendências, decisões)
 - `standards/` — `fluxograma.md`, `workflow.md`, `markdown.md`, `repo-structure.md`, `naming.md`, `mcp-first.md`, `decommission.md`
-- `adr/` — decisões de arquitetura (0001 a 0026)
+- `adr/` — decisões de arquitetura (0001 a 0027)
 - `mcp/registry.md` — registro dos MCPs (com o nome real na sessão)
 - `skills/` — backlog de skills do Claude Code
-- `templates/` — bloco de CLAUDE.md, `.gitignore` e README modelo
-- `docs/protecao-da-main.md` — o passo a passo para o Jean ligar a proteção da `main` dos repositórios públicos
+- `templates/` — bloco de CLAUDE.md, `.gitignore` e README modelo, o modelo do conhecimento da Maria e os kits de entrada
+- `docs/protecao-da-main.md` — a proteção da `main` dos repositórios públicos (o que está ligado e o desenho que não foi adotado)
 
 ## Princípios
 1. **Fonte única da verdade.** Decisão transversal mora aqui, versionada, nunca numa conversa.

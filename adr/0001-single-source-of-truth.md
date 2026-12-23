@@ -1,5 +1,7 @@
 # ADR 0001 — Fonte única da verdade
 
+> **Nota de 23/12/2026:** este repositório é **público**, como os outros (decisão do Jean de 11/12/2026, ADR 0016, item 14); o "(privado)" abaixo é o de origem.
+
 - **Status:** aceito
 - **Data:** 2026-11-30
 

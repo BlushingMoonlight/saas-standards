@@ -1,5 +1,7 @@
 # ADR 0014 — A Maria Luísa trabalha para os negócios do Jean
 
+> **Nota de 23/12/2026:** no item 4, os repositórios de negócio são **públicos** (decisão do Jean de 11/12/2026); o arquivo de conhecimento só leva o que pode ser dito ao cliente. Os textos aprovados e os contratos das APIs: ADR 0026.
+
 > **Exceções (o site da AVX):** o formulário (09/12/2026) e o chat (17/12/2026) do site da AVX falam direto com a Maria, do navegador; as regras estão na seção "Exceções", no fim.
 
 - **Status:** aceito (decisão do Jean, 04/12/2026; o plano é o `docs/planos/maria-funcionaria.md` do `marialuisa-sistema`, marialuisa-sistema#106, DEC-246 a DEC-249; exceções do site da AVX em 09/12/2026 e 17/12/2026)

@@ -3,17 +3,66 @@
 ## O que é isto
 A operação tem vários SaaS que compartilham stack e jeito de trabalhar. Este repositório guarda tudo que é comum. Cada SaaS fica no seu próprio repositório, independente e clonável.
 
-## Repositórios (6 no total: este, os dois da RXSync, o da AVX e os dois da Maria Luísa)
-- `saas-standards` (este) — padrões globais. Público, como todos os outros (decisão do Jean de 11/12/2026), sem dado de terceiro.
-- `{saas}` — site e app. `{saas}-sistema` — banco, n8n, scripts.
+## Repositórios (8 no GitHub)
+- `saas-standards` (este): os padrões globais.
+- `{saas}`: site e app. `{saas}-sistema`: banco, n8n, scripts.
+- Os repositórios são públicos, sem dado de terceiro (decisão do Jean de 11/12/2026), menos o `dinamica-corrida`, que é privado.
 
 | Produto | Repos | Situação |
 |---|---|---|
 | RXSync | `rxsync`, `rxsync-sistema` | ativo, o mais maduro |
-| AVX | `avxautomacao` | só o site no ar, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
+| AVX | `avxautomacao` | só o site, com a Maria recebendo os contatos; o `avxautomacao-sistema` foi apagado em 09/12/2026, no fim do encerramento |
 | Maria Luísa (a agente do Jean, ADR 0014) | `marialuisa-sistema`, `marialuisa-painel` | no ar, nos quatro papéis; o `marialuisa-painel` é o painel de TV, só com os totais, sem dado nenhum |
 
-Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto de um ex-cliente, DEC-221 do RXSync). Encerrado em 11/12/2026: o Toada (`toada` e `toada-sistema`, com o projeto `toada` do Dokploy), por decisão do Jean (ADR 0020); quem apaga é o Jean.
+Os outros dois, `dinamica-corrida` (o app Android Passada, privado) e `passada-treinador` (a página do treinador, pública e no ar), são pessoais do Jean e não são produto da operação: saíram dos padrões em 18/12/2026, sem ligação com os outros projetos.
+
+Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `central-backup`) e o `rxsync-enterprise-evoluir` (projeto de um ex-cliente, DEC-221 do RXSync). O Toada foi encerrado em 11/12/2026 (ADR 0020), e os repositórios `toada` e `toada-sistema` já não existem no GitHub (conferido em 23/12/2026).
+
+## Como as peças se ligam
+
+```mermaid
+flowchart TB
+  JEAN([Jean: decide, liga e aprova])
+  ORQ[Orquestrador<br/>saas-standards: regras, ADRs e a lista única #88]
+  AG[Agentes programadores e revisores]
+  JEAN --> ORQ
+  ORQ -->|abre tarefas| AG
+  AG -->|PR| ORQ
+
+  subgraph GH[GitHub]
+    RXS[rxsync-sistema<br/>n8n, SQL, mapa]
+    RX[rxsync<br/>site, painel e Central]
+    MLS[marialuisa-sistema<br/>n8n, SQL, manuais]
+    MLP[marialuisa-painel<br/>painel de TV]
+    AVX[avxautomacao<br/>site e simulador]
+  end
+  ORQ -->|Merge com a CI verde| GH
+
+  subgraph VPS[VPS da Hostinger, Dokploy]
+    subgraph PRX[Projeto da RXSync]
+      N1{{n8n}} --- B1[(banco rxsync)]
+      N1 --- W1[Chatwoot e Evolution]
+    end
+    subgraph PML[Projeto da Maria]
+      N2{{n8n}} --- B2[(banco ml)]
+      N2 --- W2[Evolution]
+    end
+  end
+
+  RXS -->|publica| N1
+  MLS -->|publica| N2
+  RX -->|webhooks| N1
+  MLP -->|só totais| N2
+  AVX -->|formulário; chat ainda desligado| N2
+  N1 <-->|API, por contrato| N2
+  RXS -->|conhecimento| N2
+  AVX -->|conhecimento| N2
+  W1 --- PAC([Clínicas e pacientes])
+  W2 --- CON([Contatos e leads])
+  JEAN -->|Projeto do Claude e WhatsApp| N2
+```
+
+As ligações entre a Maria e os negócios são só por API, com o contrato no repositório do dono (ADR 0026).
 
 ## Quem decide o quê
 - **Transversal** (vários SaaS/plataforma): vira ADR em `adr/`. ADR vence DEC (ADR 0001).
@@ -21,7 +70,7 @@ Apagados em 30/11/2026 (Fase 1): a Central (`central`, `central-sistema`, `centr
 - Revisor de cada SaaS subordinado a este repositório.
 
 ## Onde trabalhar (ADR 0008)
-**Orquestrador** (este chat): decide e coordena. **Claude Code por SaaS:** executa o código. **Subagentes:** paralelizam e revisam. Paralelo só sem conflito; transversal serializado.
+**Orquestrador** (este chat): decide, coordena, abre os programadores e dá o Merge. **Programadores:** agentes abertos por ele, um por tarefa, vários ao mesmo tempo quando não há conflito (ADR 0019 e 0027). **Revisor:** um agente separado. Transversal é serializado.
 
 ## Fluxo de desenvolvimento
 **Fluxograma → pesquisa de design → protótipo em HTML → código** (`standards/fluxograma.md`). Tudo por PR; o Merge é do orquestrador, depois do revisor e com a CI verde (PR que apaga dado em produção espera o ok do Jean) (`standards/workflow.md`, ADR 0008). Integração por MCP, leitura em produção; o Dokploy fica sem MCP e a infra é feita pelo Jean no painel, com passo a passo do orquestrador (`standards/mcp-first.md`, ADR 0005 e 0021); o banco de cada projeto é lido pelo n8n dele, num conector de leitura no molde da Maria. Docs em markdown padronizado (`standards/markdown.md`).

@@ -1,5 +1,7 @@
 # ADR 0020 — O Toada foi encerrado
 
+> **Nota de 23/12/2026:** os repositórios `toada` e `toada-sistema` já não existem no GitHub (a API responde "não encontrado"), então o item 3.5 está feito. Os outros passos do item 3 não foram conferidos por aqui; a lista deles é a saas-standards#88 (ADR 0024), e não a #2.
+
 - **Status:** aceito
 - **Data:** 2026-12-11 (18h12, horário de Brasília)
 
@@ -35,7 +37,7 @@ sistema, nem código, nem configuração, nem documento que o trate como vivo.
       `N8N_API_KEY`, `DEPLOY_TOKEN`, `ADMIN_EMAIL` e `POLAR_CLIENT_ID`);
    6. por último, as entradas do Toada no Bitwarden (a senha do `toada_n8n`, a cópia do `DEPLOY_TOKEN`, a conta de
       dono e a chave de criptografia do n8n dele, e as da Polar e do Resend do Toada, se estiverem lá).
-   A lista com o passo a passo fica na saas-standards#2 (ADR 0015).
+   A lista do que falta é a saas-standards#88 (ADR 0024).
 4. **O que fica:** o domínio `duartecavalheiro.com` e a conta do Resend, que a Maria Luísa usa (ADR 0011, item 3). O
    Toada não tinha domínio próprio nem Analytics.
 

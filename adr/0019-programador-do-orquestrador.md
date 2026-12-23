@@ -1,5 +1,7 @@
 # ADR 0019 — O programador aberto pelo orquestrador
 
+> **Nota de 23/12/2026:** os itens 3 (um programador por repositório) e 8 (no máximo 6 por dia) foram trocados pelo [ADR 0027](0027-varios-programadores.md). A "#2" e a "fila" das consequências são hoje a saas-standards#88 (ADR 0024).
+
 11/12/2026 (horário de Brasília). Decisão do Jean. Vale para todos os repositórios.
 
 ## Contexto
